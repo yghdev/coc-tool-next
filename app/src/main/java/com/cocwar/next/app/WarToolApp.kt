@@ -14,6 +14,7 @@ import com.cocwar.next.feature.season.SeasonScreen
 import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.home.HomeScreen
+import com.cocwar.next.feature.identity.IdentityScreen
 import com.cocwar.next.feature.imports.ImportScreen
 import com.cocwar.next.feature.roster.RosterScreen
 import com.cocwar.next.feature.settings.SettingsScreen
@@ -47,6 +48,10 @@ data class SeasonRoute(val year: Int, val month: Int)
 /** 花名册（FR-6.1–6.5 / 6.8 / 6.9）。 */
 @Serializable
 data object RosterRoute
+
+/** 成员身份管理（FR-6.6 / 6.7 / 6.10）。 */
+@Serializable
+data object IdentityRoute
 
 @Serializable
 data object SettingsRoute
@@ -111,9 +116,9 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onOpenEventDetail = { eventId ->
                         navController.navigate(EventDetailRoute(eventId))
                     },
-                    onOpenPendingCorrection = { eventId ->
-                        // M3 的成员身份页上线前，先用事件详情页承担单条身份纠正（FR-1.10 已有能力）。
-                        navController.navigate(EventDetailRoute(eventId))
+                    onOpenPendingCorrection = { _ ->
+                        // FR-4.6：待确认横幅进入 M3 的成员身份页（默认「待确认」tab）。
+                        navController.navigate(IdentityRoute)
                     },
                     onOpenImport = { navController.navigate(ImportRoute) },
                 )
@@ -136,10 +141,14 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
+            composable<IdentityRoute> {
+                IdentityScreen(onNavigateBack = { navController.popBackStack() })
+            }
             composable<SettingsRoute> {
                 SettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
+                    onOpenIdentity = { navController.navigate(IdentityRoute) },
                 )
             }
             composable<DataManagementRoute> {

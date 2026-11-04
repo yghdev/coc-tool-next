@@ -27,6 +27,8 @@
     <string name="theme_mode_system">跟随系统</string>
     <string name="theme_mode_light">浅色</string>
     <string name="theme_mode_dark">深色</string>
+    <string name="settings_identity_title">成员身份</string>
+    <string name="settings_identity_description">待确认记录、改名/合并与操作记录（FR-6.10）</string>
     <string name="settings_about_title">关于</string>
     <string name="settings_version_label">版本</string>
 </resources>

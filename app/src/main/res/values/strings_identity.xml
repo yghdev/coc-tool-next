@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  成员身份管理页文案（PRD FR-6.6 / 6.7 / 6.10 / 8.8）。
+  界面用词以 PRD 附录 A 为准：成员身份 / 在册 / 职位 / 待确认 / 合并 / 改名。
+-->
+<resources>
+
+    <!-- 页面与状态 -->
+    <string name="identity_title">成员身份</string>
+    <string name="identity_back">返回</string>
+    <string name="identity_loading">正在读取成员身份…</string>
+    <string name="identity_error_message">读取成员身份数据时出错，请稍后重试。</string>
+    <string name="identity_retry">重试</string>
+    <string name="identity_tab_pending">待确认</string>
+    <string name="identity_tab_suggestions">合并建议</string>
+    <string name="identity_tab_operations">操作记录</string>
+    <string name="identity_tab_members">全部成员</string>
+
+    <!-- 待确认 -->
+    <string name="identity_pending_empty_title">没有待确认的身份</string>
+    <string name="identity_pending_empty_description">导入时唯一命中的身份会自动确认；只有多候选的模糊匹配需要人工核对。</string>
+    <string name="identity_pending_selected_count">已选 %1$d 条</string>
+    <string name="identity_pending_action_correct">批量纠正</string>
+    <string name="identity_pending_action_clear">清空选择</string>
+    <string name="identity_pending_event">场次：%1$s</string>
+    <string name="identity_pending_display_name">当时显示名：%1$s</string>
+    <string name="identity_pending_current_member">当前关联：%1$s</string>
+    <string name="identity_pending_current_unknown">未关联</string>
+
+    <!-- 成员选择器 -->
+    <string name="identity_picker_title">选择成员身份</string>
+    <string name="identity_picker_search">搜索成员名</string>
+    <string name="identity_picker_empty">没有匹配的成员</string>
+    <string name="identity_dialog_cancel">取消</string>
+
+    <!-- 改名 -->
+    <string name="identity_rename_title">改名</string>
+    <string name="identity_rename_field_label">新名字</string>
+    <string name="identity_rename_impact_title">影响面</string>
+    <string name="identity_rename_impact_war_records">参战 %1$d 场</string>
+    <string name="identity_rename_impact_pending">待确认 %1$d 条</string>
+    <string name="identity_rename_impact_in_roster">当前在册</string>
+    <string name="identity_rename_impact_not_in_roster">已离队</string>
+    <string name="identity_rename_loading_impact">正在读取影响面…</string>
+    <string name="identity_rename_confirm">确认改名</string>
+    <string name="identity_rename_error_empty">名字不能为空</string>
+    <string name="identity_rename_error_unchanged">新名字与当前名字相同</string>
+    <string name="identity_rename_error_occupied">名字「%1$s」已被其他身份占用，请改用合并</string>
+    <string name="identity_rename_error_missing">成员身份不存在（可能已被合并）</string>
+
+    <!-- 合并 -->
+    <string name="identity_merge_title">合并身份</string>
+    <string name="identity_merge_source_label">源身份（将并入）</string>
+    <string name="identity_merge_target_label">目标身份（保留）</string>
+    <string name="identity_merge_war_records">参战 %1$d 场</string>
+    <string name="identity_merge_in_roster">当前在册</string>
+    <string name="identity_merge_not_in_roster">已离队</string>
+    <string name="identity_merge_loading_impact">正在读取影响面…</string>
+    <string name="identity_merge_conflict_title">不能合并</string>
+    <string name="identity_merge_conflict_message">两个身份同时出现在以下场次：%1$s。同一个成员不可能在一场里出现两次，请先核对战报数据。</string>
+    <string name="identity_merge_roster_choice">两者都在册，请选择保留哪条在册记录</string>
+    <string name="identity_merge_keep_target">保留目标身份的在册记录（%1$s）</string>
+    <string name="identity_merge_keep_source">保留源身份的在册记录（%1$s）</string>
+    <string name="identity_merge_confirm">确认合并</string>
+
+    <!-- 全部成员 -->
+    <string name="identity_member_search_label">搜索成员</string>
+    <string name="identity_member_empty">没有匹配的成员</string>
+    <string name="identity_member_empty_description">换个关键词再试，或清空搜索查看全部成员。</string>
+    <string name="identity_member_in_roster">在册</string>
+    <string name="identity_member_departed">已离队</string>
+    <string name="identity_member_action_rename">改名</string>
+    <string name="identity_member_action_merge">合并到…</string>
+    <string name="identity_member_war_records">参战 %1$d 场</string>
+
+    <!-- 合并建议 -->
+    <string name="identity_suggestions_empty_title">暂无合并建议</string>
+    <string name="identity_suggestions_empty_description">只有名字相似、且从未在同一场出现的身份才会被建议合并。</string>
+    <string name="identity_suggestion_pair">%1$s ↔ %2$s</string>
+    <string name="identity_suggestion_similarity">相似度 %1$s</string>
+    <string name="identity_suggestion_action_merge">合并</string>
+
+    <!-- 操作记录 -->
+    <string name="identity_operations_empty_title">还没有操作记录</string>
+    <string name="identity_operations_empty_description">改名、合并与批量纠正会记录在这里，便于回查。</string>
+    <string name="identity_operation_type_rename">改名</string>
+    <string name="identity_operation_type_merge">合并</string>
+    <string name="identity_operation_type_batch_correct">批量纠正</string>
+    <string name="identity_operation_affected">影响 %1$d 条参战记录</string>
+    <string name="identity_operation_pair">%1$s → %2$s</string>
+    <string name="identity_list_separator">、</string>
+
+    <!-- Snackbar / 反馈 -->
+    <string name="identity_action_undo">撤销</string>
+    <string name="identity_snackbar_backup_failed">自动备份失败，已中止操作（本地数据未改变）</string>
+    <string name="identity_snackbar_rename_done">已改名为「%1$s」</string>
+    <string name="identity_snackbar_rename_undone">已撤销改名，恢复为「%1$s」</string>
+    <string name="identity_snackbar_undo_blocked">无法撤销：旧名字「%1$s」已被占用</string>
+    <string name="identity_snackbar_merge_done">已把「%1$s」并入「%2$s」</string>
+    <string name="identity_snackbar_pending_corrected">已纠正 %1$d 条，跳过 %2$d 条</string>
+    <string name="identity_snackbar_operation_failed">操作失败：%1$s</string>
+    <string name="identity_snackbar_operation_failed_generic">操作失败，请重试</string>
+    <string name="identity_busy">正在处理…</string>
+</resources>

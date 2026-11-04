@@ -49,6 +49,7 @@ import com.cocwar.next.core.datastore.ThemeMode
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onOpenDataManagement: () -> Unit = {},
+    onOpenIdentity: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -58,6 +59,7 @@ fun SettingsScreen(
         onThemeModeSelected = viewModel::setThemeMode,
         onNavigateBack = onNavigateBack,
         onOpenDataManagement = onOpenDataManagement,
+        onOpenIdentity = onOpenIdentity,
         modifier = modifier,
     )
 }
@@ -70,6 +72,7 @@ internal fun SettingsContent(
     onThemeModeSelected: (ThemeMode) -> Unit,
     onNavigateBack: () -> Unit,
     onOpenDataManagement: () -> Unit,
+    onOpenIdentity: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -108,6 +111,7 @@ internal fun SettingsContent(
             Spacer(modifier = Modifier.height(24.dp))
             SectionHeader(text = stringResource(R.string.settings_data_section))
             DataManagementEntryRow(onOpenDataManagement = onOpenDataManagement)
+            IdentityEntryRow(onOpenIdentity = onOpenIdentity)
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
@@ -120,22 +124,42 @@ internal fun SettingsContent(
 /** 数据管理入口（PRD FR-8.1 / 8.2 / 8.8）：备份是唯一后路，入口必须显眼可点。 */
 @Composable
 private fun DataManagementEntryRow(onOpenDataManagement: () -> Unit) {
+    SettingsEntryRow(
+        title = stringResource(R.string.settings_data_management_title),
+        description = stringResource(R.string.settings_data_management_description),
+        onClick = onOpenDataManagement,
+    )
+}
+
+/** 成员身份管理入口（PRD FR-6.10：设置 → 成员身份）。 */
+@Composable
+private fun IdentityEntryRow(onOpenIdentity: () -> Unit) {
+    SettingsEntryRow(
+        title = stringResource(R.string.settings_identity_title),
+        description = stringResource(R.string.settings_identity_description),
+        onClick = onOpenIdentity,
+    )
+}
+
+/** 设置页统一入口行：标题 + 描述 + 右箭头，最小触控 48dp（PRD 8.7）。 */
+@Composable
+private fun SettingsEntryRow(
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // PRD 8.7：最小触控区 48dp。
             .heightIn(min = 48.dp)
-            .clickable(onClick = onOpenDataManagement)
+            .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = stringResource(R.string.settings_data_management_title),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text = stringResource(R.string.settings_data_management_description),
+                text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
