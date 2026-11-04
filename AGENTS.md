@@ -5,7 +5,7 @@
 
 ## 1. 项目定位
 
-- 产品：**COC 战报工具 · Android 端重写**，当前版本 `0.1.0`。
+- 产品：**COC 战报工具 · Android 端重写**，当前版本 `0.2.0`。
 - 边界：**纯本地、单部落、单人使用、默认全离线**；无账号、无同步、无分享链接、无在线 OCR（PRD 1.1 / 2.2）。
 - 数据：Room 是唯一权威，明文 ZIP 备份是唯一后路；所有写入一次事务完成。
 
@@ -22,10 +22,10 @@
 - 唯一例外是历史备份 ZIP 的迁移解析（PRD 第 10 章），阶段一不涉及。
 - 需求追溯不到 PRD 的，**先补文档再写代码**；PRD 口径变更时，代码、`docs/RULES.md`、测试必须同批修改。
 
-## 3. 阶段与范围（阶段一 = PRD M0 地基）
+## 3. 阶段与范围（阶段二 = PRD M1 主链路 2A）
 
-- **已实现**：Gradle KTS 单 module 工程、Hilt DI、Material 3 主题（浅 / 深 / 跟随系统）、导航壳、领域模型与纯规则、Room 5 张表 + 迁移机制、Repository 事务、JVM/Robolectric 测试、CI。
-- **未实现（不得声称已有，也不得提前实现）**：CSV 导入 / 解析 / 预览 / 保存、备份 ZIP 导入导出、本地 OCR、统计页、战报列表与详情、花名册 UI、联赛赛季视图、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
+- **已实现（阶段一 + 阶段二 2A）**：工程骨架与基础架构；M1 2A 的 CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（筛选/空态/删除撤销）、详情（统计/成员表/改名/编辑进攻/身份纠正/空刀）、提示词；全量 402 单测 + 真机验收。
+- **未实现（不得声称已有，也不得提前实现）**：**备份 ZIP 导出/导入与导入前自动备份（2B）**、重复导入检测（M2）、本地 OCR、统计三视图、花名册与成员身份管理、联赛赛季视图、数据管理完善、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
 
 ## 4. 代码结构与依赖方向
 
@@ -34,8 +34,8 @@ app/src/main/java/com/cocwar/next/
 ├── app/            # Application / MainActivity / 导航图
 ├── core/           # database（Room + 迁移）/ datastore（主题偏好）/ ui（主题组件）
 ├── data/           # local(entity,dao) / mapper / repository（实现，事务在此）
-├── domain/         # model（纯 Kotlin）/ repository（接口）/ rule（纯函数规则）
-└── feature/        # home / settings
+├── domain/         # model / repository（接口）/ rule（纯规则）/ imports（导入契约与解析/匹配/提示词）
+└── feature/        # home / settings / imports / eventlist / eventdetail
 ```
 
 - 分层：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
@@ -73,5 +73,5 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间使用 `java.time` 并显式时区；月份窗口只走 `MonthWindow`。
 - 测试期望值只能来自 PRD 公式、6.12 手算样例与固定 fixture，**不能来自历史产品**。
-- 文档索引：[README](README.md)、[PRD](docs/PRD-COC-战报工具-Android重写.md)、[需求追踪矩阵](docs/需求追踪矩阵.md)、[RULES](docs/RULES.md)、[阶段一实施计划](docs/阶段一-实施计划.md)。
+- 文档索引：[README](README.md)、[PRD](docs/PRD-COC-战报工具-Android重写.md)、[需求追踪矩阵](docs/需求追踪矩阵.md)、[RULES](docs/RULES.md)、[阶段一实施计划](docs/阶段一-实施计划.md)、[阶段二开发报告](docs/阶段二-开发报告.md)。
 - 提交前自检：构建与测试通过、无红线违反、口径文档同步。

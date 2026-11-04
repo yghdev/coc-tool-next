@@ -19,10 +19,10 @@ COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、�
 - 唯一例外：历史备份 ZIP 的迁移解析（PRD 第 10 章）——阶段一不涉及。
 - 追溯不到 PRD 的需求，先补文档再写代码；PRD 口径变更，代码与测试必须同批改。
 
-## 3. 当前阶段（阶段一 = PRD M0 地基）
+## 3. 当前阶段（阶段二 = PRD M1 主链路 2A）
 
-- **已实现**：Gradle KTS 单 module 工程（JDK 21 / compileSdk 35）、Hilt、Material 3 主题（浅色 / 深色 / 跟随系统）、导航壳、领域模型与纯规则函数、Room 5 张表与迁移机制、Repository 事务、JVM + Robolectric 基础测试、GitHub Actions CI。
-- **未实现（不要假装存在，也不要提前写）**：CSV 导入 / 解析 / 预览 / 保存、备份 ZIP 导入导出、本地 OCR、统计页、战报列表与详情、花名册 UI、联赛赛季视图、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
+- **已实现（阶段一 + 阶段二 2A）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；全量 402 单测 + 真机验收。
+- **未实现（不要假装存在，也不要提前写）**：**备份 ZIP 导出/导入与导入前自动备份（2B）**、重复导入检测（M2）、本地 OCR、统计三视图、花名册与成员身份管理、联赛赛季视图、数据管理完善、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
 
 ## 4. 包结构与依赖方向（单 module，按包分层）
 
@@ -40,10 +40,13 @@ app/src/main/java/com/cocwar/next/
 ├── domain/
 │   ├── model/                 # 纯 Kotlin 领域模型 + 枚举 + 读模型
 │   ├── repository/            # Repository 接口（纯 Kotlin）
-│   └── rule/                  # 纯函数业务规则（4.6 / 4.7 / 6.7 / 6.10 / 6.12）
+│   ├── rule/                  # 纯函数业务规则（4.6 / 4.7 / 6.3 / 6.7 / 6.10 / 6.12）
+│   └── imports/               # ImportDraft 契约 + parse/identity/prompt 纯实现
 └── feature/
-    ├── home/                  # 首页
-    └── settings/              # 设置页
+    ├── home/  settings/
+    ├── imports/               # 导入 → 预览 → 身份三分支 → 保存
+    ├── eventlist/             # 战报列表 / 筛选 / 删除撤销
+    └── eventdetail/           # 详情 / 统计 / 改名 / 编辑进攻 / 身份纠正
 ```
 
 - 依赖方向：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
@@ -83,5 +86,5 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
 - 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
-- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段一实施计划、[README](README.md)。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段一实施计划、[阶段二开发报告](docs/阶段二-开发报告.md)、[README](README.md)。
 - 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。
