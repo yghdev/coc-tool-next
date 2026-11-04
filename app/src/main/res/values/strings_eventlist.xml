@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 战报列表（PRD FR-2.1 / FR-2.2 / FR-2.3） -->
+    <string name="eventlist_title">战报</string>
+    <string name="eventlist_import">导入战报</string>
+
+    <!-- 类型筛选（互斥，默认部落战） -->
+    <string name="eventlist_type_war">部落战</string>
+    <string name="eventlist_type_league">联赛</string>
+
+    <!-- 月份筛选：任意年月可选，空月份不隐藏、不自动回落（PRD FR-2.2 / 6.10） -->
+    <string name="eventlist_month_bar_description">选择月份，当前 %1$s</string>
+    <string name="eventlist_month_picker_title">选择月份</string>
+    <string name="eventlist_month_picker_year">%1$d年</string>
+    <string name="eventlist_month_picker_month">%1$d月</string>
+    <string name="eventlist_month_picker_previous_year">上一年</string>
+    <string name="eventlist_month_picker_next_year">下一年</string>
+    <string name="eventlist_month_picker_close">关闭</string>
+
+    <!-- 列表行与联赛分组头（赛季视图属于 M2，本阶段组头不可点） -->
+    <string name="eventlist_league_group_header">%1$s · 联赛（已录 %2$d / 7 场）</string>
+    <string name="eventlist_badge_sample">示例</string>
+    <string name="eventlist_row_stars">总星数 %1$d</string>
+    <string name="eventlist_row_members">成员 %1$d 人</string>
+    <string name="eventlist_row_members_unknown">成员 —</string>
+    <string name="eventlist_row_separator"> · </string>
+    <string name="eventlist_delete">删除战报</string>
+    <string name="eventlist_delete_description">删除「%1$s」</string>
+
+    <!-- 删除确认与 5 秒撤销（PRD FR-2.3） -->
+    <string name="eventlist_delete_dialog_title">删除战报</string>
+    <string name="eventlist_delete_dialog_message">确定删除「%1$s」吗？删除后可在 5 秒内撤销。</string>
+    <string name="eventlist_delete_confirm">删除</string>
+    <string name="eventlist_cancel">取消</string>
+    <string name="eventlist_deleted_message">已删除「%1$s」</string>
+    <string name="eventlist_undo">撤销</string>
+    <string name="eventlist_delete_failed">删除失败，请重试</string>
+    <string name="eventlist_restore_failed">恢复失败，请重试</string>
+
+    <!-- 空态：全库无数据 / 当月无任何类型 / 当月有数据但当前类型无（PRD FR-2.2 / FR-4.5） -->
+    <!-- 空月份永远显示中性空态，绝不出现「加载失败」类错误文案 -->
+    <string name="eventlist_loading">正在读取战报</string>
+    <string name="eventlist_empty_all_title">还没有战报</string>
+    <string name="eventlist_empty_all_description">导入第一份战报后，就能在这里查看和筛选。</string>
+    <string name="eventlist_empty_month_title">%1$s 暂无战报</string>
+    <string name="eventlist_empty_month_description">这个月还没有录入任何战报</string>
+    <string name="eventlist_empty_type_title">本月没有该类型的战报</string>
+    <string name="eventlist_empty_type_description">本月只有另一种类型的战报，切换类型即可查看。</string>
+    <string name="eventlist_empty_action_import">去导入</string>
+    <string name="eventlist_empty_action_switch_month">切换月份</string>
+    <string name="eventlist_empty_action_switch_type">切换到%1$s</string>
+</resources>
