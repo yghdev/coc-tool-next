@@ -1,8 +1,10 @@
 package com.cocwar.next.domain.repository
 
+import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarEventDetail
 import com.cocwar.next.domain.model.WarMemberWithAttacks
+import com.cocwar.next.domain.model.WarType
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -38,4 +40,52 @@ interface WarEventRepository {
 
     /** 删除战报；参战记录与进攻由外键级联删除，Member 与在册记录保留（PRD 4.8）。 */
     suspend fun deleteEvent(eventId: String)
+
+    // ---------------------------------------------------------------------
+    // 阶段二（M1）列表 / 详情 / 编辑所需能力
+    // ---------------------------------------------------------------------
+
+    /** 指定类型 + 东八区自然月的战报，按 createdAt 倒序（PRD FR-2.1 / 6.10）。 */
+    fun observeEventsByTypeAndMonth(type: WarType, year: Int, month: Int): Flow<List<WarEvent>>
+
+    /** 一次性读取单场完整业务快照（删除前做撤销快照 / 详情兜底用）。 */
+    suspend fun getEventDetail(eventId: String): WarEventDetail?
+
+    /**
+     * 改战报名（PRD FR-3.1）：
+     * 非空；若新名是标准 SAABBCC，同步重算 type / round；自定义名允许（type/round 不变）。
+     */
+    suspend fun renameEvent(eventId: String, newName: String)
+
+    /** 改业务日期（PRD FR-3.1）；归档月份随之变化。 */
+    suspend fun updateEventDate(eventId: String, createdAt: Long)
+
+    /**
+     * 编辑一次进攻（PRD FR-3.4）：只改 destruction / opponentRank，**不反推星数**；
+     * 保存后按 6.9 重算该场汇总。
+     */
+    suspend fun updateAttack(attackId: Long, destruction: Int, opponentRank: Int?)
+
+    /**
+     * 本场改名（PRD FR-3.3）：同时改 playerName 与 rawName；
+     * 新名字在本场已存在 → 抛 [WarMemberNameConflictException]，不改任何数据。
+     */
+    suspend fun renameWarMember(warMemberId: Long, newPlayerName: String)
+
+    /**
+     * 身份纠正（PRD FR-1.10）：只改 WarMember.memberId 并把 linkStatus 置为 confirmed，
+     * rawName / playerName / rank / 进攻数据一律不动；目标身份已在本场 → [MemberAlreadyInEventException]。
+     */
+    suspend fun updateWarMemberIdentity(
+        warMemberId: Long,
+        targetMemberId: Long,
+        linkStatus: LinkStatus = LinkStatus.CONFIRMED,
+    )
+
+    /**
+     * 撤销删除时按业务字段还原（PRD FR-2.3）：
+     * 事件 id / externalKey 保留，参战与进攻重新插入（内部自增 id 不保证相同），
+     * 汇总按 6.9 重算。整体一个事务。
+     */
+    suspend fun restoreEvent(detail: WarEventDetail)
 }

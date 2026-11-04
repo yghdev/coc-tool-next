@@ -1,5 +1,6 @@
 package com.cocwar.next.domain.repository
 
+import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.Member
 import kotlinx.coroutines.flow.Flow
 
@@ -21,6 +22,14 @@ interface MemberRepository {
 
     /** 精确按 canonicalName 查询（同名消歧与导入匹配用；不区分后缀）。 */
     suspend fun findByCanonicalName(canonicalName: String): Member?
+
+    /**
+     * 全部成员身份及其在册状态（PRD FR-1.5 候选来源）。
+     *
+     * 排序必须满足：在册成员排在前面、同级按 sortOrder 升序——预览页在相似度
+     * 并列时取 sortOrder 最小者，顺序不能由调用方再猜。
+     */
+    suspend fun getIdentityCandidates(): List<MemberCandidateProfile>
 
     /** 插入新身份，返回带自增 id 的对象；`Member.id` 必须为 0。 */
     suspend fun insertMember(member: Member): Member
