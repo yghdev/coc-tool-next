@@ -2,13 +2,17 @@
 
 一个**纯本地、单部落、默认全离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据只保存在手机本地 Room 数据库中，通过明文 ZIP 备份迁移；不联网、无账号、无多部落、无云同步。
 
-当前版本：**0.4.1**。
+当前版本：**0.5.0**（schema v2）。
 
 ## 运行截图（真机 Android 15）
 
 | 统计总览 | 成员数据 | 联赛赛季 | 重复导入提示 |
 |---|---|---|---|
 | ![统计总览](docs/screenshots/m2-stats-overview-light.png) | ![成员数据](docs/screenshots/m2-stats-members-light.png) | ![联赛赛季](docs/screenshots/m2-season-light.png) | ![重复导入](docs/screenshots/m2-duplicate-import-dialog.png) |
+
+| 花名册 | 成员身份管理 | 改名/合并操作 | 移出撤销 |
+|---|---|---|---|
+| ![花名册](docs/screenshots/m3-roster-list-light.png) | ![身份管理](docs/screenshots/m3-identity-members.png) | ![操作记录](docs/screenshots/m3-identity-operations.png) | ![移出撤销](docs/screenshots/m3-roster-remove-undo.png) |
 
 已在 vivo V2270A（Android 15 / API 35）完成安装、首页渲染、浅色/深色/跟随系统切换与强杀后主题持久化验证。完整证据见 [阶段一开发报告](docs/阶段一-开发报告.md)。
 
@@ -19,7 +23,7 @@
 - **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色、统一 Typography（含等宽数字）、Shapes、4dp 间距与尺寸 Token
 - **11 个公共组件**：`AppTopBar` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
 - **Preview**：33 个浅/深色 Preview + 320/411/800dp 组件总览
-- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（全量 555 单测）
+- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 916）
 
 | 组件画廊（浅色） | 组件画廊（深色） |
 |---|---|
@@ -29,7 +33,7 @@
 
 ## 当前阶段
 
-**阶段三：M2 统计与联赛赛季（已完成）**，依据 PRD 第 12 章 M2 与 [M2 开发报告](docs/阶段三-M2-开发报告.md)。在 M1（导入/列表/详情/备份）之上，新增统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季视图（Hero/场次总览/成员轮换），并完成 20 场手算 fixture 与真机数字核对。
+**阶段四：M3 花名册与成员身份管理（已完成）**，依据 PRD FR-6 与 [M3 开发报告](docs/阶段四-M3-开发报告.md)。在 M2 统计/赛季之上，新增花名册 CRUD（排序/筛选/加人/改职位/移出撤销/成员详情/批量硬替换）、全局改名（自动备份+撤销）、全局合并（同场冲突阻止+事务迁移）、成员身份管理页（待确认/批量纠正/合并建议/操作记录），并完成 schema v1→v2 迁移。
 
 ### 已实现（阶段一）
 
@@ -49,17 +53,22 @@
   - 联赛赛季：列表联赛组头进入；Hero 星数完成/满场率（分母=已录场次）/已录 N/7；场次总览；成员轮换（出战/出刀/缺阵，已离队标注）
   - 20 场手算 fixture（12 部落战 + 8 联赛、跨 3 月）；共享 MonthPicker 组件
   - 重复导入检测（FR-1.7）：同类型 + 同东八区自然日 + 成员名重合 ≥80% 时保存前提示，可仍然新建/取消
-- **测试与 CI**：全量 689 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+- **花名册与成员身份（M3）**：
+  - 花名册：职位→sortOrder 排序、名字筛选、加人（身份复用/净增 50）、改职位即时生效、移出+撤销（还原原 sortOrder）、成员详情（入册时间/首次参战兜底）、批量更新（解析容错→四类差异预览→自动备份→硬替换）
+  - 全局改名：占用拒绝、影响面二次确认、自动备份、Snackbar 撤销；历史 rawName/playerName 不动
+  - 全局合并：同场冲突拒绝、双方在册需选择、单事务迁移参战记录/在册/删除源身份、自动备份、操作记录
+  - 成员身份页：待确认清单/批量纠正/合并建议（相似度 ≥0.8 且从未同场）/操作记录/全部成员改名合并
+  - database schema **v2**：新增本地 `member_operations` 操作记录表与 1→2 迁移
+- **测试与 CI**：全量 916 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 
-- 花名册与成员身份管理（M3：成员身份页、全局改名/合并、批量身份纠正）
 - CSV 全量导出（M5）、备份提醒/存储信息（M5）
 - 本地 OCR（截图通道）（M4）
 - 原生能力：悬浮球、无障碍滚动截屏、启动游戏、截图图库（M6）
 - 历史数据迁移（M5）
 
-> 本阶段**没有**花名册与成员身份页、OCR、CSV 全量导出等后续里程碑能力；统计/赛季/重复导入检测已实现。
+> 本阶段**没有** OCR、CSV 全量导出等后续里程碑能力；统计/赛季/花名册/身份管理已实现。
 
 ## 环境要求
 
