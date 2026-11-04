@@ -2,13 +2,13 @@
 
 一个**纯本地、单部落、默认全离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据只保存在手机本地 Room 数据库中，通过明文 ZIP 备份迁移；不联网、无账号、无多部落、无云同步。
 
-当前版本：**0.4.0**。
+当前版本：**0.4.1**。
 
 ## 运行截图（真机 Android 15）
 
-| 统计总览 | 成员数据 | 联赛赛季 | 组件画廊（深色） |
+| 统计总览 | 成员数据 | 联赛赛季 | 重复导入提示 |
 |---|---|---|---|
-| ![统计总览](docs/screenshots/m2-stats-overview-light.png) | ![成员数据](docs/screenshots/m2-stats-members-light.png) | ![联赛赛季](docs/screenshots/m2-season-light.png) | ![组件画廊](docs/screenshots/ui-ds-gallery-dark.png) |
+| ![统计总览](docs/screenshots/m2-stats-overview-light.png) | ![成员数据](docs/screenshots/m2-stats-members-light.png) | ![联赛赛季](docs/screenshots/m2-season-light.png) | ![重复导入](docs/screenshots/m2-duplicate-import-dialog.png) |
 
 已在 vivo V2270A（Android 15 / API 35）完成安装、首页渲染、浅色/深色/跟随系统切换与强杀后主题持久化验证。完整证据见 [阶段一开发报告](docs/阶段一-开发报告.md)。
 
@@ -48,17 +48,18 @@
   - 统计页：类型 + 任意月份（含空月份不回落）筛选持久化；总览 Hero/逐场卡片；成员数据（按 memberId、在册全集、零参战沉底、已离队隐藏、逐场明细弹层）；预警（参与未出刀）；五类空态；待确认身份横幅
   - 联赛赛季：列表联赛组头进入；Hero 星数完成/满场率（分母=已录场次）/已录 N/7；场次总览；成员轮换（出战/出刀/缺阵，已离队标注）
   - 20 场手算 fixture（12 部落战 + 8 联赛、跨 3 月）；共享 MonthPicker 组件
-- **测试与 CI**：全量 402 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+  - 重复导入检测（FR-1.7）：同类型 + 同东八区自然日 + 成员名重合 ≥80% 时保存前提示，可仍然新建/取消
+- **测试与 CI**：全量 689 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 
-- 重复导入检测（M2）、CSV 全量导出（M5）、备份提醒/存储信息（M5）
-- 统计三视图、联赛赛季视图、花名册与成员身份管理（M2/M3）
+- 花名册与成员身份管理（M3：成员身份页、全局改名/合并、批量身份纠正）
+- CSV 全量导出（M5）、备份提醒/存储信息（M5）
 - 本地 OCR（截图通道）（M4）
 - 原生能力：悬浮球、无障碍滚动截屏、启动游戏、截图图库（M6）
 - 历史数据迁移（M5）
 
-> 本阶段**没有** OCR/统计页/赛季/花名册 UI，请勿据此评估产品完成度。
+> 本阶段**没有**花名册与成员身份页、OCR、CSV 全量导出等后续里程碑能力；统计/赛季/重复导入检测已实现。
 
 ## 环境要求
 
