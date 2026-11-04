@@ -3,6 +3,7 @@ package com.cocwar.next.data.repository
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
+import com.cocwar.next.domain.repository.WarImportRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -30,4 +31,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindRosterRepository(implementation: RosterRepositoryImpl): RosterRepository
+
+    /** PRD FR-1.6：导入保存需要「身份 + 在册 + 战报」的同一事务，单独一个领域接口。 */
+    @Binds
+    @Singleton
+    abstract fun bindWarImportRepository(implementation: WarImportRepositoryImpl): WarImportRepository
 }

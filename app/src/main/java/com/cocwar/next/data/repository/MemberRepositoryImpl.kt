@@ -3,7 +3,9 @@ package com.cocwar.next.data.repository
 import android.database.sqlite.SQLiteConstraintException
 import com.cocwar.next.data.local.dao.MemberDao
 import com.cocwar.next.data.mapper.MemberMapper
+import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.Member
+import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.repository.MemberInUseException
 import com.cocwar.next.domain.repository.MemberRepository
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +37,28 @@ class MemberRepositoryImpl @Inject constructor(
 
     override suspend fun findByCanonicalName(canonicalName: String): Member? =
         memberDao.findByCanonicalName(canonicalName)?.let(MemberMapper::toDomain)
+
+    /**
+     * 身份候选（PRD FR-1.5 / 4.6.3）：全部身份 + 在册状态。
+     *
+     * 排序由 DAO 的 SQL 保证（在册优先 → sortOrder 升序 → id 升序），调用方不再猜；
+     * 在册职位的 wire 值解析失败直接抛错（failure-fast），不静默降级成默认职位——
+     * 静默降级会让预览页把「长老」显示成「成员」，属于会污染统计的假数据。
+     */
+    override suspend fun getIdentityCandidates(): List<MemberCandidateProfile> =
+        memberDao.getIdentityCandidates().map { row ->
+            MemberCandidateProfile(
+                memberId = row.member.id,
+                canonicalName = row.member.canonicalName,
+                inRoster = row.rosterSortOrder != null,
+                sortOrder = row.rosterSortOrder,
+                role = row.rosterRole?.let { wire ->
+                    requireNotNull(Role.fromWire(wire)) {
+                        "roster_entries.role 出现非法取值：$wire（PRD 4.2.5）"
+                    }
+                },
+            )
+        }
 
     override suspend fun insertMember(member: Member): Member {
         require(member.id == Member.NO_ID) {

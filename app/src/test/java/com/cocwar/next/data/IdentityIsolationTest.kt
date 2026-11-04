@@ -34,6 +34,7 @@ class IdentityIsolationTest {
             warEventDao = db.warEventDao(),
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
+            memberDao = db.memberDao(),
         )
     }
 

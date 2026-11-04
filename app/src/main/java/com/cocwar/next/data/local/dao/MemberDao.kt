@@ -30,6 +30,21 @@ interface MemberDao {
     @Query("SELECT * FROM members WHERE canonical_name = :canonicalName LIMIT 1")
     suspend fun findByCanonicalName(canonicalName: String): MemberEntity?
 
+    /**
+     * 身份候选（PRD FR-1.5 / 4.6.3）：全部身份 + 各自在册状态。
+     *
+     * 排序固定为「在册优先 → `sort_order` 升序 → `id` 升序」：
+     * `(r.member_id IS NULL)` 在 SQLite 里 false = 0、true = 1，因此有在册记录的行排在前面；
+     * 离队的行 `sort_order` 为 NULL 排在在册行之后，最后按自增 id 稳定排序。
+     * 这个顺序就是 FR-1.5「并列时取 sortOrder 最小者」所依赖的顺序，不能在调用方重排。
+     */
+    @Query(
+        "SELECT m.*, r.sort_order AS roster_sort_order, r.role AS roster_role " +
+            "FROM members AS m LEFT JOIN roster_entries AS r ON r.member_id = m.id " +
+            "ORDER BY (r.member_id IS NULL) ASC, r.sort_order ASC, m.id ASC",
+    )
+    suspend fun getIdentityCandidates(): List<MemberIdentityRow>
+
     /** 自增主键由 SQLite 分配，返回值即新身份的 `id`。 */
     @Insert
     suspend fun insert(entity: MemberEntity): Long

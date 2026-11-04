@@ -30,6 +30,39 @@ interface WarEventDao {
     )
     fun observeInRange(startInclusive: Long, endExclusive: Long): Flow<List<WarEventEntity>>
 
+    /**
+     * 指定类型 + 月份窗口的战报（PRD FR-2.1：列表按类型互斥筛选）。
+     *
+     * [type] 用 wire value（`war` / `league`），与落库形态一致；窗口左闭右开（PRD 6.10）。
+     */
+    @Query(
+        "SELECT * FROM war_events WHERE type = :type " +
+            "AND created_at >= :startInclusive AND created_at < :endExclusive " +
+            "ORDER BY created_at DESC",
+    )
+    fun observeByTypeAndRange(
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<WarEventEntity>>
+
+    /** 同 [observeByTypeAndRange] 的计数（PRD FR-1.6：联赛当月场次预检）。 */
+    @Query(
+        "SELECT COUNT(*) FROM war_events WHERE type = :type " +
+            "AND created_at >= :startInclusive AND created_at < :endExclusive",
+    )
+    suspend fun countByTypeAndRange(type: String, startInclusive: Long, endExclusive: Long): Int
+
+    /**
+     * 一次性读取某月窗口内的全部事件（导入按 4.3 取号用：需要当月全部战报名）。
+     * 与 [observeInRange] 的区别只是「一次读取」而不是「持续观察」。
+     */
+    @Query(
+        "SELECT * FROM war_events WHERE created_at >= :startInclusive AND created_at < :endExclusive " +
+            "ORDER BY created_at ASC",
+    )
+    suspend fun getInRange(startInclusive: Long, endExclusive: Long): List<WarEventEntity>
+
     @Query("SELECT COUNT(*) FROM war_events")
     fun observeCount(): Flow<Int>
 

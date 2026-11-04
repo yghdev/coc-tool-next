@@ -1,21 +1,29 @@
 package com.cocwar.next.data.repository
 
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.withTransaction
 import com.cocwar.next.core.database.WarToolDatabase
 import com.cocwar.next.data.local.dao.AttackDao
+import com.cocwar.next.data.local.dao.MemberDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
 import com.cocwar.next.data.mapper.AttackMapper
 import com.cocwar.next.data.mapper.WarEventMapper
 import com.cocwar.next.data.mapper.WarMemberMapper
 import com.cocwar.next.domain.model.Attack
+import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarEventDetail
 import com.cocwar.next.domain.model.WarMember
 import com.cocwar.next.domain.model.WarMemberWithAttacks
+import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.DuplicateWarEventException
+import com.cocwar.next.domain.repository.ImportCommitException
+import com.cocwar.next.domain.repository.MemberAlreadyInEventException
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarEventValidationException
+import com.cocwar.next.domain.repository.WarMemberNameConflictException
+import com.cocwar.next.domain.rule.naming.WarNaming
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.rule.war.WarAggregateRules
 import kotlinx.coroutines.flow.Flow
@@ -27,8 +35,9 @@ import javax.inject.Singleton
 /**
  * 战报仓储实现（PRD 4.2.1 / 6.9 / 6.10 / 8.2）。
  *
- * 写路径的铁律：`saveWarEvent` 的「校验 → 插事件 → 插成员 → 插进攻 → 重算汇总」
- * 全部在**同一个事务**里完成，任何一步失败整体回滚，不允许留下半场战报（PRD 8.2）。
+ * 写路径的铁律：所有多表写入都在**同一个事务**里完成，任何一步失败整体回滚，
+ * 不允许留下半场战报（PRD 8.2）。读路径的排序由 DAO 的 `ORDER BY` 保证
+ * （详情成员 = `rank` 升序，PRD 6.5）。
  */
 @Singleton
 class WarEventRepositoryImpl @Inject constructor(
@@ -36,6 +45,7 @@ class WarEventRepositoryImpl @Inject constructor(
     private val warEventDao: WarEventDao,
     private val warMemberDao: WarMemberDao,
     private val attackDao: AttackDao,
+    private val memberDao: MemberDao,
 ) : WarEventRepository {
 
     override fun observeEvents(): Flow<List<WarEvent>> =
@@ -59,18 +69,7 @@ class WarEventRepositoryImpl @Inject constructor(
         if (eventEntity == null) {
             null
         } else {
-            val attacksByMember: Map<Long, List<Attack>> = attackEntities
-                .groupBy { entity -> entity.warMemberId }
-                .mapValues { (_, entities) -> entities.map(AttackMapper::toDomain) }
-            // DAO 已按 rank 升序返回；这里保持顺序，不重排（PRD 6.5）。
-            val members: List<WarMemberWithAttacks> = memberEntities.map { entity ->
-                val warMember: WarMember = WarMemberMapper.toDomain(entity)
-                WarMemberWithAttacks(
-                    warMember = warMember,
-                    attacks = attacksByMember[warMember.id].orEmpty(),
-                )
-            }
-            WarEventDetail(event = WarEventMapper.toDomain(eventEntity), members = members)
+            EventDetailAssembler.assemble(eventEntity, memberEntities, attackEntities)
         }
     }
 
@@ -115,5 +114,189 @@ class WarEventRepositoryImpl @Inject constructor(
     /** 删除战报：参战记录与进攻由外键 CASCADE 删除；Member / 在册记录保留（PRD 4.8）。 */
     override suspend fun deleteEvent(eventId: String) {
         warEventDao.deleteById(eventId)
+    }
+
+    // ---------------------------------------------------------------------
+    // 阶段二（M1）列表 / 详情 / 编辑 / 撤销
+    // ---------------------------------------------------------------------
+
+    /** PRD FR-2.1 / 6.10：类型互斥筛选 + 东八区月份窗口，按 createdAt 倒序。 */
+    override fun observeEventsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEvent>> {
+        val range = MonthWindow.range(year, month)
+        return warEventDao
+            .observeByTypeAndRange(type.wireValue, range.startInclusiveMillis, range.endExclusiveMillis)
+            .map { entities -> entities.map(WarEventMapper::toDomain) }
+    }
+
+    /** 一次性完整快照（删除撤销用）：三张表读在同一事务里，避免读到半场数据。 */
+    override suspend fun getEventDetail(eventId: String): WarEventDetail? =
+        database.withTransaction { loadDetail(eventId) }
+
+    /**
+     * 改战报名（PRD FR-3.1 / 4.3）：
+     * - 空白直接拒绝；
+     * - 新名是标准 SAABBCC ⇒ 同步重算 `type` / `round`；
+     * - 自定义名允许，保留原 `type` / `round`。
+     */
+    override suspend fun renameEvent(eventId: String, newName: String) {
+        val trimmed = newName.trim()
+        require(trimmed.isNotEmpty()) { "战报名不能为空" }
+        database.withTransaction {
+            val entity = requireNotNull(warEventDao.getById(eventId)) { "战报不存在：$eventId" }
+            val standard = WarNaming.parse(trimmed)
+            val renamed = if (standard == null) {
+                entity.copy(name = trimmed)
+            } else {
+                entity.copy(
+                    name = trimmed,
+                    type = standard.type.wireValue,
+                    // PRD 4.2.1：war ⇒ round = 0；league ⇒ round = 第 N 场（1..7）。
+                    round = if (standard.type == WarType.WAR) 0 else standard.sequence,
+                )
+            }
+            warEventDao.update(renamed)
+        }
+    }
+
+    /** 改业务日期（PRD FR-3.1）：归档月份只看 `createdAt` 的东八区自然月。 */
+    override suspend fun updateEventDate(eventId: String, createdAt: Long) {
+        require(createdAt > 0L) { "createdAt 必须是正数毫秒时间戳：$createdAt" }
+        database.withTransaction {
+            val entity = requireNotNull(warEventDao.getById(eventId)) { "战报不存在：$eventId" }
+            warEventDao.update(entity.copy(createdAt = createdAt))
+        }
+    }
+
+    /**
+     * 编辑一次进攻（PRD FR-3.4）：
+     * 只改 `destruction` / `opponentRank`，**不反推星数**（`totalStars` 来自游戏显示值）；
+     * 保存后在同一事务内按 PRD 6.9 重算该场 `clanTotalStars` / `clanTotalDestruction`。
+     */
+    override suspend fun updateAttack(attackId: Long, destruction: Int, opponentRank: Int?) {
+        require(destruction in 0..100) { "摧毁率必须为 0..100：$destruction" }
+        require(opponentRank == null || opponentRank in 1..50) {
+            "对手序号必须为 1..50 或 null：$opponentRank"
+        }
+        database.withTransaction {
+            val attack = requireNotNull(attackDao.getById(attackId)) { "进攻不存在：$attackId" }
+            attackDao.updateDestructionAndOpponentRank(attackId, destruction, opponentRank)
+            val warMember = requireNotNull(warMemberDao.getById(attack.warMemberId)) {
+                "进攻所属参战记录不存在：${attack.warMemberId}"
+            }
+            recomputeSummary(warMember.eventId)
+        }
+    }
+
+    /**
+     * 本场改名（PRD FR-3.3 / RL-2）：
+     * 新名字在本场已存在 ⇒ [WarMemberNameConflictException]，不改任何数据
+     * （绝不自动加编号、也不合并两个人）；成功时同时改 `playerName` 与 `rawName`。
+     */
+    override suspend fun renameWarMember(warMemberId: Long, newPlayerName: String) {
+        val trimmed = newPlayerName.trim()
+        require(trimmed.isNotEmpty()) { "成员展示名不能为空" }
+        database.withTransaction {
+            val target = requireNotNull(warMemberDao.getById(warMemberId)) {
+                "参战记录不存在：$warMemberId"
+            }
+            val conflict = warMemberDao.getByEvent(target.eventId)
+                .any { it.id != warMemberId && it.playerName == trimmed }
+            if (conflict) {
+                throw WarMemberNameConflictException(trimmed)
+            }
+            warMemberDao.updatePlayerNameAndRawName(warMemberId, trimmed, trimmed)
+        }
+    }
+
+    /**
+     * 身份纠正（PRD FR-1.10 / 4.6.3）：只改 `memberId` + `linkStatus`，
+     * `rawName` / `playerName` / `rank` / 进攻数据一律不动；目标身份已在本场 ⇒
+     * [MemberAlreadyInEventException]。同一方法把 `linkStatus` 改回 pending 即撤销。
+     */
+    override suspend fun updateWarMemberIdentity(
+        warMemberId: Long,
+        targetMemberId: Long,
+        linkStatus: LinkStatus,
+    ) {
+        database.withTransaction {
+            val target = requireNotNull(warMemberDao.getById(warMemberId)) {
+                "参战记录不存在：$warMemberId"
+            }
+            requireNotNull(memberDao.getById(targetMemberId)) {
+                "目标成员身份不存在：$targetMemberId"
+            }
+            val alreadyLinked = warMemberDao.getByEvent(target.eventId)
+                .any { it.id != warMemberId && it.memberId == targetMemberId }
+            if (alreadyLinked) {
+                throw MemberAlreadyInEventException(targetMemberId)
+            }
+            warMemberDao.updateMemberIdAndLinkStatus(warMemberId, targetMemberId, linkStatus.wireValue)
+        }
+    }
+
+    /**
+     * 撤销删除（PRD FR-2.3 / 4.8）：
+     * 保留 `event.id` / `externalKey` / `name` / `type` / `round` / `isSample` / `createdAt`，
+     * `importedAt` 记为本次恢复时刻；参战与进攻重新插入（内部自增 id 会变），
+     * 汇总按 PRD 6.9 重算。`externalKey` 冲突（同一场已在库）⇒ [ImportCommitException]。
+     */
+    override suspend fun restoreEvent(detail: WarEventDetail) {
+        database.withTransaction {
+            if (warEventDao.getById(detail.event.id) != null) {
+                throw ImportCommitException("战报已存在，不能重复恢复：${detail.event.id}")
+            }
+            if (warEventDao.getByExternalKey(detail.event.externalKey) != null) {
+                throw ImportCommitException(
+                    "externalKey 已存在，不能恢复：${detail.event.externalKey}",
+                )
+            }
+            val restored = WarAggregateRules.recomputeSummary(
+                detail.event.copy(importedAt = System.currentTimeMillis()),
+                detail.members,
+            )
+            try {
+                warEventDao.insert(WarEventMapper.toEntity(restored))
+                detail.members.forEach { memberWithAttacks ->
+                    val persistedWarMemberId = warMemberDao.insert(
+                        WarMemberMapper.toEntity(
+                            memberWithAttacks.warMember.copy(
+                                id = WarMember.NO_ID,
+                                eventId = restored.id,
+                            ),
+                        ),
+                    )
+                    memberWithAttacks.attacks.forEach { attack ->
+                        attackDao.insert(
+                            AttackMapper.toEntity(
+                                attack.copy(id = Attack.NO_ID, warMemberId = persistedWarMemberId),
+                            ),
+                        )
+                    }
+                }
+            } catch (exception: SQLiteConstraintException) {
+                throw ImportCommitException("恢复战报失败，已整体回滚：${detail.event.id}", exception)
+            }
+        }
+    }
+
+    /** 单场完整快照：事件行 + `rank` 升序成员 + 各自进攻（PRD 6.5）。 */
+    private suspend fun loadDetail(eventId: String): WarEventDetail? {
+        val eventEntity = warEventDao.getById(eventId) ?: return null
+        return EventDetailAssembler.assemble(
+            eventEntity = eventEntity,
+            memberEntities = warMemberDao.getByEvent(eventId),
+            attackEntities = attackDao.getByEvent(eventId),
+        )
+    }
+
+    /** PRD 6.9：成员/进攻变更后重算推导汇总，读与写用同一个函数，避免出现两个「总星数」。 */
+    private suspend fun recomputeSummary(eventId: String) {
+        val detail = loadDetail(eventId) ?: return
+        val recomputed = WarAggregateRules.recomputeSummary(detail.event, detail.members)
+        warEventDao.update(WarEventMapper.toEntity(recomputed))
     }
 }

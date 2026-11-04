@@ -20,6 +20,40 @@ interface WarMemberDao {
     @Query("SELECT * FROM war_members WHERE event_id = :eventId ORDER BY rank ASC")
     suspend fun getByEvent(eventId: String): List<WarMemberEntity>
 
+    @Query("SELECT * FROM war_members WHERE id = :warMemberId LIMIT 1")
+    suspend fun getById(warMemberId: Long): WarMemberEntity?
+
+    /**
+     * 本场改名（PRD FR-3.3 / 4.8）：同时改 `player_name` 与 `raw_name`。
+     *
+     * 「本场改名」视为「这条记录当时就应该是这个名字」，所以原始名一起改；
+     * 与「全局改名」只改 `Member.canonical_name`、不动历史记录严格区分。
+     * 同场重名的拒绝由 Repository 在事务内先查后写（唯一索引只是兜底）。
+     */
+    @Query(
+        "UPDATE war_members SET player_name = :playerName, raw_name = :rawName " +
+            "WHERE id = :warMemberId",
+    )
+    suspend fun updatePlayerNameAndRawName(
+        warMemberId: Long,
+        playerName: String,
+        rawName: String,
+    ): Int
+
+    /**
+     * 身份纠正（PRD FR-1.10 / 4.6.3）：只改 `member_id` 与 `link_status`，
+     * `raw_name` / `player_name` / `rank` / `total_stars` 与进攻数据一律不动。
+     */
+    @Query(
+        "UPDATE war_members SET member_id = :memberId, link_status = :linkStatus " +
+            "WHERE id = :warMemberId",
+    )
+    suspend fun updateMemberIdAndLinkStatus(
+        warMemberId: Long,
+        memberId: Long,
+        linkStatus: String,
+    ): Int
+
     /** 自增主键由 SQLite 分配，返回值用于回填进攻的 `war_member_id`。 */
     @Insert
     suspend fun insert(entity: WarMemberEntity): Long
