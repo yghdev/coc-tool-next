@@ -36,7 +36,7 @@ app/src/main/java/com/cocwar/next/
 │   ├── datastore/             # 主题偏好（Preferences DataStore）
 │   └── ui/                    # Theme / Color / Type / 基础组件
 ├── data/
-│   ├── local/entity|dao/      # 5 张 Room 表与 DAO
+│   ├── local/entity|dao/      # 5 张业务表 + member_operations（v2）与 DAO
 │   ├── mapper/                # Entity ↔ Domain
 │   └── repository/            # Repository 实现（事务在此）
 ├── domain/
