@@ -14,3 +14,4 @@ kotlin-profile/
 
 # 本地 OCR 样本、模型、Key 与评测输出（不入库）
 /Material/
+__pycache__/
