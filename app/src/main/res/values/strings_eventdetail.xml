@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  战报详情页文案（PRD FR-3.1 ~ FR-3.5 / FR-1.10）。
+  界面用词以 PRD 附录 A 为准：战报 / 第 N 场 / 成员身份 / 职位 / 出刀 / 空刀 / 待确认。
+-->
+<resources>
+
+    <!-- 页面状态与导航 -->
+    <string name="eventdetail_back">返回</string>
+    <string name="eventdetail_loading">正在读取战报</string>
+    <string name="eventdetail_not_found">战报不存在</string>
+    <string name="eventdetail_not_found_hint">该战报可能已被删除。</string>
+    <string name="eventdetail_title_league">联赛 · 第 %1$d 场</string>
+    <string name="eventdetail_title_custom">战报详情</string>
+
+    <!-- 头部（FR-3.1） -->
+    <string name="eventdetail_edit_event_name">修改战报名</string>
+    <string name="eventdetail_type_war">部落战</string>
+    <string name="eventdetail_type_league">联赛</string>
+    <string name="eventdetail_edit_date">修改日期</string>
+    <string name="eventdetail_header_total_stars">总星数</string>
+    <string name="eventdetail_header_total_destruction">总摧毁率</string>
+    <string name="eventdetail_header_member_count">成员数</string>
+
+    <!-- 统计卡片（FR-3.2） -->
+    <string name="eventdetail_stats_title">单场统计</string>
+    <string name="eventdetail_stat_members">成员数</string>
+    <string name="eventdetail_stat_attacked">出刀人数</string>
+    <string name="eventdetail_stat_empty">空刀人数</string>
+    <string name="eventdetail_stat_used_attacks">使用进攻</string>
+    <string name="eventdetail_stat_three_star">三星次数</string>
+    <string name="eventdetail_stat_three_star_rate">三星率</string>
+    <string name="eventdetail_stat_avg_destruction">场均摧毁率</string>
+    <string name="eventdetail_stat_participation_rate">参与率</string>
+    <string name="eventdetail_stat_member_stars">成员星数合计</string>
+
+    <!-- 待确认提示（FR-1.10） -->
+    <string name="eventdetail_pending_mark">待确认</string>
+    <string name="eventdetail_pending_banner">本场有 %1$d 条记录的身份为自动匹配，可能串号</string>
+
+    <!-- 成员表（FR-3.3） -->
+    <string name="eventdetail_members_title">成员</string>
+    <string name="eventdetail_members_empty">本场没有成员记录</string>
+    <string name="eventdetail_column_rank">#</string>
+    <string name="eventdetail_column_name">成员</string>
+    <string name="eventdetail_column_stars">星数</string>
+    <string name="eventdetail_role_leader">首领</string>
+    <string name="eventdetail_role_co_leader">副首领</string>
+    <string name="eventdetail_role_elder">长老</string>
+    <string name="eventdetail_role_member">成员</string>
+    <string name="eventdetail_attack_empty">空刀</string>
+    <string name="eventdetail_attack_percent">%1$d%%</string>
+    <string name="eventdetail_attack_arrow_out">↑%1$d</string>
+    <string name="eventdetail_attack_arrow_same">—%1$d</string>
+    <string name="eventdetail_attack_arrow_down">↓%1$d</string>
+    <string name="eventdetail_attack_arrow_unknown">—</string>
+    <string name="eventdetail_relation_out">越位 %1$d</string>
+    <string name="eventdetail_relation_same">对位 %1$d</string>
+    <string name="eventdetail_relation_down">下位 %1$d</string>
+    <string name="eventdetail_relation_same_unknown">对位</string>
+    <string name="eventdetail_attack_cell_content_description">第 %1$d 次进攻：摧毁率 %2$d%%，%3$s</string>
+    <string name="eventdetail_attack_cell_empty_content_description">第 %1$d 次进攻：空刀</string>
+    <string name="eventdetail_member_pending_content_description">该成员身份为自动匹配，待确认</string>
+
+    <!-- 空刀公示（FR-3.5） -->
+    <string name="eventdetail_empty_attackers_title">空刀公示</string>
+    <string name="eventdetail_empty_attackers_none">本场全员出刀</string>
+    <string name="eventdetail_empty_attackers_item">%1$d. %2$s</string>
+
+    <!-- 弹层通用 -->
+    <string name="eventdetail_dialog_cancel">取消</string>
+    <string name="eventdetail_dialog_confirm">确定</string>
+
+    <!-- 改战报名 -->
+    <string name="eventdetail_dialog_rename_event_title">修改战报名</string>
+    <string name="eventdetail_dialog_rename_event_label">战报名</string>
+    <string name="eventdetail_dialog_rename_event_hint">标准名形如 0261101；自定义名也允许</string>
+
+    <!-- 改日期 -->
+    <string name="eventdetail_dialog_edit_date_title">修改日期</string>
+
+    <!-- 编辑进攻（FR-3.4） -->
+    <string name="eventdetail_dialog_edit_attack_title_order">编辑第 %1$d 次进攻</string>
+    <string name="eventdetail_dialog_destruction_label">摧毁率（0–100）</string>
+    <string name="eventdetail_dialog_opponent_label">对手序号（1–50，可空）</string>
+
+    <!-- 成员操作 -->
+    <string name="eventdetail_action_rename_member">本场改名</string>
+    <string name="eventdetail_action_correct_identity">关联到其他成员…</string>
+    <string name="eventdetail_action_view_raw_name">查看原始名</string>
+    <string name="eventdetail_dialog_rename_member_title">本场改名</string>
+    <string name="eventdetail_dialog_rename_member_label">成员名</string>
+    <string name="eventdetail_dialog_correct_identity_title">关联到其他成员</string>
+    <string name="eventdetail_dialog_correct_identity_search">搜索成员名</string>
+    <string name="eventdetail_dialog_correct_identity_empty">没有匹配的成员</string>
+    <string name="eventdetail_dialog_correct_identity_used">已在本场</string>
+    <string name="eventdetail_dialog_raw_name_title">查看原始名</string>
+    <string name="eventdetail_raw_name_label">原始名</string>
+    <string name="eventdetail_player_name_label">本场展示名</string>
+
+    <!-- Snackbar（身份纠正与撤销） -->
+    <string name="eventdetail_action_undo">撤销</string>
+    <string name="eventdetail_snackbar_identity_corrected">已关联到「%1$s」</string>
+    <string name="eventdetail_snackbar_identity_undone">已撤销身份纠正</string>
+
+    <!-- 错误提示 -->
+    <string name="eventdetail_error_blank_event_name">战报名不能为空</string>
+    <string name="eventdetail_error_blank_member_name">成员名不能为空</string>
+    <string name="eventdetail_error_destruction">摧毁率必须是 0–100 的整数</string>
+    <string name="eventdetail_error_opponent">对手序号必须是 1–50 的整数，或留空</string>
+    <string name="eventdetail_error_name_conflict">本场已有同名成员「%1$s」，改名会造成重名</string>
+    <string name="eventdetail_error_member_already_in_event">「%1$s」已经在本场中</string>
+    <string name="eventdetail_error_attack_not_persisted">该进攻尚未保存，无法编辑</string>
+    <string name="eventdetail_error_invalid_date">日期无效</string>
+    <string name="eventdetail_error_operation_failed">操作失败：%1$s</string>
+    <string name="eventdetail_error_operation_failed_generic">操作失败，请重试</string>
+</resources>
