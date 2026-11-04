@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 导入页 · 通道与类型 -->
+    <string name="imports_title">导入战报</string>
+    <string name="imports_prompt_action">提示词</string>
+    <string name="imports_input_title">CSV 文本</string>
+    <string name="imports_input_hint">粘贴 CSV 文本（可含 Markdown 围栏与说明行）</string>
+    <string name="imports_paste_clipboard">读取剪贴板</string>
+    <string name="imports_choose_file">选择 CSV 文件</string>
+    <string name="imports_parse">解析并预览</string>
+    <string name="imports_type_title">赛事类型</string>
+    <string name="imports_type_war">部落战</string>
+    <string name="imports_type_league">联赛</string>
+    <string name="imports_notice_clipboard_loaded">已从剪贴板读取文本</string>
+    <string name="imports_notice_file_loaded">已读取文件「%1$s」</string>
+
+    <!-- 导入页 · 失败与提示 -->
+    <string name="imports_failure_empty_input">请先粘贴 CSV 文本或选择文件</string>
+    <string name="imports_failure_clipboard_empty">剪贴板里没有可用的文本</string>
+    <string name="imports_failure_clipboard_unavailable">当前无法读取剪贴板</string>
+    <string name="imports_failure_file_read">文件读取失败，请确认是 UTF-8 文本文件</string>
+    <string name="imports_failure_parse_title">解析失败</string>
+    <string name="imports_failure_parse_detail">按提示修正后重新解析，本次没有产生任何数据。</string>
+    <string name="imports_failure_league_full">本月联赛已满 7 场，请检查是否重复导入</string>
+    <string name="imports_failure_validation_title">保存校验未通过</string>
+    <string name="imports_failure_member_conflict">成员名「%1$s」已被其他身份占用，请改名或使用合并</string>
+    <string name="imports_failure_commit">保存失败：%1$s</string>
+    <string name="imports_failure_commit_unknown">保存失败，请重试</string>
+    <string name="imports_failure_generic_title">操作失败</string>
+    <string name="imports_parsing">正在解析…</string>
+    <string name="imports_load_failed">加载失败，请重试</string>
+
+    <!-- 导入页 · 预览 -->
+    <string name="imports_preview_title">预览</string>
+    <string name="imports_rows_count">共 %1$d 名成员</string>
+    <string name="imports_unclear_banner">%1$d 处看不清，保存时按「0 / 未记录」处理</string>
+    <string name="imports_warnings_title">解析提示</string>
+    <string name="imports_league_full_banner">本月联赛已满 7 场，不能再保存联赛</string>
+    <string name="imports_auto_name">保存后自动取名：%1$s</string>
+    <string name="imports_save">保存战报</string>
+    <string name="imports_saving">正在保存…</string>
+    <string name="imports_back_to_input">返回修改</string>
+
+    <!-- 导入页 · 行表与身份 chip -->
+    <string name="imports_row_title">#%1$d %2$s</string>
+    <string name="imports_raw_name">原名「%1$s」</string>
+    <string name="imports_stars">%1$d 星</string>
+    <string name="imports_attack_slot">第 %1$d 刀</string>
+    <string name="imports_attack_unclear">看不清</string>
+    <string name="imports_attack_empty">空刀</string>
+    <string name="imports_attack_destruction">%1$d%%</string>
+    <string name="imports_opponent">对手 %1$d</string>
+    <string name="imports_identity_existing">已有「%1$s」</string>
+    <string name="imports_identity_existing_pending">已有「%1$s」· 待确认</string>
+    <string name="imports_identity_new">新成员「%1$s」</string>
+    <string name="imports_identity_suggestion">建议「%1$s」· 相似度 %2$d%%</string>
+    <string name="imports_identity_alternatives">另有 %1$d 个相近候选</string>
+    <string name="imports_identity_edit">修改身份</string>
+
+    <!-- 导入页 · 身份弹层 -->
+    <string name="imports_identity_sheet_title">「%1$s」关联到哪个成员身份？</string>
+    <string name="imports_identity_use_suggestion">使用建议「%1$s」</string>
+    <string name="imports_identity_search">从在册名单选择</string>
+    <string name="imports_identity_search_hint">搜索名字</string>
+    <string name="imports_identity_create_new">作为新成员导入（可改名）</string>
+    <string name="imports_identity_new_name_hint">新成员名字</string>
+    <string name="imports_identity_new_name_empty">名字不能为空</string>
+    <string name="imports_identity_new_name_duplicate">本场已有同名成员，请换一个名字</string>
+    <string name="imports_identity_used_by_other">已被其他行选中</string>
+    <string name="imports_identity_left_roster">已离队</string>
+    <string name="imports_identity_confirm">确定</string>
+    <string name="imports_identity_cancel">取消</string>
+    <string name="imports_identity_empty_candidates">花名册里还没有成员</string>
+    <string name="imports_identity_no_search_result">没有匹配的成员</string>
+    <string name="imports_role_leader">首领</string>
+    <string name="imports_role_co_leader">副首领</string>
+    <string name="imports_role_elder">长老</string>
+    <string name="imports_role_member">成员</string>
+
+    <!-- 导入页 · 保存前确认 -->
+    <string name="imports_fuzzy_title">保存前确认</string>
+    <string name="imports_fuzzy_message">以下名字与已有成员相似但不完全一致，请确认身份</string>
+    <string name="imports_fuzzy_keep_new">是新成员，保留「%1$s」</string>
+    <string name="imports_fuzzy_merge">同一人，并入「%1$s」</string>
+    <string name="imports_fuzzy_confirm">确认并保存</string>
+    <string name="imports_fuzzy_cancel">取消</string>
+
+    <!-- 导入页 · 提示词 -->
+    <string name="imports_prompt_title">提示词</string>
+    <string name="imports_prompt_war">战报提示词</string>
+    <string name="imports_prompt_roster">花名册提示词</string>
+    <string name="imports_prompt_injected">已注入 %1$d 个在册名字</string>
+    <string name="imports_prompt_copy">复制</string>
+    <string name="imports_prompt_copied">已复制到剪贴板</string>
+    <string name="imports_prompt_close">关闭</string>
+    <string name="imports_prompt_loading">正在生成提示词…</string>
+</resources>

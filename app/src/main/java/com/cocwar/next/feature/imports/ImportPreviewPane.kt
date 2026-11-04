@@ -1,0 +1,212 @@
+package com.cocwar.next.feature.imports
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.cocwar.next.R
+import com.cocwar.next.domain.model.WarType
+
+/**
+ * 预览态（PRD FR-1.3 / 1.4 / 1.5 / 1.8 / 1.10）：
+ * 类型切换、看不清红条、解析提示、自动取名预告、逐行身份 + 保存条。
+ *
+ * 无状态：所有数据来自 [ImportPreviewData]，保存中由 [saving] 控制防重显示。
+ */
+@Composable
+internal fun ImportPreviewPane(
+    type: WarType,
+    data: ImportPreviewData,
+    saving: Boolean,
+    onTypeSelected: (WarType) -> Unit,
+    onSave: () -> Unit,
+    onBackToInput: () -> Unit,
+    onEditIdentity: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 12.dp,
+                bottom = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionTitle(text = stringResource(R.string.imports_type_title))
+                    ImportTypeSelector(selected = type, onTypeSelected = onTypeSelected)
+                }
+            }
+            if (data.unclearCount > 0) {
+                item {
+                    Banner(
+                        text = stringResource(R.string.imports_unclear_banner, data.unclearCount),
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+            if (data.leagueFull) {
+                item {
+                    Banner(
+                        text = stringResource(R.string.imports_league_full_banner),
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+            val nameHint = data.nextNameHint
+            if (nameHint != null && !data.leagueFull) {
+                item {
+                    Text(
+                        text = stringResource(R.string.imports_auto_name, nameHint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.imports_rows_count, data.rows.size),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+            if (data.warnings.isNotEmpty()) {
+                item { WarningsCard(warnings = data.warnings) }
+            }
+            items(items = data.rows, key = { row -> row.rank }) { row ->
+                ImportRowCard(
+                    row = row,
+                    onEditIdentity = { onEditIdentity(row.rank) },
+                )
+            }
+            val saveFailure = data.saveFailure
+            if (saveFailure != null && !saving) {
+                item { ImportFailureCard(failure = saveFailure) }
+            }
+        }
+        SaveBar(
+            saving = saving,
+            saveEnabled = !data.leagueFull,
+            onSave = onSave,
+            onBackToInput = onBackToInput,
+        )
+    }
+}
+
+@Composable
+private fun SaveBar(
+    saving: Boolean,
+    saveEnabled: Boolean,
+    onSave: () -> Unit,
+    onBackToInput: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onBackToInput,
+                enabled = !saving,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(text = stringResource(R.string.imports_back_to_input))
+            }
+            Button(
+                onClick = onSave,
+                enabled = saveEnabled && !saving,
+                modifier = Modifier
+                    .weight(2f)
+                    .heightIn(min = 48.dp),
+            ) {
+                if (saving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Text(
+                        text = stringResource(R.string.imports_saving),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                } else {
+                    Text(text = stringResource(R.string.imports_save))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Banner(
+    text: String,
+    container: androidx.compose.ui.graphics.Color,
+    content: androidx.compose.ui.graphics.Color,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun WarningsCard(warnings: List<String>) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(
+                text = stringResource(R.string.imports_warnings_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            warnings.forEach { warning ->
+                Text(
+                    text = "· $warning",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
