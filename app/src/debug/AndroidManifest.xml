@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      仅 debug 构建包含的设计系统画廊入口（验收/开发自检用），不进入 release。
+      它不承载任何业务功能，也不读取数据库。
+    -->
+    <application>
+        <activity
+            android:name=".debug.DesignSystemGalleryActivity"
+            android:exported="true"
+            android:label="Design System"
+            android:theme="@style/Theme.CocWarTool" />
+    </application>
+
+</manifest>
