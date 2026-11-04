@@ -17,8 +17,9 @@
     <string name="eventlist_month_picker_next_year">下一年</string>
     <string name="eventlist_month_picker_close">关闭</string>
 
-    <!-- 列表行与联赛分组头（赛季视图属于 M2，本阶段组头不可点） -->
+    <!-- 列表行与联赛分组头（组头可点击进入该月赛季视图，PRD FR-5.1） -->
     <string name="eventlist_league_group_header">%1$s · 联赛（已录 %2$d / 7 场）</string>
+    <string name="eventlist_league_group_open">查看%1$s联赛赛季</string>
     <string name="eventlist_badge_sample">示例</string>
     <string name="eventlist_row_stars">总星数 %1$d</string>
     <string name="eventlist_row_members">成员 %1$d 人</string>

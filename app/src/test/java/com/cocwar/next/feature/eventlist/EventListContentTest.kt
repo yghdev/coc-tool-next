@@ -4,10 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.datastore.ThemeMode
 import com.cocwar.next.core.ui.theme.CocWarToolTheme
 import com.cocwar.next.domain.model.WarType
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -93,10 +95,31 @@ class EventListContentTest {
         composeRule.onNodeWithContentDescription("删除「第 1 场」").assertIsDisplayed()
     }
 
-    private fun setContent(state: EventListUiState) {
+    @Test
+    fun `联赛分组头点击进入该月赛季视图`() {
+        var openedSeason: Pair<Int, Int>? = null
+        val event = leagueEvent(round = 1, createdAt = utc8Millis(2026, 11, 2))
+        setContent(
+            state = EventListUiState(
+                filter = EventListFilter(WarType.LEAGUE, 2026, 11),
+                isLoading = false,
+                items = listOf(EventListItem(event = event, memberCount = 41)),
+                leagueGroup = EventListLeagueGroup(2026, 11, recordedCount = 1),
+            ),
+            actions = EventListActions(onOpenSeason = { year, month -> openedSeason = year to month }),
+        )
+
+        composeRule.onNodeWithContentDescription("查看2026年11月联赛赛季").performClick()
+        composeRule.runOnIdle { assertEquals(2026 to 11, openedSeason) }
+    }
+
+    private fun setContent(
+        state: EventListUiState,
+        actions: EventListActions = EventListActions(),
+    ) {
         composeRule.setContent {
             CocWarToolTheme(themeMode = ThemeMode.LIGHT) {
-                EventListContent(state = state, actions = EventListActions())
+                EventListContent(state = state, actions = actions)
             }
         }
     }

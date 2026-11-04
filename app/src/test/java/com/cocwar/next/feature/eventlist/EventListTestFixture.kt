@@ -15,6 +15,7 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
@@ -123,6 +124,12 @@ internal class FakeWarEventRepository(
                 .sortedByDescending(WarEvent::createdAt)
         }
     }
+
+    override fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>> = flowOf(emptyList())
 
     override suspend fun getByExternalKey(externalKey: String): WarEvent? =
         events.value.firstOrNull { it.externalKey == externalKey }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,16 +25,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.format.DateTimeFormat
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 
 /**
- * 当前筛选的列表（PRD FR-2.1）：
- * 联赛先按月分组头（本阶段不可点，赛季视图属 M2），再由 `createdAt` 倒序的行组成。
+ * 当前筛选的列表（PRD FR-2.1 / FR-5.1）：
+ * 联赛先按月分组头（可点击进入赛季视图），再由 `createdAt` 倒序的行组成。
  */
 @Composable
 internal fun EventListRows(
@@ -41,6 +47,7 @@ internal fun EventListRows(
     leagueGroup: EventListLeagueGroup?,
     onOpenDetail: (String) -> Unit,
     onRequestDelete: (EventListItem) -> Unit,
+    onOpenSeason: (year: Int, month: Int) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -48,7 +55,10 @@ internal fun EventListRows(
     ) {
         leagueGroup?.let { group ->
             item(key = "league-group") {
-                EventListLeagueHeader(group = group)
+                EventListLeagueHeader(
+                    group = group,
+                    onOpenSeason = { onOpenSeason(group.year, group.month) },
+                )
             }
         }
         items(items = items, key = { item -> item.event.id }) { item ->
@@ -61,26 +71,49 @@ internal fun EventListRows(
     }
 }
 
-/** 联赛按月分组头：`YYYY年M月 · 联赛（已录 N / 7 场）`，M1 不可点。 */
+/**
+ * 联赛按月分组头：`YYYY年M月 · 联赛（已录 N / 7 场）`，点击进入该月赛季视图（PRD FR-5.1）。
+ *
+ * 触控区域 ≥48dp，语义角色为 Button；读屏描述包含「YYYY年M月」与「赛季」，不只靠视觉暗示。
+ */
 @Composable
-private fun EventListLeagueHeader(group: EventListLeagueGroup) {
+private fun EventListLeagueHeader(
+    group: EventListLeagueGroup,
+    onOpenSeason: () -> Unit,
+) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val monthLabel = DateTimeFormat.formatMonth(group.year, group.month)
+    val openDescription = stringResource(R.string.eventlist_league_group_open, monthLabel)
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = spacing.x4, vertical = spacing.x2)
+            .heightIn(min = sizes.minTouchTarget)
+            .clickable(role = Role.Button, onClick = onOpenSeason)
+            .semantics { contentDescription = openDescription },
         shape = MaterialTheme.shapes.small,
     ) {
-        Text(
-            text = stringResource(
-                R.string.eventlist_league_group_header,
-                DateTimeFormat.formatMonth(group.year, group.month),
-                group.recordedCount,
-            ),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = spacing.x3, vertical = spacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.eventlist_league_group_header,
+                    monthLabel,
+                    group.recordedCount,
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+            )
+        }
     }
 }
 

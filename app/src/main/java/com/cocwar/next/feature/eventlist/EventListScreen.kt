@@ -24,11 +24,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.MonthPickerDialog
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 
@@ -39,6 +41,7 @@ import com.cocwar.next.domain.rule.naming.WarNameFormatter
  * @param onOpenSettings 进入设置页。
  * @param onOpenImport 进入导入页（空态引导与顶栏入口）。
  * @param onOpenDetail 打开某场战报详情，入参是 `WarEvent.id`。
+ * @param onOpenSeason 打开某年某月的联赛赛季视图（PRD FR-5.1：从列表联赛组头进入）。
  */
 @Composable
 fun EventListScreen(
@@ -46,6 +49,7 @@ fun EventListScreen(
     onOpenSettings: () -> Unit,
     onOpenImport: () -> Unit,
     onOpenDetail: (String) -> Unit,
+    onOpenSeason: (year: Int, month: Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: EventListViewModel = hiltViewModel(),
 ) {
@@ -57,6 +61,7 @@ fun EventListScreen(
             onOpenSettings = onOpenSettings,
             onOpenImport = onOpenImport,
             onOpenDetail = onOpenDetail,
+            onOpenSeason = onOpenSeason,
             onSelectType = viewModel::selectType,
             onSelectMonth = viewModel::selectMonth,
             onRequestDelete = viewModel::requestDelete,
@@ -74,6 +79,7 @@ internal data class EventListActions(
     val onOpenSettings: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
     val onOpenDetail: (String) -> Unit = {},
+    val onOpenSeason: (year: Int, month: Int) -> Unit = { _, _ -> },
     val onSelectType: (WarType) -> Unit = {},
     val onSelectMonth: (Int, Int) -> Unit = { _, _ -> },
     val onRequestDelete: (EventListItem) -> Unit = {},
@@ -156,6 +162,7 @@ internal fun EventListContent(
                         leagueGroup = state.leagueGroup,
                         onOpenDetail = actions.onOpenDetail,
                         onRequestDelete = actions.onRequestDelete,
+                        onOpenSeason = actions.onOpenSeason,
                     )
                 }
             }
@@ -163,14 +170,21 @@ internal fun EventListContent(
     }
 
     if (showMonthPicker) {
-        EventListMonthPickerDialog(
+        val resources = LocalContext.current.resources
+        MonthPickerDialog(
             initialYear = state.filter.year,
             initialMonth = state.filter.month,
             onMonthSelected = { year, month ->
                 actions.onSelectMonth(year, month)
                 showMonthPicker = false
             },
-            onDismiss = { showMonthPicker = false },
+            onDismissRequest = { showMonthPicker = false },
+            title = stringResource(R.string.eventlist_month_picker_title),
+            closeLabel = stringResource(R.string.eventlist_month_picker_close),
+            previousYearContentDescription = stringResource(R.string.eventlist_month_picker_previous_year),
+            nextYearContentDescription = stringResource(R.string.eventlist_month_picker_next_year),
+            yearLabel = { year -> resources.getString(R.string.eventlist_month_picker_year, year) },
+            monthLabel = { month -> resources.getString(R.string.eventlist_month_picker_month, month) },
         )
     }
 
