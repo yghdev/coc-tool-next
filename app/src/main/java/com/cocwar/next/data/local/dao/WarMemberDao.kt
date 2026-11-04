@@ -57,4 +57,8 @@ interface WarMemberDao {
     /** 自增主键由 SQLite 分配，返回值用于回填进攻的 `war_member_id`。 */
     @Insert
     suspend fun insert(entity: WarMemberEntity): Long
+
+    /** 导出：按自增主键升序读全部参战记录（`members.csv` 行序确定性，PRD 7.2）。 */
+    @Query("SELECT * FROM war_members ORDER BY id ASC")
+    suspend fun getAllOrdered(): List<WarMemberEntity>
 }

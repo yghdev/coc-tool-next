@@ -59,4 +59,8 @@ interface AttackDao {
 
     @Insert
     suspend fun insert(entity: AttackEntity): Long
+
+    /** 导出：按自增主键升序读全部进攻（确定性，PRD 7.2）。 */
+    @Query("SELECT * FROM attacks ORDER BY id ASC")
+    suspend fun getAllOrdered(): List<AttackEntity>
 }

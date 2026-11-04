@@ -1,5 +1,6 @@
 package com.cocwar.next.data.repository
 
+import com.cocwar.next.domain.backup.BackupRepository
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
@@ -36,4 +37,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWarImportRepository(implementation: WarImportRepositoryImpl): WarImportRepository
+
+    /** PRD FR-8.1 / 8.2 / 8.3 / 8.8：备份导出、导入事务与危险操作前自动备份。 */
+    @Binds
+    @Singleton
+    abstract fun bindBackupRepository(implementation: BackupRepositoryImpl): BackupRepository
 }

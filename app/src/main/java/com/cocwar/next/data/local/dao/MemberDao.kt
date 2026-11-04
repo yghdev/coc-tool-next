@@ -52,4 +52,19 @@ interface MemberDao {
     /** 仍被参战记录引用时外键 RESTRICT 会拒绝删除（PRD 4.2.6）。 */
     @Query("DELETE FROM members WHERE id = :memberId")
     suspend fun deleteById(memberId: Long): Int
+
+    // ---------------------------------------------------------------------
+    // 备份（PRD 7.2 / FR-8.1 / FR-8.2）
+    // ---------------------------------------------------------------------
+
+    /** 导出/导入身份匹配：按主键升序读全部身份（确定性；`成员ID` = `Member.key`）。 */
+    @Query("SELECT * FROM members ORDER BY id ASC")
+    suspend fun getAllOrdered(): List<MemberEntity>
+
+    /**
+     * 「清空后导入」隐藏维护动作（PRD FR-8.2 / FR-8.8）：删除全部身份。
+     * 调用前必须先删空 `war_events`（否则外键 RESTRICT 拒绝）；在册记录 CASCADE 删除。
+     */
+    @Query("DELETE FROM members")
+    suspend fun deleteAll(): Int
 }

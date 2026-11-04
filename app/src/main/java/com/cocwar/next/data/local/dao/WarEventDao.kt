@@ -86,4 +86,40 @@ interface WarEventDao {
     /** 参战记录与进攻由外键 CASCADE 删除（PRD 4.2.6 / 4.8）。 */
     @Query("DELETE FROM war_events WHERE id = :eventId")
     suspend fun deleteById(eventId: String): Int
+
+    // ---------------------------------------------------------------------
+    // 备份（PRD 7.2 / FR-8.1 / FR-8.2）：「文件内行序按主键升序」必须是确定性的。
+    // ---------------------------------------------------------------------
+
+    /** 导出：按主键（TEXT id）升序读全部事件，保证同一份数据每次导出行序一致（PRD 7.2）。 */
+    @Query("SELECT * FROM war_events ORDER BY id ASC")
+    suspend fun getAllOrdered(): List<WarEventEntity>
+
+    /** 本地战报条数（PRD FR-8.3：空库导入不需要自动备份）。 */
+    @Query("SELECT COUNT(*) FROM war_events")
+    suspend fun countAll(): Int
+
+    /**
+     * 导入匹配第 3 步（PRD FR-8.2）：同 `type` + `createdAt` 精确到秒的候选。
+     *
+     * 时间窗口左闭右开 `[secondStart, secondStart + 1000)`；具体是否同一场由调用方
+     * 再比较「两边战报名都是标准 SAABBCC 且相等」决定。
+     */
+    @Query(
+        "SELECT * FROM war_events WHERE type = :type " +
+            "AND created_at >= :startInclusive AND created_at < :endExclusive " +
+            "ORDER BY created_at ASC",
+    )
+    suspend fun getByTypeAndCreatedAtRange(
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): List<WarEventEntity>
+
+    /**
+     * 「清空后导入」隐藏维护动作（PRD FR-8.2 / FR-8.8）：删除全部战报。
+     * 参战记录与进攻由外键 CASCADE 删除；Member / 在册记录保留，由调用方决定是否再清。
+     */
+    @Query("DELETE FROM war_events")
+    suspend fun deleteAll(): Int
 }

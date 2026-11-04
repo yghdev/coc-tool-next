@@ -46,4 +46,8 @@ interface RosterDao {
     /** 间隔分配下一个 `sortOrder` 的起点（PRD 4.2.6 / FR-6.2）；空表返回 null。 */
     @Query("SELECT MAX(sort_order) FROM roster_entries")
     suspend fun maxSortOrder(): Int?
+
+    /** 导出/导入：按主键（`member_id`）升序读全部在册条目（确定性，PRD 7.2）。 */
+    @Query("SELECT * FROM roster_entries ORDER BY member_id ASC")
+    suspend fun getAllOrdered(): List<RosterEntryEntity>
 }
