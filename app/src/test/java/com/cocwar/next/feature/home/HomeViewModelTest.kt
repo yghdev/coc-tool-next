@@ -140,6 +140,12 @@ private class FakeWarEventRepository(initialCount: Int = 0) : WarEventRepository
         month: Int,
     ): Flow<List<WarEvent>> = flowOf(emptyList())
 
+    override fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>> = flowOf(emptyList())
+
     override suspend fun getEventDetail(eventId: String): WarEventDetail? = null
 
     override suspend fun renameEvent(eventId: String, newName: String) {

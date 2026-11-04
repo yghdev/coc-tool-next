@@ -49,6 +49,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenEventList: () -> Unit,
     onOpenImport: () -> Unit,
+    onOpenStats: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -58,6 +59,7 @@ fun HomeScreen(
         onOpenSettings = onOpenSettings,
         onOpenEventList = onOpenEventList,
         onOpenImport = onOpenImport,
+        onOpenStats = onOpenStats,
         modifier = modifier,
     )
 }
@@ -70,6 +72,7 @@ internal fun HomeContent(
     onOpenSettings: () -> Unit,
     onOpenEventList: () -> Unit,
     onOpenImport: () -> Unit,
+    onOpenStats: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -112,6 +115,10 @@ internal fun HomeContent(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = stringResource(R.string.home_action_event_list))
                 }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(onClick = onOpenStats) {
+                Text(text = stringResource(R.string.home_action_stats))
             }
             Spacer(modifier = Modifier.height(24.dp))
             when (state) {

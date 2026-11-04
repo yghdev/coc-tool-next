@@ -10,6 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.cocwar.next.feature.backup.DataManagementScreen
 import com.cocwar.next.feature.eventdetail.EventDetailScreen
+import com.cocwar.next.feature.season.SeasonScreen
+import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.home.HomeScreen
 import com.cocwar.next.feature.imports.ImportScreen
@@ -32,6 +34,14 @@ data object ImportRoute
 
 @Serializable
 data class EventDetailRoute(val eventId: String)
+
+/** 统计三视图（总览 / 成员数据 / 预警）。 */
+@Serializable
+data object StatsRoute
+
+/** 联赛赛季视图（某年某月 1~7 场）。 */
+@Serializable
+data class SeasonRoute(val year: Int, val month: Int)
 
 @Serializable
 data object SettingsRoute
@@ -59,6 +69,7 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onOpenSettings = { navController.navigate(SettingsRoute) },
                     onOpenEventList = { navController.navigate(EventListRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
+                    onOpenStats = { navController.navigate(StatsRoute) },
                 )
             }
             composable<EventListRoute> {
@@ -68,6 +79,9 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenDetail = { eventId ->
                         navController.navigate(EventDetailRoute(eventId))
+                    },
+                    onOpenSeason = { year, month ->
+                        navController.navigate(SeasonRoute(year, month))
                     },
                 )
             }
@@ -79,6 +93,30 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                         navController.navigate(EventDetailRoute(eventId)) {
                             popUpTo(ImportRoute) { inclusive = true }
                         }
+                    },
+                )
+            }
+            composable<StatsRoute> {
+                StatsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenEventDetail = { eventId ->
+                        navController.navigate(EventDetailRoute(eventId))
+                    },
+                    onOpenPendingCorrection = { eventId ->
+                        // M3 的成员身份页上线前，先用事件详情页承担单条身份纠正（FR-1.10 已有能力）。
+                        navController.navigate(EventDetailRoute(eventId))
+                    },
+                    onOpenImport = { navController.navigate(ImportRoute) },
+                )
+            }
+            composable<SeasonRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<SeasonRoute>()
+                SeasonScreen(
+                    year = route.year,
+                    month = route.month,
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenEventDetail = { eventId ->
+                        navController.navigate(EventDetailRoute(eventId))
                     },
                 )
             }

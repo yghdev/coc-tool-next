@@ -40,6 +40,7 @@ class HomeContentTest {
                     onOpenSettings = {},
                     onOpenEventList = {},
                     onOpenImport = {},
+                    onOpenStats = {},
                 )
             }
         }
@@ -59,6 +60,7 @@ class HomeContentTest {
                     onOpenSettings = {},
                     onOpenEventList = {},
                     onOpenImport = {},
+                    onOpenStats = {},
                 )
             }
         }

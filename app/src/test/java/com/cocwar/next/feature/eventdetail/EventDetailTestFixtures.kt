@@ -223,6 +223,12 @@ internal class FakeWarEventRepository(initialDetail: WarEventDetail?) : WarEvent
     override fun observeEventsByTypeAndMonth(type: WarType, year: Int, month: Int): Flow<List<WarEvent>> =
         flowOf(emptyList())
 
+    override fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>> = flowOf(emptyList())
+
     override suspend fun getEventDetail(eventId: String): WarEventDetail? = detailFlow.value
 
     override suspend fun renameEvent(eventId: String, newName: String) {

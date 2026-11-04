@@ -14,6 +14,7 @@
     <string name="home_empty_description">点击「导入战报」粘贴 CSV 或选择文件，录入第一场战报。</string>
     <string name="home_action_import">导入战报</string>
     <string name="home_action_event_list">战报列表</string>
+    <string name="home_action_stats">统计</string>
 
     <!-- 通用导航 -->
     <string name="nav_settings">设置</string>

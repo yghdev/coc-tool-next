@@ -98,6 +98,13 @@ internal class FakeWarEventRepository(
     override fun observeEventsByTypeAndMonth(type: WarType, year: Int, month: Int): Flow<List<WarEvent>> =
         flowOf(eventsInMonth.filter { it.type == type })
 
+    // 导入页完全不使用统计聚合；返回空 Flow 保持 fake 最小。
+    override fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>> = flowOf(emptyList())
+
     override suspend fun getEventDetail(eventId: String): WarEventDetail? = null
 
     override suspend fun renameEvent(eventId: String, newName: String) = error("导入页测试不改名")
