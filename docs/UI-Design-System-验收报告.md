@@ -79,6 +79,7 @@ app/src/debug/                          # 仅 debug 构建，不进入 release
 ```
 
 - Preview 共 **33** 个：Primitive 11、Data/State 18、Gallery 5；均使用 `CocWarPreviewTheme` 真实主题。
+- **后续扩展（M2）**：`MonthPickerDialog`（列表与统计共用的月份选择器，空月份可选、1–12 网格）加入 `core/ui/components/`，并有浅/深 Preview（`MonthPickerPreviews.kt`）。
 - Gallery Preview 覆盖 320dp（小屏）/ 411dp（普通）/ 800dp（大屏），内容纵向滚动、不横向溢出。
 - Debug Gallery（真机自检入口）：`adb shell am start -n com.cocwar.next/com.cocwar.next.debug.DesignSystemGalleryActivity`，可切换浅/深色、打开 ConfirmDialog；默认浅色启动。
 

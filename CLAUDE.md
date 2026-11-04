@@ -21,10 +21,10 @@ COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、�
 - 唯一例外：历史备份 ZIP 的迁移解析（PRD 第 10 章）——当前阶段不涉及。
 - 追溯不到 PRD 的需求，先补文档再写代码；PRD 口径变更，代码与测试必须同批改。
 
-## 3. 当前阶段（阶段二 = PRD M1 完整：主链路 + 基础备份）
+## 3. 当前阶段（阶段三 = PRD M2：统计三视图 + 联赛赛季）
 
-- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收。
-- **未实现（不要假装存在，也不要提前写）**：重复导入检测（M2）、统计三视图、联赛赛季视图、花名册与成员身份管理（M3）、本地 OCR（M4）、CSV 全量导出/备份提醒/存储信息（M5）、悬浮球 / 滚动截屏等原生能力（M6）、历史数据迁移。
+- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 676 单测 + 真机统计/赛季数字核对。
+- **未实现（不要假装存在，也不要提前写）**：重复导入检测（M2 P1）、花名册与成员身份管理（M3）、本地 OCR（M4）、CSV 全量导出/备份提醒/存储信息（M5）、悬浮球 / 滚动截屏等原生能力（M6）、历史数据迁移。
 
 ## 4. 包结构与依赖方向（单 module，按包分层）
 
@@ -48,9 +48,11 @@ app/src/main/java/com/cocwar/next/
 └── feature/
     ├── home/  settings/
     ├── imports/               # 导入 → 预览 → 身份三分支 → 保存
-    ├── eventlist/             # 战报列表 / 筛选 / 删除撤销
+    ├── eventlist/             # 战报列表 / 筛选 / 删除撤销 / 联赛赛季入口
     ├── eventdetail/           # 详情 / 统计 / 改名 / 编辑进攻 / 身份纠正
-    └── backup/                # 数据管理：导出 / 导入预览 / 冲突选择 / 清空后导入
+    ├── backup/                # 数据管理：导出 / 导入预览 / 冲突选择 / 清空后导入
+    ├── stats/                 # 统计三视图 / 空态 / 待确认提示
+    └── season/                # 联赛赛季：Hero / 场次总览 / 成员轮换
 ```
 
 - 依赖方向：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
@@ -100,5 +102,5 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
 - 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
-- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[M2 开发报告](docs/阶段三-M2-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
 - 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。
