@@ -1,0 +1,70 @@
+package com.cocwar.next.core.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * 间距与尺寸 Token（UI-DESIGN-SPEC 4 / 10.1）。
+ *
+ * 采用 4dp 基础栅格；所有页面/组件通过 [LocalSpacing] / [LocalCocWarSizes] 取值，
+ * 不写 `padding(13.dp)` 这类魔法数字。
+ */
+@Immutable
+data class CocWarSpacing(
+    val x1: Dp = 4.dp,
+    val x2: Dp = 8.dp,
+    val x3: Dp = 12.dp,
+    val x4: Dp = 16.dp,
+    val x5: Dp = 20.dp,
+    val x6: Dp = 24.dp,
+    val x7: Dp = 32.dp,
+    val x8: Dp = 40.dp,
+)
+
+@Immutable
+data class CocWarSizes(
+    /** 最小触控区域（spec 10.1）。 */
+    val minTouchTarget: Dp = 48.dp,
+    /** 标准按钮高度。 */
+    val buttonHeight: Dp = 48.dp,
+    /** 顶部栏高度（含内容，不含状态栏）。 */
+    val topBarHeight: Dp = 56.dp,
+    /** 导航/主要图标。 */
+    val iconLarge: Dp = 24.dp,
+    /** 普通操作图标。 */
+    val iconMedium: Dp = 20.dp,
+    /** 辅助图标。 */
+    val iconSmall: Dp = 16.dp,
+    /** 星数图标。 */
+    val starSize: Dp = 18.dp,
+    /** 空/错误状态图标容器。 */
+    val stateIconSize: Dp = 56.dp,
+    /** 状态标签高度。 */
+    val chipHeight: Dp = 26.dp,
+    /** 按钮内加载指示器尺寸。 */
+    val buttonProgressSize: Dp = 18.dp,
+    /** 按钮内加载指示器线宽。 */
+    val buttonProgressStroke: Dp = 2.dp,
+    /** 描边宽度（次级按钮 / 分割线）。 */
+    val borderWidth: Dp = 1.dp,
+    /** 空心星轮廓线宽。 */
+    val starStrokeWidth: Dp = 1.dp,
+)
+
+val CocWarSpacingDefault = CocWarSpacing()
+val CocWarSizesDefault = CocWarSizes()
+
+val LocalSpacing = staticCompositionLocalOf { CocWarSpacingDefault }
+val LocalCocWarSizes = staticCompositionLocalOf { CocWarSizesDefault }
+
+/**
+ * 页面左右边距（spec 4.1）：手机默认 16dp；宽度 ≥600dp 时可增加到 20dp；
+ * 平板级宽度（≥840dp）用 24dp。页面统一调用本函数，不各自写死。
+ */
+fun pageHorizontalPadding(screenWidthDp: Int): Dp = when {
+    screenWidthDp >= 840 -> 24.dp
+    screenWidthDp >= 600 -> 20.dp
+    else -> 16.dp
+}

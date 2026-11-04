@@ -2,46 +2,18 @@ package com.cocwar.next.core.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.cocwar.next.core.datastore.ThemeMode
 
-private val LightColorScheme = lightColorScheme(
-    primary = LedgerGreen40,
-    onPrimary = LightSurface,
-    secondary = Brass40,
-    onSecondary = LightSurface,
-    tertiary = Slate40,
-    background = LightBackground,
-    onBackground = LightOnSurface,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-)
-
-private val DarkColorScheme = darkColorScheme(
-    primary = LedgerGreen80,
-    onPrimary = DarkBackground,
-    secondary = Brass80,
-    onSecondary = DarkBackground,
-    tertiary = Slate80,
-    background = DarkBackground,
-    onBackground = DarkOnSurface,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceVariant,
-)
-
 /**
- * 应用主题（Material 3 基础色板 + 统一版式）。
+ * 应用统一主题入口（UI-DESIGN-SPEC 14.1 / 11）。
  *
- * 明暗由设置页的 [ThemeMode] 决定：
- * - [ThemeMode.SYSTEM] 跟随系统（默认，冷启动首选值）；
- * - [ThemeMode.LIGHT] / [ThemeMode.DARK] 由用户强制。
+ * - 浅色、深色、跟随系统由 [ThemeMode] 决定；
+ * - 所有颜色/字体/圆角/间距通过 MaterialTheme 或 CompositionLocal 提供；
+ * - 业务页面不需要感知具体色值，只引用角色 Token。
  *
- * 屏幕里只允许引用 `MaterialTheme.colorScheme` / `MaterialTheme.typography`，不写死颜色与字号。
- * 多风格色板（PRD FR-10.1，M6）后续在此按稳定风格 ID 分支。
+ * 既有业务入口 `CocWarToolTheme(themeMode = ...)` 签名保持不变，避免影响现有架构。
  */
 @Composable
 fun CocWarToolTheme(
@@ -53,9 +25,37 @@ fun CocWarToolTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = CocWarToolTypography,
-        content = content,
-    )
+    CocWarToolTheme(darkTheme = darkTheme, content = content)
+}
+
+/**
+ * 直接按明暗构建主题；供 Preview / 测试显式指定浅色或深色，不依赖设备设置。
+ */
+@Composable
+fun CocWarToolTheme(
+    darkTheme: Boolean,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalCocWarColors provides if (darkTheme) DarkCocWarColors else LightCocWarColors,
+        LocalSpacing provides CocWarSpacingDefault,
+        LocalCocWarShapes provides CocWarShapeTokensDefault,
+        LocalCocWarSizes provides CocWarSizesDefault,
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkCocWarColorScheme else LightCocWarColorScheme,
+            typography = CocWarToolTypography,
+            shapes = CocWarMaterialShapes,
+            content = content,
+        )
+    }
+}
+
+/** 组件的浅色/深色 Preview 统一走这里，保证预览与真机主题一致。 */
+@Composable
+fun CocWarPreviewTheme(
+    darkTheme: Boolean,
+    content: @Composable () -> Unit,
+) {
+    CocWarToolTheme(darkTheme = darkTheme, content = content)
 }
