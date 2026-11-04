@@ -38,6 +38,8 @@ class HomeContentTest {
                 HomeContent(
                     state = HomeUiState.Loaded(StoredDataSummary(0, 0, 0)),
                     onOpenSettings = {},
+                    onOpenEventList = {},
+                    onOpenImport = {},
                 )
             }
         }
@@ -55,6 +57,8 @@ class HomeContentTest {
                         StoredDataSummary(warEventCount = 12, memberCount = 41, rosterCount = 38),
                     ),
                     onOpenSettings = {},
+                    onOpenEventList = {},
+                    onOpenImport = {},
                 )
             }
         }

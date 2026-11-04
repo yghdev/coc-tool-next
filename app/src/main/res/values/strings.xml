@@ -11,7 +11,9 @@
     <string name="home_count_members">成员身份</string>
     <string name="home_count_roster">在册</string>
     <string name="home_empty_title">还没有战报</string>
-    <string name="home_empty_description">本阶段先完成基础骨架；导入战报与统计将在下一阶段提供。</string>
+    <string name="home_empty_description">点击「导入战报」粘贴 CSV 或选择文件，录入第一场战报。</string>
+    <string name="home_action_import">导入战报</string>
+    <string name="home_action_event_list">战报列表</string>
 
     <!-- 通用导航 -->
     <string name="nav_settings">设置</string>

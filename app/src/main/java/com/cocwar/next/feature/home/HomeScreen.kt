@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.List
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,6 +47,8 @@ import com.cocwar.next.domain.model.StoredDataSummary
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onOpenEventList: () -> Unit,
+    onOpenImport: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -49,6 +56,8 @@ fun HomeScreen(
     HomeContent(
         state = state,
         onOpenSettings = onOpenSettings,
+        onOpenEventList = onOpenEventList,
+        onOpenImport = onOpenImport,
         modifier = modifier,
     )
 }
@@ -59,6 +68,8 @@ fun HomeScreen(
 internal fun HomeContent(
     state: HomeUiState,
     onOpenSettings: () -> Unit,
+    onOpenEventList: () -> Unit,
+    onOpenImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -89,6 +100,19 @@ internal fun HomeContent(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(modifier = Modifier.height(20.dp))
+            Row(horizontalArrangement = spacedBy(12.dp)) {
+                Button(onClick = onOpenImport) {
+                    Icon(imageVector = Icons.Outlined.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.home_action_import))
+                }
+                OutlinedButton(onClick = onOpenEventList) {
+                    Icon(imageVector = Icons.Outlined.List, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.home_action_event_list))
+                }
+            }
             Spacer(modifier = Modifier.height(24.dp))
             when (state) {
                 HomeUiState.Loading -> LoadingBlock()

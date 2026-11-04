@@ -1,6 +1,8 @@
 package com.cocwar.next.feature.home
 
 import app.cash.turbine.test
+import com.cocwar.next.domain.imports.MemberCandidateProfile
+import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.RosterEntry
 import com.cocwar.next.domain.model.RosterMember
@@ -8,6 +10,7 @@ import com.cocwar.next.domain.model.StoredDataSummary
 import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarEventDetail
 import com.cocwar.next.domain.model.WarMemberWithAttacks
+import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
@@ -130,6 +133,42 @@ private class FakeWarEventRepository(initialCount: Int = 0) : WarEventRepository
     override suspend fun deleteEvent(eventId: String) {
         error("首页测试不写库")
     }
+
+    override fun observeEventsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEvent>> = flowOf(emptyList())
+
+    override suspend fun getEventDetail(eventId: String): WarEventDetail? = null
+
+    override suspend fun renameEvent(eventId: String, newName: String) {
+        error("首页测试不写库")
+    }
+
+    override suspend fun updateEventDate(eventId: String, createdAt: Long) {
+        error("首页测试不写库")
+    }
+
+    override suspend fun updateAttack(attackId: Long, destruction: Int, opponentRank: Int?) {
+        error("首页测试不写库")
+    }
+
+    override suspend fun renameWarMember(warMemberId: Long, newPlayerName: String) {
+        error("首页测试不写库")
+    }
+
+    override suspend fun updateWarMemberIdentity(
+        warMemberId: Long,
+        targetMemberId: Long,
+        linkStatus: LinkStatus,
+    ) {
+        error("首页测试不写库")
+    }
+
+    override suspend fun restoreEvent(detail: WarEventDetail) {
+        error("首页测试不写库")
+    }
 }
 
 private class FakeMemberRepository(initialCount: Int = 0) : MemberRepository {
@@ -145,6 +184,8 @@ private class FakeMemberRepository(initialCount: Int = 0) : MemberRepository {
     override suspend fun getByKey(key: String): Member? = null
 
     override suspend fun findByCanonicalName(canonicalName: String): Member? = null
+
+    override suspend fun getIdentityCandidates(): List<MemberCandidateProfile> = emptyList()
 
     override suspend fun insertMember(member: Member): Member = error("首页测试不写库")
 
