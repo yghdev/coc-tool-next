@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -74,6 +75,7 @@ def read_roster() -> list[str]:
 PER_IMAGE = os.environ.get("QWEN_PER_IMAGE", "").lower() in {"1", "true", "yes"}
 BATCH_SIZE = int(os.environ.get("QWEN_BATCH", "0") or 0)
 MAX_TOKENS = int(os.environ.get("QWEN_MAX_TOKENS", "8192") or 8192)
+REASONING_EFFORT = os.environ.get("QWEN_REASONING_EFFORT", "").strip()
 ONLY_GROUP = os.environ.get("QWEN_GROUP", "").strip()
 
 
@@ -132,8 +134,11 @@ def qwen_call(
         "model": MODEL,
         "messages": [{"role": "user", "content": content}],
         "temperature": 0,
-        "max_tokens": MAX_TOKENS,
     }
+    if MAX_TOKENS > 0:
+        payload["max_tokens"] = MAX_TOKENS
+    if REASONING_EFFORT:
+        payload["reasoning_effort"] = REASONING_EFFORT
     request = urllib.request.Request(
         BASE_URL,
         data=json.dumps(payload).encode(),
@@ -143,9 +148,18 @@ def qwen_call(
         },
         method="POST",
     )
+    started = time.time()
     try:
         with urllib.request.urlopen(request, timeout=300) as response:
             data = json.loads(response.read().decode())
+        usage = data.get("usage") or {}
+        print(
+            f"[api] {MODEL} {time.time() - started:.1f}s "
+            f"tokens={usage.get('total_tokens')} "
+            f"(in={usage.get('prompt_tokens')}, out={usage.get('completion_tokens')}, "
+            f"reasoning={usage.get('completion_tokens_details', {}).get('reasoning_tokens')})",
+            flush=True,
+        )
     except urllib.error.HTTPError as error:
         body = error.read().decode(errors="replace")
         raise RuntimeError(f"HTTP {error.code}: {body[:800]}") from error
@@ -377,6 +391,9 @@ def main() -> None:
         )
         for item in result["mismatches"]:
             print("   ", item)
+    if ONLY_GROUP:
+        print("跳过 Roster（QWEN_GROUP 只测单组）")
+        return
     print("[Roster] 发送花名册截图 ...", flush=True)
     roster = roster_metrics()
     results.append(roster)
