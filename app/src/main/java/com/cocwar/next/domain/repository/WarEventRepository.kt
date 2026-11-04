@@ -48,6 +48,18 @@ interface WarEventRepository {
     /** 指定类型 + 东八区自然月的战报，按 createdAt 倒序（PRD FR-2.1 / 6.10）。 */
     fun observeEventsByTypeAndMonth(type: WarType, year: Int, month: Int): Flow<List<WarEvent>>
 
+    /**
+     * 统计/赛季页使用的聚合读模型：指定类型 + 东八区自然月的战报详情
+     * （事件 + 参战记录 rank 升序 + 进攻 order 升序），按 createdAt 升序。
+     *
+     * 数据层应在一次查询链中组装（不要由 UI 逐场 N+1 拉详情），供 MonthlyStats/SeasonStats 纯计算。
+     */
+    fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>>
+
     /** 一次性读取单场完整业务快照（删除前做撤销快照 / 详情兜底用）。 */
     suspend fun getEventDetail(eventId: String): WarEventDetail?
 
