@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  联赛赛季视图文案（PRD FR-5.1 ~ FR-5.4）。
+  界面用词以 PRD 附录 A 为准：战报 / 第 N 场 / 出刀 / 缺阵 / 已离队。
+-->
+<resources>
+
+    <!-- 页面与状态 -->
+    <string name="season_title">%1$d年%2$d月联赛</string>
+    <string name="season_back">返回</string>
+    <string name="season_loading">正在读取赛季数据…</string>
+    <string name="season_empty_title">本月还没有联赛场次</string>
+    <string name="season_empty_description">该月没有录入联赛战报。可以切换月份，或先在列表页导入战报。</string>
+    <string name="season_error_message">读取赛季数据时出错，请稍后重试。</string>
+    <string name="season_retry">重试</string>
+
+    <!-- Hero（FR-5.2） -->
+    <string name="season_hero_star_completion">星数完成</string>
+    <string name="season_hero_full_rate">满场率</string>
+    <string name="season_hero_full_rate_caption">按已录场次</string>
+    <string name="season_hero_total_stars">总星数</string>
+    <string name="season_hero_total_stars_caption">有效贡献</string>
+    <string name="season_hero_recorded">已录场次</string>
+    <string name="season_hero_recorded_unit">/ 7 场</string>
+
+    <!-- 场次总览（FR-5.3） -->
+    <string name="season_rounds_title">场次总览</string>
+    <string name="season_round_label">第 %1$d 场</string>
+    <string name="season_round_full">满场</string>
+    <string name="season_round_not_full">未满</string>
+    <string name="season_round_stars">总星 %1$d / %2$d</string>
+    <string name="season_round_attacks">出刀 %1$d / %2$d</string>
+    <string name="season_separator">·</string>
+
+    <!-- 成员出战轮换（FR-5.4） -->
+    <string name="season_members_title">成员出战轮换</string>
+    <string name="season_members_departed">已离队</string>
+    <string name="season_member_appeared">出战</string>
+    <string name="season_member_attacked">出刀</string>
+    <string name="season_member_absent">缺阵</string>
+    <string name="season_member_total_stars">总星</string>
+    <string name="season_member_three_star">三星</string>
+    <string name="season_value_rounds">%1$d 场</string>
+    <string name="season_value_times">%1$d 次</string>
+</resources>
