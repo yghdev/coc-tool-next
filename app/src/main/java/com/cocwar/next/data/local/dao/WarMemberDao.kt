@@ -80,4 +80,29 @@ interface WarMemberDao {
         startInclusive: Long,
         endExclusive: Long,
     ): Flow<List<WarMemberEntity>>
+
+    // ---------------------------------------------------------------------
+    // 成员详情（PRD FR-6.5）：UI 只调用 MemberDetailRepository，不直接碰 DAO。
+    // ---------------------------------------------------------------------
+
+    /** 该身份的参战记录行数（= 参战场次）。 */
+    @Query("SELECT COUNT(*) FROM war_members WHERE member_id = :memberId")
+    suspend fun countByMemberId(memberId: Long): Int
+
+    /**
+     * 「首次参战」兜底值（FR-6.5）：关联战报的最早业务时间。
+     * 无参战记录时返回 null（界面显示「暂无记录」，不猜）。
+     */
+    @Query(
+        "SELECT MIN(war_events.created_at) FROM war_members " +
+            "INNER JOIN war_events ON war_members.event_id = war_events.id " +
+            "WHERE war_members.member_id = :memberId",
+    )
+    suspend fun firstWarCreatedAt(memberId: Long): Long?
+
+    /** 待确认身份关联的参战记录数（PRD FR-1.10 / FR-6.5）。 */
+    @Query(
+        "SELECT COUNT(*) FROM war_members WHERE member_id = :memberId AND link_status = 'pending'",
+    )
+    suspend fun countPendingByMemberId(memberId: Long): Int
 }

@@ -47,6 +47,10 @@ interface RosterDao {
     @Query("SELECT MAX(sort_order) FROM roster_entries")
     suspend fun maxSortOrder(): Int?
 
+    /** 当前在册人数（PRD 4.2.6：手动加人 / 批量替换的 ≤50 校验）。 */
+    @Query("SELECT COUNT(*) FROM roster_entries")
+    suspend fun countAll(): Int
+
     /** 导出/导入：按主键（`member_id`）升序读全部在册条目（确定性，PRD 7.2）。 */
     @Query("SELECT * FROM roster_entries ORDER BY member_id ASC")
     suspend fun getAllOrdered(): List<RosterEntryEntity>

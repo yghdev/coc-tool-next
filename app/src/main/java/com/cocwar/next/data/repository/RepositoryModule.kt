@@ -1,7 +1,9 @@
 package com.cocwar.next.data.repository
 
 import com.cocwar.next.domain.backup.BackupRepository
+import com.cocwar.next.domain.repository.MemberDetailRepository
 import com.cocwar.next.domain.repository.MemberRepository
+import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
@@ -42,4 +44,18 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupRepository(implementation: BackupRepositoryImpl): BackupRepository
+
+    /** PRD FR-6.2 / 6.3 / 6.4 / 6.8：花名册写路径（Member + RosterEntry 同一事务）。 */
+    @Binds
+    @Singleton
+    abstract fun bindRosterCommandRepository(
+        implementation: RosterCommandRepositoryImpl,
+    ): RosterCommandRepository
+
+    /** PRD FR-6.5：成员详情只读查询（入册时间兜底 / 参战记录数 / 待确认条数）。 */
+    @Binds
+    @Singleton
+    abstract fun bindMemberDetailRepository(
+        implementation: MemberDetailRepositoryImpl,
+    ): MemberDetailRepository
 }
