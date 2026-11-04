@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.cocwar.next.feature.backup.DataManagementScreen
 import com.cocwar.next.feature.eventdetail.EventDetailScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.home.HomeScreen
@@ -34,6 +35,10 @@ data class EventDetailRoute(val eventId: String)
 
 @Serializable
 data object SettingsRoute
+
+/** 设置 → 数据管理（备份导出/导入）。 */
+@Serializable
+data object DataManagementRoute
 
 /**
  * 应用导航壳（阶段二：首页 / 列表 / 导入 / 详情 / 设置）。
@@ -86,6 +91,12 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             }
             composable<SettingsRoute> {
                 SettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenDataManagement = { navController.navigate(DataManagementRoute) },
+                )
+            }
+            composable<DataManagementRoute> {
+                DataManagementScreen(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
