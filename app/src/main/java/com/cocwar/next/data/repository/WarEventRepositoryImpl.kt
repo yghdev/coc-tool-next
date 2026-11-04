@@ -28,6 +28,7 @@ import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.rule.war.WarAggregateRules
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -135,6 +136,45 @@ class WarEventRepositoryImpl @Inject constructor(
     /** 一次性完整快照（删除撤销用）：三张表读在同一事务里，避免读到半场数据。 */
     override suspend fun getEventDetail(eventId: String): WarEventDetail? =
         database.withTransaction { loadDetail(eventId) }
+
+    /**
+     * M2 统计 / 联赛赛季的聚合读（PRD FR-4 / FR-5 / 6.10）：
+     * 一次取全月数据，在数据层组装成「事件 → 成员 → 进攻」的完整详情列表，**不做 N+1**。
+     *
+     * - 三路 Flow（事件 / 参战 / 进攻）用 month window 的同一组边界过滤，事务提交后任意一张表
+     *   变化都会重新发射；
+     * - 事件 `createdAt` 升序、同时间按 id 稳定排序；成员 `rank` 升序；进攻 `order` 升序；
+     * - `distinctUntilChanged` 合并同一次写入触发的多次重复发射（三张表各自 invalidate），
+     *   避免 UI 收到内容相同的重复列表；
+     * - 空月份自然得到空列表（PRD 6.10：空月份不是错误，不回落）。
+     */
+    override fun observeEventDetailsByTypeAndMonth(
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<List<WarEventDetail>> {
+        val range = MonthWindow.range(year, month)
+        val typeWireValue = type.wireValue
+        return combine(
+            warEventDao.observeByTypeAndRangeAscending(
+                typeWireValue,
+                range.startInclusiveMillis,
+                range.endExclusiveMillis,
+            ),
+            warMemberDao.observeByTypeAndRange(
+                typeWireValue,
+                range.startInclusiveMillis,
+                range.endExclusiveMillis,
+            ),
+            attackDao.observeByTypeAndRange(
+                typeWireValue,
+                range.startInclusiveMillis,
+                range.endExclusiveMillis,
+            ),
+        ) { eventEntities, memberEntities, attackEntities ->
+            EventDetailAssembler.assembleMany(eventEntities, memberEntities, attackEntities)
+        }.distinctUntilChanged()
+    }
 
     /**
      * 改战报名（PRD FR-3.1 / 4.3）：

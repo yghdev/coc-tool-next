@@ -61,4 +61,23 @@ interface WarMemberDao {
     /** 导出：按自增主键升序读全部参战记录（`members.csv` 行序确定性，PRD 7.2）。 */
     @Query("SELECT * FROM war_members ORDER BY id ASC")
     suspend fun getAllOrdered(): List<WarMemberEntity>
+
+    /**
+     * 统计 / 联赛赛季聚合读（避免 UI 逐场 N+1）：一次取出指定类型 + 月份窗口内**全部**参战记录。
+     *
+     * JOIN `war_events` 过滤 `type` 与 `created_at`（左闭右开，PRD 6.10）；
+     * 行序按 `rank` 升序，具体按事件分组由 Repository 完成（见 `EventDetailAssembler`）。
+     */
+    @Query(
+        "SELECT war_members.* FROM war_members " +
+            "INNER JOIN war_events ON war_members.event_id = war_events.id " +
+            "WHERE war_events.type = :type " +
+            "AND war_events.created_at >= :startInclusive AND war_events.created_at < :endExclusive " +
+            "ORDER BY war_members.rank ASC",
+    )
+    fun observeByTypeAndRange(
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<WarMemberEntity>>
 }

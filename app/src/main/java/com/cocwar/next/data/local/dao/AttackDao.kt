@@ -63,4 +63,24 @@ interface AttackDao {
     /** 导出：按自增主键升序读全部进攻（确定性，PRD 7.2）。 */
     @Query("SELECT * FROM attacks ORDER BY id ASC")
     suspend fun getAllOrdered(): List<AttackEntity>
+
+    /**
+     * 统计 / 联赛赛季聚合读（避免 UI 逐场 N+1）：一次取出指定类型 + 月份窗口内**全部**进攻。
+     *
+     * JOIN `war_members` → `war_events` 过滤 `type` 与 `created_at`（左闭右开，PRD 6.10）；
+     * 行序按 `attack_order` 升序，具体按成员分组由 Repository 完成。
+     */
+    @Query(
+        "SELECT attacks.* FROM attacks " +
+            "INNER JOIN war_members ON attacks.war_member_id = war_members.id " +
+            "INNER JOIN war_events ON war_members.event_id = war_events.id " +
+            "WHERE war_events.type = :type " +
+            "AND war_events.created_at >= :startInclusive AND war_events.created_at < :endExclusive " +
+            "ORDER BY attacks.attack_order ASC",
+    )
+    fun observeByTypeAndRange(
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<AttackEntity>>
 }

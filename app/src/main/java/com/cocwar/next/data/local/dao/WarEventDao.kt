@@ -46,6 +46,23 @@ interface WarEventDao {
         endExclusive: Long,
     ): Flow<List<WarEventEntity>>
 
+    /**
+     * 统计 / 联赛赛季用：指定类型 + 月份窗口的事件，按 `createdAt` **升序**（与列表的倒序查询分开）。
+     *
+     * 同一 `createdAt` 再按主键 `id` 升序，保证多事件顺序稳定、UI 不会因查询计划抖动而乱序。
+     * 窗口左闭右开（PRD 6.10），[type] 用 wire value（`war` / `league`）。
+     */
+    @Query(
+        "SELECT * FROM war_events WHERE type = :type " +
+            "AND created_at >= :startInclusive AND created_at < :endExclusive " +
+            "ORDER BY created_at ASC, id ASC",
+    )
+    fun observeByTypeAndRangeAscending(
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<WarEventEntity>>
+
     /** 同 [observeByTypeAndRange] 的计数（PRD FR-1.6：联赛当月场次预检）。 */
     @Query(
         "SELECT COUNT(*) FROM war_events WHERE type = :type " +

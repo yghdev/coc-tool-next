@@ -44,4 +44,43 @@ internal object EventDetailAssembler {
             members = members,
         )
     }
+
+    /**
+     * 一次组装多场详情（M2 统计 / 联赛赛季，PRD FR-4 / FR-5）：数据层一次拿全月数据，
+     * 避免 UI 逐场查询造成 N+1。
+     *
+     * 保证：
+     * - 事件按 `createdAt` 升序；同一时间按主键 `id` 升序（稳定，不受 SQL 查询计划影响）；
+     * - 成员按 `rank` 升序（= 游戏截图行序，PRD 6.5）；
+     * - 进攻按 `attack_order` 升序；
+     * - 没有参战行的场次返回空成员列表（不是「没有这场」）。
+     */
+    fun assembleMany(
+        eventEntities: List<WarEventEntity>,
+        memberEntities: List<WarMemberEntity>,
+        attackEntities: List<AttackEntity>,
+    ): List<WarEventDetail> {
+        if (eventEntities.isEmpty()) return emptyList()
+        val membersByEventId = memberEntities.groupBy { it.eventId }
+        val attacksByWarMemberId = attackEntities.groupBy { it.warMemberId }
+        return eventEntities
+            .sortedWith(compareBy<WarEventEntity> { it.createdAt }.thenBy { it.id })
+            .map { eventEntity ->
+                val members = membersByEventId[eventEntity.id].orEmpty()
+                    .sortedBy { it.rank }
+                    .map { memberEntity ->
+                        val warMember = WarMemberMapper.toDomain(memberEntity)
+                        WarMemberWithAttacks(
+                            warMember = warMember,
+                            attacks = attacksByWarMemberId[warMember.id].orEmpty()
+                                .sortedBy { it.attackOrder }
+                                .map(AttackMapper::toDomain),
+                        )
+                    }
+                WarEventDetail(
+                    event = WarEventMapper.toDomain(eventEntity),
+                    members = members,
+                )
+            }
+    }
 }
