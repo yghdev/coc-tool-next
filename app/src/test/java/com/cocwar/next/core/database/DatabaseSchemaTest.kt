@@ -15,6 +15,7 @@ import com.cocwar.next.domain.model.WarType
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -23,7 +24,7 @@ import org.junit.runner.RunWith
 /**
  * 建库与 schema 落库测试（PRD 8.3：DAO 层用真数据库测）。
  *
- * 断言的是真实 `sqlite_master`：五张业务表、唯一/普通索引、外键级联策略、
+ * 断言的是真实 `sqlite_master`：六张业务表、唯一/普通索引、外键级联策略、
  * 以及 [DatabaseConstraints] 注册的全部触发器，而不是「编译通过」。
  */
 @RunWith(AndroidJUnit4::class)
@@ -42,7 +43,7 @@ class DatabaseSchemaTest {
     }
 
     @Test
-    fun `五张业务表真实存在`() {
+    fun `六张业务表真实存在`() {
         val tables = db.objectNames("table")
         val expected = setOf(
             "war_events",
@@ -50,12 +51,13 @@ class DatabaseSchemaTest {
             "war_members",
             "attacks",
             "roster_entries",
+            "member_operations",
         )
         assertTrue("缺少业务表：${expected - tables}", tables.containsAll(expected))
     }
 
     @Test
-    fun `数据库版本为 1`() {
+    fun `数据库版本为 2`() {
         assertEquals(WarToolDatabase.VERSION, db.openHelper.readableDatabase.version)
     }
 
@@ -105,6 +107,18 @@ class DatabaseSchemaTest {
         assertTrue(
             "roster_entries.member_id 应级联删除",
             db.objectSql("table", "roster_entries")!!.contains("ON DELETE CASCADE"),
+        )
+    }
+
+    @Test
+    fun `操作记录表索引与无外键约束按 PRD 落库`() {
+        val indexSql = db.objectSql("index", "index_member_operations_created_at")
+        assertNotNull("created_at 索引必须存在（FR-6.10 历史倒序读取）", indexSql)
+        assertTrue("created_at 索引不能是唯一索引：$indexSql", !indexSql!!.contains("UNIQUE"))
+        val tableSql = db.objectSql("table", "member_operations")!!
+        assertTrue(
+            "member_operations 不建外键（合并删 source 后历史仍保留）：$tableSql",
+            !tableSql.contains("FOREIGN KEY"),
         )
     }
 

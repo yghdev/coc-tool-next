@@ -31,6 +31,13 @@ interface MemberDao {
     suspend fun findByCanonicalName(canonicalName: String): MemberEntity?
 
     /**
+     * 全局改名（PRD FR-6.6）：只改 `Member.canonical_name`，历史 `WarMember.rawName` /
+     * `playerName` 一律不动；`canonical_name` 唯一索引兜底并发冲突。
+     */
+    @Query("UPDATE members SET canonical_name = :canonicalName WHERE id = :memberId")
+    suspend fun updateCanonicalName(memberId: Long, canonicalName: String): Int
+
+    /**
      * 身份候选（PRD FR-1.5 / 4.6.3）：全部身份 + 各自在册状态。
      *
      * 排序固定为「在册优先 → `sort_order` 升序 → `id` 升序」：

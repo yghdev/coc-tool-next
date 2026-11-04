@@ -1,6 +1,8 @@
 package com.cocwar.next.data.repository
 
 import com.cocwar.next.domain.backup.BackupRepository
+import com.cocwar.next.domain.repository.IdentityCommandRepository
+import com.cocwar.next.domain.repository.IdentityRepository
 import com.cocwar.next.domain.repository.MemberDetailRepository
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterCommandRepository
@@ -58,4 +60,16 @@ abstract class RepositoryModule {
     abstract fun bindMemberDetailRepository(
         implementation: MemberDetailRepositoryImpl,
     ): MemberDetailRepository
+
+    /** PRD FR-6.6 / 6.7 / 6.10：身份管理只读查询（待确认 / 影响面 / 操作历史 / 合并建议输入）。 */
+    @Binds
+    @Singleton
+    abstract fun bindIdentityRepository(implementation: IdentityRepositoryImpl): IdentityRepository
+
+    /** PRD FR-6.6 / 6.7 / 6.10：身份写路径（改名 / 合并 / 批量纠正，单事务 + 操作记录）。 */
+    @Binds
+    @Singleton
+    abstract fun bindIdentityCommandRepository(
+        implementation: IdentityCommandRepositoryImpl,
+    ): IdentityCommandRepository
 }

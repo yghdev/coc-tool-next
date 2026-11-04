@@ -1,11 +1,12 @@
 package com.cocwar.next.core.database
 
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * schema 迁移注册表（PRD 8.2 可靠性 / 8.4 可维护性）。
  *
- * 当前 schema 基线为 v1（[WarToolDatabase.VERSION]），没有历史版本，因此 [ALL] 为空。
+ * 当前 schema 版本为 v2：v1（阶段一基线）→ v2（M3 3B 新增本地操作历史表 `member_operations`）。
  *
  * **今后每次修改 Entity / 索引 / 表结构必须同批完成**：
  * 1. 提升 `WarToolDatabase` 的 version；
@@ -22,8 +23,35 @@ object DatabaseMigrations {
     /** 首次发布（阶段一）的 schema 基线。 */
     const val BASELINE_VERSION: Int = 1
 
-    /** 按 `startVersion` 升序登记的全部迁移；v1 阶段为空。 */
-    val ALL: Array<Migration> = emptyArray()
+    /**
+     * v1 → v2（M3 3B）：新增 `member_operations` 本地操作历史表（PRD FR-6.6 / 6.7 / 6.10）。
+     *
+     * 只做 `CREATE TABLE` + `CREATE INDEX`，**不触碰任何既有表**，所以 v1 的战报/成员/在册数据
+     * 原样保留；该表不进入备份 ZIP（PRD 7.8），因此备份四文件格式不变。
+     * 不建外键：合并会删除 source `Member`，历史记录必须保留当时名字快照。
+     */
+    val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `member_operations` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`type` TEXT NOT NULL, " +
+                    "`source_member_id` INTEGER, " +
+                    "`source_name` TEXT NOT NULL, " +
+                    "`target_member_id` INTEGER, " +
+                    "`target_name` TEXT NOT NULL, " +
+                    "`affected_war_records` INTEGER NOT NULL, " +
+                    "`created_at` INTEGER NOT NULL)",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_member_operations_created_at` " +
+                    "ON `member_operations` (`created_at`)",
+            )
+        }
+    }
+
+    /** 按 `startVersion` 升序登记的全部迁移。 */
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
 
     /**
      * 计算 [fromVersion] → [toVersion] 需要的迁移链。

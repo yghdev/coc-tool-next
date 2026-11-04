@@ -6,11 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
+import com.cocwar.next.data.local.dao.MemberOperationDao
 import com.cocwar.next.data.local.dao.RosterDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
 import com.cocwar.next.data.local.entity.AttackEntity
 import com.cocwar.next.data.local.entity.MemberEntity
+import com.cocwar.next.data.local.entity.MemberOperationEntity
 import com.cocwar.next.data.local.entity.RosterEntryEntity
 import com.cocwar.next.data.local.entity.WarEventEntity
 import com.cocwar.next.data.local.entity.WarMemberEntity
@@ -18,8 +20,9 @@ import com.cocwar.next.data.local.entity.WarMemberEntity
 /**
  * 应用唯一数据权威（PRD 1.1 D3 / 9.1：Room 是唯一权威）。
  *
- * 五张表对应 PRD 4.1 的实体关系：
- * `Member 1—n WarMember n—1 WarEvent`，`WarMember 1—n Attack`，`RosterEntry 1—1 Member`。
+ * 六张表对应 PRD 4.1 的实体关系：
+ * `Member 1—n WarMember n—1 WarEvent`，`WarMember 1—n Attack`，`RosterEntry 1—1 Member`；
+ * 另有本地操作历史 `member_operations`（FR-6.6 / 6.7 / 6.10，不建外键、不进备份）。
  *
  * 迁移红线（PRD 8.2 / 8.4）：
  * - schema 变更必须提升 [VERSION]、在 [DatabaseMigrations.ALL] 注册 Migration、
@@ -35,6 +38,7 @@ import com.cocwar.next.data.local.entity.WarMemberEntity
         WarMemberEntity::class,
         AttackEntity::class,
         RosterEntryEntity::class,
+        MemberOperationEntity::class,
     ],
     version = WarToolDatabase.VERSION,
     exportSchema = true,
@@ -51,11 +55,18 @@ abstract class WarToolDatabase : RoomDatabase() {
 
     abstract fun rosterDao(): RosterDao
 
+    abstract fun memberOperationDao(): MemberOperationDao
+
     companion object {
         const val DB_NAME: String = "coc_war_tool.db"
 
-        /** schema 基线版本；必须与 [Database] 注解中的 version 保持一致。 */
-        const val VERSION: Int = 1
+        /**
+         * 当前 schema 版本；必须与 [Database] 注解中的 version 保持一致。
+         *
+         * v2（M3 3B）：新增本地操作历史表 `member_operations`（PRD FR-6.6 / 6.7 / 6.10），
+         * 迁移见 [DatabaseMigrations.MIGRATION_1_2]；备份四文件格式不变。
+         */
+        const val VERSION: Int = 2
 
         /**
          * 生产库装配（Hilt 通过 `DatabaseModule` 调用本函数）。

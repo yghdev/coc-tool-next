@@ -3,6 +3,7 @@ package com.cocwar.next.core.database
 import android.content.Context
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
+import com.cocwar.next.data.local.dao.MemberOperationDao
 import com.cocwar.next.data.local.dao.RosterDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
@@ -45,4 +46,8 @@ object DatabaseModule {
 
     @Provides
     fun provideRosterDao(database: WarToolDatabase): RosterDao = database.rosterDao()
+
+    @Provides
+    fun provideMemberOperationDao(database: WarToolDatabase): MemberOperationDao =
+        database.memberOperationDao()
 }
