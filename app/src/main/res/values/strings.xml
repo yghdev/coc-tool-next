@@ -15,6 +15,7 @@
     <string name="home_action_import">导入战报</string>
     <string name="home_action_event_list">战报列表</string>
     <string name="home_action_stats">统计</string>
+    <string name="home_action_roster">花名册</string>
 
     <!-- 通用导航 -->
     <string name="nav_settings">设置</string>

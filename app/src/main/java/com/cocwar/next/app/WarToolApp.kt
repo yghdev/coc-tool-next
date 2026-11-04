@@ -15,6 +15,7 @@ import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.home.HomeScreen
 import com.cocwar.next.feature.imports.ImportScreen
+import com.cocwar.next.feature.roster.RosterScreen
 import com.cocwar.next.feature.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
@@ -43,6 +44,10 @@ data object StatsRoute
 @Serializable
 data class SeasonRoute(val year: Int, val month: Int)
 
+/** 花名册（FR-6.1–6.5 / 6.8 / 6.9）。 */
+@Serializable
+data object RosterRoute
+
 @Serializable
 data object SettingsRoute
 
@@ -70,6 +75,7 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onOpenEventList = { navController.navigate(EventListRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenStats = { navController.navigate(StatsRoute) },
+                    onOpenRoster = { navController.navigate(RosterRoute) },
                 )
             }
             composable<EventListRoute> {
@@ -95,6 +101,9 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                         }
                     },
                 )
+            }
+            composable<RosterRoute> {
+                RosterScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable<StatsRoute> {
                 StatsScreen(

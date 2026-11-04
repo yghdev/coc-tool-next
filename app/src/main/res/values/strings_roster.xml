@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 花名册（PRD FR-6.1 ~ FR-6.5 / 6.8 / 6.9） -->
+    <string name="roster_title">花名册</string>
+    <string name="roster_subtitle">在册 %1$d / 50 人</string>
+    <string name="roster_add">添加成员</string>
+    <string name="roster_filter_hint">按名字筛选</string>
+    <string name="roster_filter_clear">清除筛选</string>
+
+    <!-- 职位（PRD 附录 A：只用「职位」） -->
+    <string name="roster_role_leader">首领</string>
+    <string name="roster_role_co_leader">副首领</string>
+    <string name="roster_role_elder">长老</string>
+    <string name="roster_role_member">成员</string>
+    <string name="roster_role_picker_title">修改「%1$s」的职位</string>
+    <string name="roster_role_picker_action">修改「%1$s」的职位</string>
+
+    <!-- 列表空态（FR-6.1） -->
+    <string name="roster_empty_title">花名册为空</string>
+    <string name="roster_empty_description">导入战报时名单外的成员会自动入册，也可以点右上角「+」手动添加。</string>
+    <string name="roster_filter_empty_title">没有符合条件的成员</string>
+    <string name="roster_filter_empty_description">换一个名字再试，或清除筛选。</string>
+
+    <!-- 移出与撤销（FR-6.4） -->
+    <string name="roster_remove_description">移出「%1$s」</string>
+    <string name="roster_remove_title">移出花名册</string>
+    <string name="roster_remove_message">将把「%1$s」移出花名册（职位：%2$s）。历史战报与成员身份会保留，可在 5 秒内撤销。</string>
+    <string name="roster_remove_confirm">移出</string>
+    <string name="roster_removed_snackbar">已移出「%1$s」</string>
+    <string name="roster_restored_snackbar">已恢复「%1$s」</string>
+    <string name="roster_restore_adjusted_snackbar">原排序已占用，已插入到最近位置</string>
+    <string name="roster_undo">撤销</string>
+    <string name="roster_action_failed">操作失败，请重试</string>
+    <string name="roster_cancel">取消</string>
+    <string name="roster_close">关闭</string>
+
+    <!-- 手动加人（FR-6.2） -->
+    <string name="roster_add_title">手动加人</string>
+    <string name="roster_add_hint">每行一个名字</string>
+    <string name="roster_add_profile">将新增 %1$d 人（其中 %2$d 个复用已有身份）</string>
+    <string name="roster_add_already_in_roster">已在花名册 %1$d 人，不重复添加</string>
+    <string name="roster_add_empty">没有可添加的名字（输入为空，或全部已在花名册）</string>
+    <string name="roster_add_limit_exceeded">超过 50 人上限，未添加任何成员</string>
+    <string name="roster_add_limit">当前在册 %1$d 人，本次净增 %2$d 人，将超过上限 50 人。请先移出部分成员。</string>
+    <string name="roster_add_confirm">添加</string>
+    <string name="roster_add_result">已添加 %1$d 人</string>
+
+    <!-- 成员详情（FR-6.5） -->
+    <string name="roster_detail_title">「%1$s」成员详情</string>
+    <string name="roster_detail_loading">正在读取成员详情…</string>
+    <string name="roster_detail_failed">成员详情读取失败，请重试</string>
+    <string name="roster_detail_role">职位</string>
+    <string name="roster_detail_joined">入册时间</string>
+    <string name="roster_detail_role_unknown">未知</string>
+    <string name="roster_detail_joined_derived">%1$s（首次参战，推导值）</string>
+    <string name="roster_detail_joined_unknown">暂无记录</string>
+    <string name="roster_detail_war_count">参战场次</string>
+    <string name="roster_detail_pending_count">待确认记录</string>
+    <string name="roster_detail_war_count_value">%1$d 场</string>
+    <string name="roster_detail_pending_count_value">%1$d 条</string>
+
+    <!-- 批量更新（FR-6.8 / 6.9） -->
+    <string name="roster_batch_title">批量更新花名册</string>
+    <string name="roster_batch_description">粘贴游戏内成员列表：每行「名字,职位」或只有名字。应用后以新名单硬替换在册集合，Member 身份不会被删除。</string>
+    <string name="roster_batch_input_label">成员列表</string>
+    <string name="roster_batch_hint">例如：\n阿蛮,首领\n小北,长老\n余味</string>
+    <string name="roster_batch_preview">预览差异</string>
+    <string name="roster_batch_added">新增（%1$d）</string>
+    <string name="roster_batch_role_changed">职位变更（%1$d）</string>
+    <string name="roster_batch_removed">移出（%1$d）</string>
+    <string name="roster_batch_unchanged">无变化（%1$d）</string>
+    <string name="roster_batch_more">还有 %1$d 条…</string>
+    <string name="roster_batch_empty">新名单为空，已阻止执行（防止误清空花名册）</string>
+    <string name="roster_batch_too_many">新名单 %1$d 人，超过上限 50 人，无法应用</string>
+    <string name="roster_batch_invalid">解析存在问题，无法预览或应用</string>
+    <string name="roster_batch_warnings">提醒（%1$d）</string>
+    <string name="roster_batch_errors">错误（%1$d）</string>
+    <string name="roster_batch_apply">应用新名单</string>
+    <string name="roster_batch_apply_backup_failed">自动备份失败，已中止应用（本地数据未改动）</string>
+    <string name="roster_batch_apply_failed">应用失败，未写入任何数据</string>
+    <string name="roster_batch_result">已更新：新增 %1$d、职位变更 %2$d、移出 %3$d</string>
+    <string name="roster_batch_result_done">完成</string>
+    <string name="roster_batch_role_change_item">%1$s：%2$s → %3$s</string>
+    <string name="roster_batch_entry_item">%1$s（%2$s）</string>
+    <string name="roster_batch_new_identity">新建身份</string>
+    <string name="roster_batch_remove_item">%1$s（%2$s）</string>
+    <string name="roster_batch_copy_prompt">复制识别提示词</string>
+    <string name="roster_batch_prompt_copied">识别提示词已复制</string>
+
+    <!-- 通用 -->
+    <string name="roster_failed_title">花名册读取失败</string>
+    <string name="roster_failed_message">读取花名册时出错，请重试。</string>
+    <string name="roster_retry">重试</string>
+    <string name="roster_back">返回</string>
+</resources>

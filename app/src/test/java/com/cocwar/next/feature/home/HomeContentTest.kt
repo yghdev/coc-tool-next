@@ -41,6 +41,7 @@ class HomeContentTest {
                     onOpenEventList = {},
                     onOpenImport = {},
                     onOpenStats = {},
+                    onOpenRoster = {},
                 )
             }
         }
@@ -61,6 +62,7 @@ class HomeContentTest {
                     onOpenEventList = {},
                     onOpenImport = {},
                     onOpenStats = {},
+                    onOpenRoster = {},
                 )
             }
         }
