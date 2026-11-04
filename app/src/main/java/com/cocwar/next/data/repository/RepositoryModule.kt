@@ -1,0 +1,33 @@
+package com.cocwar.next.data.repository
+
+import com.cocwar.next.domain.repository.MemberRepository
+import com.cocwar.next.domain.repository.RosterRepository
+import com.cocwar.next.domain.repository.WarEventRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * Repository 接口 → 实现的 Hilt 绑定（PRD 9.1 / 9.2 依赖方向）。
+ *
+ * `domain` 只暴露接口，`data` 提供实现并在编译期完成绑定；
+ * UI / ViewModel 只依赖 domain 接口，不接触 DAO。
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindWarEventRepository(implementation: WarEventRepositoryImpl): WarEventRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMemberRepository(implementation: MemberRepositoryImpl): MemberRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRosterRepository(implementation: RosterRepositoryImpl): RosterRepository
+}
