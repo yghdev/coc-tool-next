@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose 接管界面后的窗口底色，避免启动瞬间闪白/闪黑。 -->
+    <color name="window_background">#FFFBFE</color>
+    <color name="ic_launcher_background">#2E4B3F</color>
+</resources>
