@@ -1,16 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">COC 战报工具</string>
+
+    <!-- 首页 -->
     <string name="home_title">COC 战报工具</string>
     <string name="home_subtitle">部落战 / 联赛战报记录与统计</string>
+    <string name="home_loading">正在读取库内数据</string>
+    <string name="home_counts_title">库内数据</string>
+    <string name="home_count_events">战报</string>
+    <string name="home_count_members">成员身份</string>
+    <string name="home_count_roster">在册</string>
+    <string name="home_empty_title">还没有战报</string>
+    <string name="home_empty_description">本阶段先完成基础骨架；导入战报与统计将在下一阶段提供。</string>
+
+    <!-- 通用导航 -->
     <string name="nav_settings">设置</string>
     <string name="nav_back">返回</string>
+
+    <!-- 设置页 -->
     <string name="settings_title">设置</string>
     <string name="settings_theme_title">外观</string>
-    <string name="settings_theme_mode">主题</string>
     <string name="theme_mode_system">跟随系统</string>
     <string name="theme_mode_light">浅色</string>
     <string name="theme_mode_dark">深色</string>
     <string name="settings_about_title">关于</string>
-    <string name="settings_version">版本</string>
+    <string name="settings_version_label">版本</string>
 </resources>
