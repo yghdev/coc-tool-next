@@ -1,5 +1,6 @@
 package com.cocwar.next.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,13 +39,16 @@ import com.cocwar.next.R
 import com.cocwar.next.core.datastore.ThemeMode
 
 /**
- * 设置页：本阶段只做「外观 + 关于」，不做显示密度、截图工具等后续设置（PRD FR-10）。
+ * 设置页：「外观 + 数据管理 + 关于」，不做显示密度、截图工具等后续设置（PRD FR-10）。
  *
  * @param onNavigateBack 返回上一页。
+ * @param onOpenDataManagement 进入数据管理页（备份导出/导入，PRD FR-8.1 / 8.2 / 8.3）；
+ *   导航由 app/ 层注入，本页不持有路由。
  */
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onOpenDataManagement: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -52,17 +57,19 @@ fun SettingsScreen(
         themeMode = themeMode,
         onThemeModeSelected = viewModel::setThemeMode,
         onNavigateBack = onNavigateBack,
+        onOpenDataManagement = onOpenDataManagement,
         modifier = modifier,
     )
 }
 
-/** 无状态内容层：主题选择的渲染与持久化由上层驱动。 */
+/** 无状态内容层：主题选择与入口回调由上层驱动。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onNavigateBack: () -> Unit,
+    onOpenDataManagement: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -99,9 +106,44 @@ internal fun SettingsContent(
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
+            SectionHeader(text = stringResource(R.string.settings_data_section))
+            DataManagementEntryRow(onOpenDataManagement = onOpenDataManagement)
+            Spacer(modifier = Modifier.height(24.dp))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(24.dp))
             SectionHeader(text = stringResource(R.string.settings_about_title))
             AboutVersionRow()
         }
+    }
+}
+
+/** 数据管理入口（PRD FR-8.1 / 8.2 / 8.8）：备份是唯一后路，入口必须显眼可点。 */
+@Composable
+private fun DataManagementEntryRow(onOpenDataManagement: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            // PRD 8.7：最小触控区 48dp。
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onOpenDataManagement)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_data_management_title),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.settings_data_management_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+        )
     }
 }
 

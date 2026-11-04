@@ -1,0 +1,111 @@
+package com.cocwar.next.feature.backup
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.cocwar.next.R
+import com.cocwar.next.core.ui.format.DateTimeFormat
+import com.cocwar.next.domain.backup.BackupEventSummary
+import com.cocwar.next.domain.backup.BackupFailureReason
+import com.cocwar.next.domain.model.WarType
+
+/** 读取/校验失败原因 → 中文文案（PRD 7.1 的防御式读取规则）。 */
+@Composable
+internal fun backupFailureReasonText(reason: BackupFailureReason?): String = when (reason) {
+    BackupFailureReason.NOT_ZIP -> stringResource(R.string.backup_failure_not_zip)
+    BackupFailureReason.ZIP_TOO_LARGE -> stringResource(R.string.backup_failure_zip_too_large)
+    BackupFailureReason.MISSING_EVENTS_CSV -> stringResource(R.string.backup_failure_missing_events)
+    BackupFailureReason.DUPLICATE_ENTRY -> stringResource(R.string.backup_failure_duplicate_entry)
+    BackupFailureReason.INVALID_CSV -> stringResource(R.string.backup_failure_invalid_csv)
+    BackupFailureReason.EMPTY_EVENTS_CSV -> stringResource(R.string.backup_failure_empty_events)
+    BackupFailureReason.IO_ERROR, null -> stringResource(R.string.backup_failure_io)
+}
+
+/** 事件类型文案（附录 A：部落战 / 联赛）。 */
+@Composable
+internal fun backupTypeText(type: WarType): String = when (type) {
+    WarType.WAR -> stringResource(R.string.backup_type_war)
+    WarType.LEAGUE -> stringResource(R.string.backup_type_league)
+}
+
+/** 冲突卡片的一侧摘要：「部落战 · 2026-11-04 · 87 星 · 40 人」。 */
+@Composable
+internal fun backupEventSummaryText(summary: BackupEventSummary): String = stringResource(
+    R.string.backup_conflict_summary,
+    backupTypeText(summary.type),
+    DateTimeFormat.formatDate(summary.createdAt),
+    summary.clanTotalStars,
+    summary.memberCount,
+)
+
+/** 导出结果 Snackbar 文案。 */
+@Composable
+internal fun backupUserMessageText(message: BackupUserMessage): String = when (message) {
+    is BackupUserMessage.Exported -> stringResource(R.string.backup_exported_message, message.eventCount)
+    BackupUserMessage.ExportFailed -> stringResource(R.string.backup_export_failed)
+}
+
+/** 进度页（导出中 / 读取中 / 导入中）：只显示真实进度，不做假数据。 */
+@Composable
+internal fun BackupLoadingPane(text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CircularProgressIndicator()
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+    }
+}
+
+/**
+ * 失败卡片：错误色容器 + 标题 + 结论 + 可选详情。
+ *
+ * 写入失败时必须明确「本地数据未改变」（PRD FR-8.2 / 8.3：失败整体回滚）。
+ */
+@Composable
+internal fun BackupFailureCard(
+    title: String,
+    body: String,
+    detail: String?,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            detail?.takeIf { it.isNotBlank() }?.let {
+                Text(
+                    text = stringResource(R.string.backup_failure_detail, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
