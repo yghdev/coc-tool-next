@@ -94,4 +94,8 @@
     <string name="imports_prompt_copied">已复制到剪贴板</string>
     <string name="imports_prompt_close">关闭</string>
     <string name="imports_prompt_loading">正在生成提示词…</string>
+    <string name="imports_duplicate_title">可能重复导入</string>
+    <string name="imports_duplicate_message">看起来和「%1$s」是同一场（成员名重合 %2$d%%）。继续新建会让统计重复计算，是否仍然新建？</string>
+    <string name="imports_duplicate_keep_new">仍然新建</string>
+    <string name="imports_duplicate_cancel">取消</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.cocwar.next.feature.imports
 
 import com.cocwar.next.domain.imports.ImportIdentityChoice
+import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.WarType
@@ -209,5 +210,91 @@ class ImportViewModelTest : ImportViewModelTestBase() {
 
         viewModel.onDismissPrompt()
         assertNull(viewModel.prompt.value)
+    }
+
+    @Test
+    fun `疑似重复导入时先提示且不写库`() = runTest(mainDispatcher) {
+        val importRepository = FakeWarImportRepository()
+        val viewModel = createImportViewModel(
+            importRepository = importRepository,
+            eventSignatures = listOf(
+                EventSignature(
+                    eventId = "old-evt",
+                    eventName = "0260101",
+                    type = WarType.WAR,
+                    createdAt = FIXED_NOW,
+                    memberRawNames = setOf("余味", "阿强", "小花"),
+                ),
+            ),
+        )
+
+        parseToPreview(viewModel, WAR_CSV)
+        viewModel.onRequestSave()
+        advanceUntilIdle()
+
+        val warning = (viewModel.state.value as ImportUiState.Preview).data.duplicateWarning
+        assertNotNull(warning)
+        assertEquals("old-evt", warning!!.eventId)
+        assertEquals(100, warning.overlapPercent)
+        assertEquals(0, importRepository.commitCalls)
+    }
+
+    @Test
+    fun `确认仍然新建后继续保存一次`() = runTest(mainDispatcher) {
+        val importRepository = FakeWarImportRepository()
+        val viewModel = createImportViewModel(
+            importRepository = importRepository,
+            eventSignatures = listOf(
+                EventSignature("old-evt", "0260101", WarType.WAR, FIXED_NOW, setOf("余味", "阿强", "小花")),
+            ),
+        )
+
+        parseToPreview(viewModel, WAR_CSV)
+        viewModel.onRequestSave()
+        advanceUntilIdle()
+        viewModel.onDuplicateConfirmed()
+        advanceUntilIdle()
+
+        assertEquals(1, importRepository.commitCalls)
+        assertNotNull(importRepository.lastRequest)
+    }
+
+    @Test
+    fun `取消重复导入提示后不写库且保留预览`() = runTest(mainDispatcher) {
+        val importRepository = FakeWarImportRepository()
+        val viewModel = createImportViewModel(
+            importRepository = importRepository,
+            eventSignatures = listOf(
+                EventSignature("old-evt", "0260101", WarType.WAR, FIXED_NOW, setOf("余味", "阿强", "小花")),
+            ),
+        )
+
+        parseToPreview(viewModel, WAR_CSV)
+        viewModel.onRequestSave()
+        advanceUntilIdle()
+        viewModel.onDuplicateCancelled()
+
+        assertEquals(0, importRepository.commitCalls)
+        val state = viewModel.state.value as ImportUiState.Preview
+        assertNull(state.data.duplicateWarning)
+        assertEquals(3, state.data.rows.size)
+    }
+
+    @Test
+    fun `不同类型或不同日的已有场次不触发提示`() = runTest(mainDispatcher) {
+        val importRepository = FakeWarImportRepository()
+        val viewModel = createImportViewModel(
+            importRepository = importRepository,
+            eventSignatures = listOf(
+                EventSignature("league-evt", "1260101", WarType.LEAGUE, FIXED_NOW, setOf("余味", "阿强", "小花")),
+                EventSignature("old-evt", "0260101", WarType.WAR, FIXED_NOW - 2L * 24 * 60 * 60 * 1000, setOf("余味", "阿强", "小花")),
+            ),
+        )
+
+        parseToPreview(viewModel, WAR_CSV)
+        viewModel.onRequestSave()
+        advanceUntilIdle()
+
+        assertEquals(1, importRepository.commitCalls)
     }
 }

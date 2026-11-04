@@ -37,6 +37,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.WarType
 import kotlinx.coroutines.Dispatchers
@@ -124,6 +125,8 @@ fun ImportScreen(
         onFuzzyCancelled = viewModel::onFuzzyCancelled,
         onLoadPrompt = viewModel::onLoadPrompt,
         onDismissPrompt = viewModel::onDismissPrompt,
+        onDuplicateConfirmed = viewModel::onDuplicateConfirmed,
+        onDuplicateCancelled = viewModel::onDuplicateCancelled,
         onCopyPrompt = { text ->
             clipboard.setText(AnnotatedString(text))
             scope.launch {
@@ -161,6 +164,8 @@ internal fun ImportContent(
     onDismissPrompt: () -> Unit,
     onCopyPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onDuplicateConfirmed: () -> Unit = {},
+    onDuplicateCancelled: () -> Unit = {},
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -238,6 +243,22 @@ internal fun ImportContent(
                 confirm = fuzzy,
                 onConfirm = onFuzzyConfirmed,
                 onCancel = onFuzzyCancelled,
+            )
+        }
+
+        val duplicate = preview?.data?.duplicateWarning
+        if (duplicate != null) {
+            ConfirmDialog(
+                title = stringResource(R.string.imports_duplicate_title),
+                message = stringResource(
+                    R.string.imports_duplicate_message,
+                    duplicate.eventName,
+                    duplicate.overlapPercent,
+                ),
+                confirmLabel = stringResource(R.string.imports_duplicate_keep_new),
+                dismissLabel = stringResource(R.string.imports_duplicate_cancel),
+                onConfirm = onDuplicateConfirmed,
+                onDismiss = onDuplicateCancelled,
             )
         }
 

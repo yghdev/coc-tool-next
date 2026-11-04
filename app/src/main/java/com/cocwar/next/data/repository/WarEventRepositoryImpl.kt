@@ -11,6 +11,7 @@ import com.cocwar.next.data.mapper.AttackMapper
 import com.cocwar.next.data.mapper.WarEventMapper
 import com.cocwar.next.data.mapper.WarMemberMapper
 import com.cocwar.next.domain.model.Attack
+import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarEventDetail
@@ -24,6 +25,7 @@ import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarEventValidationException
 import com.cocwar.next.domain.repository.WarMemberNameConflictException
 import com.cocwar.next.domain.rule.naming.WarNaming
+import com.cocwar.next.domain.rule.imports.DuplicateImportDetector
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.rule.war.WarAggregateRules
 import kotlinx.coroutines.flow.Flow
@@ -76,6 +78,34 @@ class WarEventRepositoryImpl @Inject constructor(
 
     override suspend fun getByExternalKey(externalKey: String): WarEvent? =
         warEventDao.getByExternalKey(externalKey)?.let(WarEventMapper::toDomain)
+
+    /**
+     * 导入查重签名（PRD FR-1.7）：同类型、同东八区自然日的已有战报 + 本场成员原始名。
+     * 只读查询；查重阈值与 Jaccard 计算在 domain 纯规则中。
+     */
+    override suspend fun findEventSignaturesOnDay(
+        type: WarType,
+        epochMillis: Long,
+    ): List<EventSignature> {
+        val day = DuplicateImportDetector.dayOf(epochMillis)
+        val startInclusive = day.atStartOfDay(DuplicateImportDetector.OFFSET).toInstant().toEpochMilli()
+        val endExclusive = day.plusDays(1)
+            .atStartOfDay(DuplicateImportDetector.OFFSET)
+            .toInstant()
+            .toEpochMilli()
+        val events = warEventDao.getInRange(startInclusive, endExclusive)
+            .filter { it.type == type.wireValue }
+        return events.map { entity ->
+            val rawNames = warMemberDao.getByEvent(entity.id).map { it.rawName }.toSet()
+            EventSignature(
+                eventId = entity.id,
+                eventName = entity.name,
+                type = type,
+                createdAt = entity.createdAt,
+                memberRawNames = rawNames,
+            )
+        }
+    }
 
     override suspend fun saveWarEvent(
         event: WarEvent,

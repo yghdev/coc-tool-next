@@ -1,6 +1,7 @@
 package com.cocwar.next.feature.imports
 
 import com.cocwar.next.domain.imports.MemberCandidateProfile
+import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.RosterMember
 import com.cocwar.next.domain.model.WarType
 import kotlinx.coroutines.Dispatchers
@@ -59,11 +60,12 @@ internal fun createImportViewModel(
     candidates: List<MemberCandidateProfile> = emptyList(),
     roster: List<RosterMember> = emptyList(),
     importRepository: FakeWarImportRepository = FakeWarImportRepository(),
+    eventSignatures: List<EventSignature> = emptyList(),
 ): ImportViewModel {
     val viewModel = ImportViewModel(
         memberRepository = FakeMemberRepository(candidates),
         rosterRepository = FakeRosterRepository(roster),
-        warEventRepository = FakeWarEventRepository(),
+        warEventRepository = FakeWarEventRepository(eventSignatures = eventSignatures),
         warImportRepository = importRepository,
     )
     viewModel.clock = { FIXED_NOW }

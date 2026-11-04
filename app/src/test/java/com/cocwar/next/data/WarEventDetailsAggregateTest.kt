@@ -7,6 +7,8 @@ import com.cocwar.next.core.database.WarToolDatabase
 import com.cocwar.next.data.repository.WarEventRepositoryImpl
 import com.cocwar.next.domain.model.WarEventDetail
 import com.cocwar.next.domain.model.WarType
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -274,5 +276,55 @@ class WarEventDetailsAggregateTest {
 
     private companion object {
         const val MAX_EMISSIONS: Int = 10
+    }
+
+    @Test
+    fun `查重签名按同类型同日返回成员原始名`() = runBlocking {
+        val offset = ZoneOffset.ofHours(8)
+        val day = LocalDate.of(2026, 3, 15).atTime(12, 0).toInstant(offset).toEpochMilli()
+        val memberA = db.insertMember(TestData.member(canonicalName = "甲"))
+        val memberB = db.insertMember(TestData.member(canonicalName = "乙"))
+        repository.saveWarEvent(
+            TestData.warEvent(id = "same-day-war", createdAt = day, name = "0260315"),
+            listOf(
+                TestData.withAttacks(
+                    TestData.warMember("same-day-war", memberA, rank = 1, rawName = "甲"),
+                ),
+                TestData.withAttacks(
+                    TestData.warMember("same-day-war", memberB, rank = 2, rawName = "乙"),
+                ),
+            ),
+        )
+        repository.saveWarEvent(
+            TestData.warEvent(
+                id = "same-day-league",
+                createdAt = day,
+                type = WarType.LEAGUE,
+                name = "1260315",
+            ),
+            listOf(
+                TestData.withAttacks(
+                    TestData.warMember("same-day-league", memberA, rank = 1, rawName = "甲"),
+                ),
+            ),
+        )
+        repository.saveWarEvent(
+            TestData.warEvent(
+                id = "other-day-war",
+                createdAt = day - 2L * 24 * 60 * 60 * 1000,
+                name = "0260313",
+            ),
+            listOf(
+                TestData.withAttacks(
+                    TestData.warMember("other-day-war", memberB, rank = 1, rawName = "乙"),
+                ),
+            ),
+        )
+
+        val signatures = repository.findEventSignaturesOnDay(WarType.WAR, day)
+
+        assertEquals(listOf("same-day-war"), signatures.map { it.eventId })
+        assertEquals(setOf("甲", "乙"), signatures.single().memberRawNames)
+        assertEquals(day, signatures.single().createdAt)
     }
 }

@@ -1,5 +1,6 @@
 package com.cocwar.next.domain.repository
 
+import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarEventDetail
@@ -26,6 +27,16 @@ interface WarEventRepository {
     fun observeEventDetail(eventId: String): Flow<WarEventDetail?>
 
     suspend fun getByExternalKey(externalKey: String): WarEvent?
+
+    /**
+     * 导入查重（PRD FR-1.7）：返回与给定时间同一东八区自然日、同类型的已有战报签名。
+     *
+     * 数据层只返回最小签名（事件信息 + 成员原始名集合），查重阈值属于 domain 纯规则。
+     */
+    suspend fun findEventSignaturesOnDay(
+        type: WarType,
+        epochMillis: Long,
+    ): List<EventSignature> = emptyList()
 
     /**
      * 事务保存「战报 + 参战记录 + 进攻」。

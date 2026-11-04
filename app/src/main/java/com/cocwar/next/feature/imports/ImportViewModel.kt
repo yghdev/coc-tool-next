@@ -8,6 +8,8 @@ import com.cocwar.next.domain.imports.identity.ImportIdentityMatcher
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.identity.PlayerNameDisambiguator
+import com.cocwar.next.domain.rule.imports.DuplicateImportDetector
+import com.cocwar.next.domain.rule.naming.WarNameFormatter
 import com.cocwar.next.domain.rule.naming.WarNaming
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.repository.MemberRepository
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /**
@@ -61,6 +64,12 @@ class ImportViewModel @Inject constructor(
     )
 
     val prompt: StateFlow<ImportPromptUi?> = promptController.state
+
+    /** 用户已确认「仍然新建」的重复候选事件 id；解析/切类型/返回输入态时清空。 */
+    private var duplicateConfirmedEventId: String? = null
+
+    /** 防重复触发查重协程（保存按钮可能被连点）。 */
+    private var duplicateCheckRunning: Boolean = false
 
     private val commitRunner = ImportCommitRunner(
         warImportRepository = warImportRepository,
@@ -150,10 +159,13 @@ class ImportViewModel @Inject constructor(
     /** 预览态「返回修改」：回到输入态，保留文本与类型。 */
     fun onBackToInput() {
         if (_state.value is ImportUiState.Saving) return
+        duplicateConfirmedEventId = null
         _state.value = ImportUiState.Editing(type = _state.value.type, csvText = _state.value.csvText)
     }
 
     private fun startParse(text: String, type: WarType, previous: ImportPreviewData?) {
+        duplicateConfirmedEventId = null
+        duplicateCheckRunning = false
         if (text.isBlank()) {
             _state.value = ImportUiState.Editing(type, text, failure = ImportFailure.EmptyInput)
             return
@@ -203,6 +215,7 @@ class ImportViewModel @Inject constructor(
             .first()
             .map { it.name }
 
+        duplicateConfirmedEventId = null
         _state.value = ImportUiState.Preview(
             type = type,
             csvText = text,
@@ -307,6 +320,70 @@ class ImportViewModel @Inject constructor(
             )
             return
         }
+        if (current.data.duplicateWarning != null) return
+        if (duplicateConfirmedEventId == null) {
+            checkDuplicateBeforeSave(current)
+            return
+        }
+        proceedSave(current)
+    }
+
+    /**
+     * FR-1.7：保存前查一次「同类型 + 同东八区自然日 + 成员名重合 ≥80%」。
+     * 查重失败不阻塞导入（宁可漏提示，也不能让用户无法保存）；用户确认后本场不再提示。
+     */
+    private fun checkDuplicateBeforeSave(current: ImportUiState.Preview) {
+        if (duplicateCheckRunning) return
+        duplicateCheckRunning = true
+        viewModelScope.launch {
+            val candidate = runCatching {
+                val signatures = warEventRepository.findEventSignaturesOnDay(
+                    type = current.type,
+                    epochMillis = current.data.draft.createdAt,
+                )
+                DuplicateImportDetector.detect(
+                    type = current.type,
+                    createdAt = current.data.draft.createdAt,
+                    memberRawNames = current.data.rows.map { it.rawName },
+                    existing = signatures,
+                )
+            }.getOrNull()
+            duplicateCheckRunning = false
+            val latest = _state.value as? ImportUiState.Preview ?: return@launch
+            if (candidate == null) {
+                proceedSave(latest)
+                return@launch
+            }
+            _state.value = latest.copy(
+                data = latest.data.copy(
+                    duplicateWarning = DuplicateWarningUi(
+                        eventId = candidate.eventId,
+                        eventName = WarNameFormatter.displayName(candidate.eventName),
+                        overlapPercent = (candidate.overlap * 100).roundToInt(),
+                    ),
+                ),
+            )
+        }
+    }
+
+    /** 用户选择「仍然新建」：记录已确认的场次并继续原保存链路（含模糊确认）。 */
+    fun onDuplicateConfirmed() {
+        val current = _state.value as? ImportUiState.Preview ?: return
+        val warning = current.data.duplicateWarning ?: return
+        duplicateConfirmedEventId = warning.eventId
+        val cleared = current.copy(data = current.data.copy(duplicateWarning = null))
+        _state.value = cleared
+        proceedSave(cleared)
+    }
+
+    /** 用户选择「取消」：留在预览态，不写库。 */
+    fun onDuplicateCancelled() {
+        val current = _state.value as? ImportUiState.Preview ?: return
+        _state.value = current.copy(data = current.data.copy(duplicateWarning = null))
+    }
+
+    /** 没有重复导入阻断时的原保存链路（联赛满员 → 模糊确认 → 提交）。 */
+    private fun proceedSave(current: ImportUiState.Preview) {
         val fuzzyRows = ImportRequestBuilder.fuzzyConfirmRows(current.data)
         if (fuzzyRows.isNotEmpty()) {
             _state.value = current.copy(

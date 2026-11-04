@@ -25,7 +25,16 @@ data class ImportPreviewData(
     /** 保存后自动取名的预览（标准名 →「第 N 场」）；取不到为 null。 */
     val nextNameHint: String?,
     val fuzzyConfirm: FuzzyConfirmUi? = null,
+    /** 重复导入候选（FR-1.7）：非空时显示「可能重复」确认弹层，确认后才继续保存。 */
+    val duplicateWarning: DuplicateWarningUi? = null,
     val saveFailure: ImportFailure? = null,
+)
+
+/** 重复导入提示数据（FR-1.7）。 */
+data class DuplicateWarningUi(
+    val eventId: String,
+    val eventName: String,
+    val overlapPercent: Int,
 )
 
 /** 预览表的一行：草稿行 + 消歧后的展示名 + 身份选择。 */

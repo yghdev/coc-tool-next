@@ -3,6 +3,7 @@ package com.cocwar.next.feature.imports
 import com.cocwar.next.domain.imports.ImportCommitRequest
 import com.cocwar.next.domain.imports.ImportCommitResult
 import com.cocwar.next.domain.imports.MemberCandidateProfile
+import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.Role
@@ -78,6 +79,7 @@ internal class FakeRosterRepository(
 
 internal class FakeWarEventRepository(
     var eventsInMonth: List<WarEvent> = emptyList(),
+    var eventSignatures: List<EventSignature> = emptyList(),
 ) : WarEventRepository {
 
     override fun observeEvents(): Flow<List<WarEvent>> = flowOf(eventsInMonth)
@@ -106,6 +108,11 @@ internal class FakeWarEventRepository(
     ): Flow<List<WarEventDetail>> = flowOf(emptyList())
 
     override suspend fun getEventDetail(eventId: String): WarEventDetail? = null
+
+    override suspend fun findEventSignaturesOnDay(
+        type: WarType,
+        epochMillis: Long,
+    ): List<EventSignature> = eventSignatures.filter { it.type == type }
 
     override suspend fun renameEvent(eventId: String, newName: String) = error("导入页测试不改名")
 
