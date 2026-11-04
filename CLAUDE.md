@@ -1,0 +1,87 @@
+# CLAUDE.md — COC 战报工具 · AI Agent 入口
+
+> 本文件面向在本仓库工作的 AI 编码工具（Claude 等）。**动手前先读完本文件与唯一需求来源。**
+
+## 1. 项目一句话
+
+COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、默认全离线**的部落冲突战报记录与统计工具。Room 是唯一数据权威，ZIP 备份是唯一后路（PRD 1.1 D1–D3）。
+
+## 2. 唯一需求来源（不得替代）
+
+| 文档                                                                  | 作用                                                                          |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [docs/PRD-COC-战报工具-Android重写.md](docs/PRD-COC-战报工具-Android重写.md) **v3.1** | **唯一需求来源**。任何实现决策都必须能追溯到本文某一章 |
+| [docs/需求追踪矩阵.md](docs/需求追踪矩阵.md)                          | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁对照；条数以该文件为准            |
+| [docs/RULES.md](docs/RULES.md)                                        | 统计口径实现期唯一权威（PRD 第 6 章同步）                                     |
+| [docs/阶段一-实施计划.md](docs/阶段一-实施计划.md)                    | 当前阶段范围与验收映射                                                        |
+
+- **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、测试写法、构建脚本一律不参照（PRD 1.3 / 1.4）。
+- 唯一例外：历史备份 ZIP 的迁移解析（PRD 第 10 章）——阶段一不涉及。
+- 追溯不到 PRD 的需求，先补文档再写代码；PRD 口径变更，代码与测试必须同批改。
+
+## 3. 当前阶段（阶段一 = PRD M0 地基）
+
+- **已实现**：Gradle KTS 单 module 工程（JDK 21 / compileSdk 35）、Hilt、Material 3 主题（浅色 / 深色 / 跟随系统）、导航壳、领域模型与纯规则函数、Room 5 张表与迁移机制、Repository 事务、JVM + Robolectric 基础测试、GitHub Actions CI。
+- **未实现（不要假装存在，也不要提前写）**：CSV 导入 / 解析 / 预览 / 保存、备份 ZIP 导入导出、本地 OCR、统计页、战报列表与详情、花名册 UI、联赛赛季视图、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
+
+## 4. 包结构与依赖方向（单 module，按包分层）
+
+```text
+app/src/main/java/com/cocwar/next/
+├── app/                       # WarToolApplication / MainActivity / 导航图
+├── core/
+│   ├── database/              # WarToolDatabase / 迁移 / 约束触发器 / DI Module
+│   ├── datastore/             # 主题偏好（Preferences DataStore）
+│   └── ui/                    # Theme / Color / Type / 基础组件
+├── data/
+│   ├── local/entity|dao/      # 5 张 Room 表与 DAO
+│   ├── mapper/                # Entity ↔ Domain
+│   └── repository/            # Repository 实现（事务在此）
+├── domain/
+│   ├── model/                 # 纯 Kotlin 领域模型 + 枚举 + 读模型
+│   ├── repository/            # Repository 接口（纯 Kotlin）
+│   └── rule/                  # 纯函数业务规则（4.6 / 4.7 / 6.7 / 6.10 / 6.12）
+└── feature/
+    ├── home/                  # 首页
+    └── settings/              # 设置页
+```
+
+- 依赖方向：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
+- **`domain` 纯 Kotlin**：不依赖 Android SDK、`data`、`ui`，可 100% JVM 单测。
+- **禁止 UI / Composable 直接碰 DAO**；DAO 只允许被 Repository 使用。
+- 跨层传领域模型，不把 Room Entity 泄露到 UI。
+
+## 5. 构建与测试
+
+```bash
+scripts/gradlew.sh :app:assembleDebug        # 构建 Debug APK
+scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
+```
+
+- 本地统一入口 `scripts/gradlew.sh`：固定 JDK 21 / Android SDK，并用 flock 串行化构建，避免并发 Gradle/Kotlin daemon 抢内存。
+- CI（`.github/workflows/android.yml`）使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
+- 首次构建需联网下载依赖（Gradle / Maven）；**App 运行期零网络请求**。
+
+## 6. 硬性红线（违反即失败）
+
+| 红线           | 要求                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| 零网络         | Manifest 默认不申请 `INTERNET`；App 不发起任何网络请求（PRD 8.5）                                     |
+| 无破坏性迁移   | 不写 `fallbackToDestructiveMigration`；每次改 schema 必须加 Migration + 迁移测试                     |
+| 成员按身份聚合 | 统计与身份一律按 `memberId` 聚合，不按名字；同名编号只是本场展示（PRD 4.6）                          |
+| 星数用有效贡献 | 只用 `WarMember.totalStars` / Σ 有效贡献；**禁止** `Σ rawStars`（PRD 4.7 / 6.12）                    |
+| 月份固定 UTC+8 | 不读设备时区；联赛按自然月归档，不得出现赛季窗口 / 开始日推算（PRD 6.10 / 4.3.1）                    |
+| 事务           | 所有多表写入必须在一个数据库事务内，失败整体回滚                                                     |
+| 文件规模       | 单文件 ≤ 400 行（Compose 屏幕 ≤ 500，超出必须拆子组件）                                              |
+| 无遗留         | 不留 `TODO` / `NotImplementedError` / 注释掉的死代码                                                 |
+| 依赖           | 不新增第三方依赖；版本集中 `gradle/libs.versions.toml`                                                |
+| 口径变更       | 必须同时改 PRD 第 6 章、`docs/RULES.md` 与测试（PRD 2.4 / 8.4）                                      |
+| 产品边界       | 单人、单部落、无账号、无同步、无分享链接、无在线 OCR                                                  |
+
+## 7. 约定与文档索引
+
+- 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
+- 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
+- 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段一实施计划、[README](README.md)。
+- 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。

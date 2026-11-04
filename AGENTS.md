@@ -1,0 +1,77 @@
+# AGENTS.md — COC 战报工具 · 多 AI 工具入口
+
+> 面向 Codex / Cursor / 其他 AI 编码 Agent 的等价入口（与 `CLAUDE.md` 内容对应、各自独立可读）。
+> 在本仓库改任何代码之前：先读第 2 节的唯一需求来源，再读第 6 节的硬性红线。
+
+## 1. 项目定位
+
+- 产品：**COC 战报工具 · Android 端重写**，当前版本 `0.1.0`。
+- 边界：**纯本地、单部落、单人使用、默认全离线**；无账号、无同步、无分享链接、无在线 OCR（PRD 1.1 / 2.2）。
+- 数据：Room 是唯一权威，明文 ZIP 备份是唯一后路；所有写入一次事务完成。
+
+## 2. 唯一需求来源
+
+| 文档 | 作用 |
+| ---- | ---- |
+| [PRD v3.1](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**；所有实现必须可追溯到某一章 |
+| [需求追踪矩阵](docs/需求追踪矩阵.md) | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁记录；条数以该文件为准 |
+| [统计口径 RULES](docs/RULES.md) | 实现期统计口径权威（PRD 第 6 章同步） |
+| [阶段一实施计划](docs/阶段一-实施计划.md) | 当前阶段范围、目录规划、验收映射 |
+
+- **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、依赖、测试写法、构建与发布脚本全部不参照（PRD 1.3 / 1.4）。
+- 唯一例外是历史备份 ZIP 的迁移解析（PRD 第 10 章），阶段一不涉及。
+- 需求追溯不到 PRD 的，**先补文档再写代码**；PRD 口径变更时，代码、`docs/RULES.md`、测试必须同批修改。
+
+## 3. 阶段与范围（阶段一 = PRD M0 地基）
+
+- **已实现**：Gradle KTS 单 module 工程、Hilt DI、Material 3 主题（浅 / 深 / 跟随系统）、导航壳、领域模型与纯规则、Room 5 张表 + 迁移机制、Repository 事务、JVM/Robolectric 测试、CI。
+- **未实现（不得声称已有，也不得提前实现）**：CSV 导入 / 解析 / 预览 / 保存、备份 ZIP 导入导出、本地 OCR、统计页、战报列表与详情、花名册 UI、联赛赛季视图、悬浮球 / 滚动截屏等原生能力、历史数据迁移。
+
+## 4. 代码结构与依赖方向
+
+```text
+app/src/main/java/com/cocwar/next/
+├── app/            # Application / MainActivity / 导航图
+├── core/           # database（Room + 迁移）/ datastore（主题偏好）/ ui（主题组件）
+├── data/           # local(entity,dao) / mapper / repository（实现，事务在此）
+├── domain/         # model（纯 Kotlin）/ repository（接口）/ rule（纯函数规则）
+└── feature/        # home / settings
+```
+
+- 分层：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
+- `domain` **纯 Kotlin**：不依赖 Android SDK、`data`、`ui`，可 100% JVM 单测。
+- **禁止 UI / Composable 直接碰 DAO**；DAO 只允许被 Repository 使用。
+- 单 module，按包分层；不引入多 module、不新增第三方依赖。
+
+## 5. 构建与测试命令
+
+```bash
+scripts/gradlew.sh :app:assembleDebug        # Debug APK
+scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
+```
+
+- 本地统一入口 `scripts/gradlew.sh`（固定 JDK 21 / Android SDK，flock 串行化）。
+- CI 使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
+- 构建期需联网下载依赖；App 运行期**零网络请求**。
+
+## 6. 硬性红线（违反即失败）
+
+1. **零网络**：Manifest 不申请 `INTERNET`；App 不发起任何网络请求（PRD 8.5）。
+2. **无破坏性迁移**：禁止 `fallbackToDestructiveMigration`；改 schema 必须加 Migration 与迁移测试。
+3. **成员按 `memberId` 聚合，不按名字**；同名编号只是本场展示（PRD 4.6）。
+4. **星数用有效贡献**：只用 `WarMember.totalStars` / Σ 有效贡献；**禁止 `Σ rawStars`**（PRD 4.7 / 6.12）。
+5. **月份固定 UTC+8**，不读设备时区；联赛按自然月归档，无赛季窗口 / 开始日推算（PRD 6.10 / 4.3.1）。
+6. **所有多表写入在一个事务内**，失败整体回滚。
+7. **单文件 ≤ 400 行**（Compose 屏幕 ≤ 500 且拆子组件）。
+8. **不留 `TODO` / `NotImplementedError` / 注释掉的死代码**。
+9. **不新增依赖**，版本集中在 `gradle/libs.versions.toml`。
+10. **口径变更**必须同步 PRD 第 6 章 + `docs/RULES.md` + 测试。
+11. **产品边界**：单人、单部落、无账号、无同步、无分享链接、无在线 OCR。
+
+## 7. 约定
+
+- 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
+- 时间使用 `java.time` 并显式时区；月份窗口只走 `MonthWindow`。
+- 测试期望值只能来自 PRD 公式、6.12 手算样例与固定 fixture，**不能来自历史产品**。
+- 文档索引：[README](README.md)、[PRD](docs/PRD-COC-战报工具-Android重写.md)、[需求追踪矩阵](docs/需求追踪矩阵.md)、[RULES](docs/RULES.md)、[阶段一实施计划](docs/阶段一-实施计划.md)。
+- 提交前自检：构建与测试通过、无红线违反、口径文档同步。

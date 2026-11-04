@@ -1,0 +1,116 @@
+# COC 战报工具（Android · 纯本地）
+
+一个**纯本地、单部落、默认全离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据只保存在手机本地 Room 数据库中，通过明文 ZIP 备份迁移；不联网、无账号、无多部落、无云同步。
+
+当前版本：**0.1.0**。
+
+## 当前阶段
+
+**阶段一：M0 地基（工程骨架 + 基础架构）**，依据 [阶段一实施计划](docs/阶段一-实施计划.md)，对应 PRD 第 12 章 M0（不含导入通道框架）。
+
+### 已实现（阶段一）
+
+- **工程骨架**：Gradle KTS 单 module + Version Catalog + Gradle Wrapper 8.11.1，JDK 21 / compileSdk 35 / minSdk 30
+- **基础架构**：Hilt DI、Repository 接口（domain）与实现（data）、Room 事务写入
+- **主题与导航**：Material 3 浅色 / 深色 / 跟随系统（DataStore 持久化）、类型安全导航壳（首页 / 设置）
+- **领域模型与纯规则**：`WarEvent` / `Member` / `WarMember` / `Attack` / `RosterEntry` 等模型；有效贡献星数、同名消歧、SAABBCC 命名、职位归一化、排序间隔、月份窗口（固定 UTC+8）
+- **本地数据库**：Room 5 张表、DAO、唯一 / 外键 / 约束兜底、schema 导出与迁移机制
+- **测试与 CI**：JVM 单元测试 + Robolectric 数据库测试；GitHub Actions（构建 + 单测）
+
+### 未实现（后续里程碑）
+
+- 战报导入：CSV / 粘贴 / 文件 / 剪贴板、解析预览、身份匹配、保存
+- 备份：ZIP 导出 / 导入、导入前自动备份、CSV 全量导出
+- 界面：战报列表与详情、统计三视图、联赛赛季视图、花名册与成员身份管理
+- 本地 OCR（截图通道）与外部 AI 提示词
+- 原生能力：悬浮球、无障碍滚动截屏、启动游戏、截图图库
+- 历史数据迁移
+
+> 本阶段**没有**导入、导出、备份、OCR、统计页与花名册 UI，请勿据此评估产品完成度。
+
+## 环境要求
+
+| 项              | 要求                                                      |
+| --------------- | --------------------------------------------------------- |
+| JDK             | **21**（Temurin 21 验证通过）                             |
+| Android SDK     | **Platform 35** / Build-Tools 35.0.0（compileSdk 35）     |
+| 最低运行版本    | Android 11（API 30，minSdk 30）                           |
+| Gradle          | **Wrapper 8.11.1**（随仓库提供，无需本机安装）             |
+| 首次构建        | 需联网下载 Gradle 发行版与 Maven 依赖（仅构建期）          |
+
+## 构建与测试
+
+```bash
+# 本地统一入口：固定 JDK 21 / Android SDK，并用 flock 串行化构建
+scripts/gradlew.sh :app:assembleDebug
+
+# JVM 单元测试 + Robolectric 数据库测试
+scripts/gradlew.sh :app:testDebugUnitTest
+```
+
+也可以直接使用 Wrapper（CI 即如此）：
+
+```bash
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+```
+
+Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
+
+## 目录结构
+
+```text
+.
+├── app/
+│   ├── build.gradle.kts
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/cocwar/next/
+│       │   │   ├── app/                    # Application / MainActivity / 导航图
+│       │   │   ├── core/
+│       │   │   │   ├── database/           # WarToolDatabase / 迁移 / 约束 / DI
+│       │   │   │   ├── datastore/          # 主题偏好（Preferences DataStore）
+│       │   │   │   └── ui/                 # 主题 / 颜色 / 字体 / 基础组件
+│       │   │   ├── data/
+│       │   │   │   ├── local/              # Room Entity 与 DAO
+│       │   │   │   ├── mapper/             # Entity ↔ Domain
+│       │   │   │   └── repository/         # Repository 实现（事务在此）
+│       │   │   ├── domain/
+│       │   │   │   ├── model/              # 纯 Kotlin 领域模型
+│       │   │   │   ├── repository/         # Repository 接口
+│       │   │   │   └── rule/               # 纯函数业务规则
+│       │   │   └── feature/
+│       │   │       ├── home/               # 首页
+│       │   │       └── settings/           # 设置页
+│       │   ├── res/                        # 资源（主题 / 字符串 / 图标）
+│       │   └── AndroidManifest.xml         # 无 INTERNET 权限
+│       └── test/                           # JVM 单测 + Robolectric（含 5 表约束 / 迁移 / 事务测试）
+├── app/schemas/                            # 导出的 Room schema（入库，供迁移测试）
+├── docs/                                   # PRD、需求追踪矩阵、RULES、实施计划
+├── gradle/                                 # Version Catalog 与 Wrapper
+├── scripts/gradlew.sh                      # 本地统一构建入口（固定工具链 + 串行化）
+├── .github/workflows/android.yml           # CI：assembleDebug + testDebugUnitTest
+├── build.gradle.kts / settings.gradle.kts
+├── CLAUDE.md / AGENTS.md                   # AI 协作入口
+└── README.md
+```
+
+## 文档索引
+
+| 文档                                                     | 内容                                              |
+| -------------------------------------------------------- | ------------------------------------------------- |
+| [PRD v3.1](docs/PRD-COC-战报工具-Android重写.md)         | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [需求追踪矩阵](docs/需求追踪矩阵.md)                     | 67 条需求的优先级、里程碑、验收方式与回归锁       |
+| [统计口径 RULES](docs/RULES.md)                          | PRD 第 6 章同步，实现期唯一口径权威               |
+| [阶段一实施计划](docs/阶段一-实施计划.md)                | 当前阶段范围、目录规划与验收映射                  |
+| [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md)          | AI 编码工具入口（唯一需求来源与硬性红线）         |
+
+## 零网络声明
+
+- App **不申请 `INTERNET` 权限**，不发起任何网络请求；所有功能离线可用（PRD 8.5）。
+- 构建期需要联网下载 Gradle 与 Maven 依赖，这与 App 运行期零网络无关。
+- CI 只执行构建与单元测试，不启动模拟器、不依赖任何网络服务（仅构建依赖下载）。
+
+## 版本
+
+`0.1.0`（阶段一 · M0 地基）

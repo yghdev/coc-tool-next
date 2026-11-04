@@ -1,0 +1,24 @@
+root = true
+
+# 统一编码与换行；避免 Windows 换行混入仓库。
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,toml}]
+indent_style = space
+indent_size = 2
+
+[*.xml]
+indent_style = space
+indent_size = 4
+
+# Markdown 行尾双空格有语义（换行），不删除。
+[*.md]
+trim_trailing_whitespace = false
