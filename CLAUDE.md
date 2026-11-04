@@ -14,6 +14,8 @@ COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、�
 | [docs/需求追踪矩阵.md](docs/需求追踪矩阵.md)                          | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁对照；条数以该文件为准            |
 | [docs/RULES.md](docs/RULES.md)                                        | 统计口径实现期唯一权威（PRD 第 6 章同步）                                     |
 | [docs/阶段二-开发报告.md](docs/阶段二-开发报告.md)                    | 当前阶段范围、M1 出口验收与真机证据                                          |
+| [docs/UI-DESIGN-SPEC.md](docs/UI-DESIGN-SPEC.md) **v1.0** | **UI 设计规范**：颜色/字体/间距/组件/状态/无障碍/响应式 |
+| [docs/UI-Design-System-验收报告.md](docs/UI-Design-System-验收报告.md) | Design System Token/组件清单、Preview/测试与使用指南 |
 
 - **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、测试写法、构建脚本一律不参照（PRD 1.3 / 1.4）。
 - 唯一例外：历史备份 ZIP 的迁移解析（PRD 第 10 章）——当前阶段不涉及。
@@ -56,7 +58,17 @@ app/src/main/java/com/cocwar/next/
 - **禁止 UI / Composable 直接碰 DAO**；DAO 只允许被 Repository 使用。
 - 跨层传领域模型，不把 Room Entity 泄露到 UI。
 
-## 5. 构建与测试
+## 5. UI 开发规范（强制）
+
+- 新页面/新组件先读 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) 与 [Design System 验收报告](docs/UI-Design-System-验收报告.md)。
+- **颜色/字号/圆角/间距只取 Token**：`MaterialTheme.colorScheme`、`LocalCocWarColors`、`MaterialTheme.typography`、`CocWarNumericStyles`、`LocalSpacing`、`LocalCocWarSizes`、`LocalCocWarShapes`；禁止在页面/组件写十六进制色值、`fontSize`、`RoundedCornerShape(x.dp)`。
+- **优先复用 11 个公共组件**（`core/ui/components/`）：AppTopBar / PrimaryButton / SecondaryButton / StatusChip / SectionHeader / StatItem / StarRating / EmptyState / LoadingState / ErrorState / ConfirmDialog。需要新增组件时先判断复用价值，并补浅/深 Preview + 测试。
+- 每个页面必须同时检查浅色与深色；空/加载/错误状态用统一组件；危险操作用 `ConfirmDialog` 并写明影响范围。
+- 数字用 `CocWarNumericStyles`（等宽）；星数用 `StarRating` 并标注「有效贡献 / 原始攻击星数」口径。
+- Preview：组件至少浅/深各一，页面至少正常/空/异常 + 320dp 小屏；真机可启动 debug `DesignSystemGalleryActivity` 自检。
+- 页面边距用 `pageHorizontalPadding(screenWidthDp)`；320dp 不得横向溢出。
+
+## 6. 构建与测试
 
 ```bash
 scripts/gradlew.sh :app:assembleDebug        # 构建 Debug APK
@@ -67,7 +79,7 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - CI（`.github/workflows/android.yml`）使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
 - 首次构建需联网下载依赖（Gradle / Maven）；**App 运行期零网络请求**。
 
-## 6. 硬性红线（违反即失败）
+## 7. 硬性红线（违反即失败）
 
 | 红线           | 要求                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------- |
@@ -83,10 +95,10 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 | 口径变更       | 必须同时改 PRD 第 6 章、`docs/RULES.md` 与测试（PRD 2.4 / 8.4）                                      |
 | 产品边界       | 单人、单部落、无账号、无同步、无分享链接、无在线 OCR                                                  |
 
-## 7. 约定与文档索引
+## 8. 约定与文档索引
 
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
 - 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
-- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段一实施计划、[阶段二开发报告](docs/阶段二-开发报告.md)、[README](README.md)。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
 - 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。

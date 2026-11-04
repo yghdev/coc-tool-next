@@ -17,6 +17,8 @@
 | [需求追踪矩阵](docs/需求追踪矩阵.md) | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁记录；条数以该文件为准 |
 | [统计口径 RULES](docs/RULES.md) | 实现期统计口径权威（PRD 第 6 章同步） |
 | [阶段二开发报告](docs/阶段二-开发报告.md) | 当前阶段范围、M1 出口验收与真机证据 |
+| [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v1.0** | **UI 设计规范**：颜色/字体/间距/组件/状态/无障碍 |
+| [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token/组件清单、Preview/测试与使用指南 |
 
 - **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、依赖、测试写法、构建与发布脚本全部不参照（PRD 1.3 / 1.4）。
 - 唯一例外是历史备份 ZIP 的迁移解析（PRD 第 10 章），当前阶段不涉及。
@@ -43,7 +45,16 @@ app/src/main/java/com/cocwar/next/
 - **禁止 UI / Composable 直接碰 DAO**；DAO 只允许被 Repository 使用。
 - 单 module，按包分层；不引入多 module、不新增第三方依赖。
 
-## 5. 构建与测试命令
+## 5. UI 开发规范（强制）
+
+- 页面/组件只使用 Design Token：`MaterialTheme.colorScheme`、`LocalCocWarColors`、`MaterialTheme.typography`、`CocWarNumericStyles`、`LocalSpacing`、`LocalCocWarSizes`、`LocalCocWarShapes`；禁止硬编码颜色/字号/圆角/间距魔法数。
+- 优先复用 `core/ui/components/` 的 11 个公共组件；新增组件需有复用价值，并补浅/深 Preview 与测试。
+- 每个页面同时检查浅色/深色、320dp 小屏；空/加载/错误状态用统一组件；危险操作用 `ConfirmDialog` 并写清影响面。
+- 数字统一等宽 Token；星数用 `StarRating` 并标注「有效贡献 / 原始攻击星数」口径。
+- Preview：组件至少浅/深各一；页面至少正常/空/异常；真机可启动 debug `DesignSystemGalleryActivity`。
+- 页面边距用 `pageHorizontalPadding(screenWidthDp)`。
+
+## 6. 构建与测试命令
 
 ```bash
 scripts/gradlew.sh :app:assembleDebug        # Debug APK
@@ -54,7 +65,7 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - CI 使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
 - 构建期需联网下载依赖；App 运行期**零网络请求**。
 
-## 6. 硬性红线（违反即失败）
+## 7. 硬性红线（违反即失败）
 
 1. **零网络**：Manifest 不申请 `INTERNET`；App 不发起任何网络请求（PRD 8.5）。
 2. **无破坏性迁移**：禁止 `fallbackToDestructiveMigration`；改 schema 必须加 Migration 与迁移测试。
@@ -68,10 +79,10 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 10. **口径变更**必须同步 PRD 第 6 章 + `docs/RULES.md` + 测试。
 11. **产品边界**：单人、单部落、无账号、无同步、无分享链接、无在线 OCR。
 
-## 7. 约定
+## 8. 约定
 
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间使用 `java.time` 并显式时区；月份窗口只走 `MonthWindow`。
 - 测试期望值只能来自 PRD 公式、6.12 手算样例与固定 fixture，**不能来自历史产品**。
-- 文档索引：[README](README.md)、[PRD](docs/PRD-COC-战报工具-Android重写.md)、[需求追踪矩阵](docs/需求追踪矩阵.md)、[RULES](docs/RULES.md)、[阶段一实施计划](docs/阶段一-实施计划.md)、[阶段二开发报告](docs/阶段二-开发报告.md)。
+- 文档索引：[README](README.md)、[PRD](docs/PRD-COC-战报工具-Android重写.md)、[需求追踪矩阵](docs/需求追踪矩阵.md)、[RULES](docs/RULES.md)、[阶段二开发报告](docs/阶段二-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)。
 - 提交前自检：构建与测试通过、无红线违反、口径文档同步。

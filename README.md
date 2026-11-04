@@ -12,6 +12,21 @@
 
 已在 vivo V2270A（Android 15 / API 35）完成安装、首页渲染、浅色/深色/跟随系统切换与强杀后主题持久化验证。完整证据见 [阶段一开发报告](docs/阶段一-开发报告.md)。
 
+## UI 设计系统（Compose · 2026-11 建立）
+
+依据 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) v1.0，已建立可复用的 Compose Design System：
+
+- **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色、统一 Typography（含等宽数字）、Shapes、4dp 间距与尺寸 Token
+- **11 个公共组件**：`AppTopBar` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
+- **Preview**：33 个浅/深色 Preview + 320/411/800dp 组件总览
+- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（全量 555 单测）
+
+| 组件画廊（浅色） | 组件画廊（深色） |
+|---|---|
+| ![组件画廊浅色](docs/screenshots/ui-ds-gallery-light.png) | ![组件画廊深色](docs/screenshots/ui-ds-gallery-dark.png) |
+
+后续所有业务页面必须基于该设计系统开发，详见 [UI Design System 验收报告](docs/UI-Design-System-验收报告.md)。真机自检入口（仅 debug）：`DesignSystemGalleryActivity`。
+
 ## 当前阶段
 
 **阶段二：M1 战报主链路 + 基础备份（2A + 2B 已完成）**，依据 PRD 第 12 章 M1 与 [阶段二开发报告](docs/阶段二-开发报告.md)。导入 → 预览/身份确认 → 原子保存 → 列表 → 详情/编辑/删除撤销，以及 ZIP 备份导出/导入幂等/导入前自动备份均已可用。**M1 出口已通过真机验收**（录一场 → 导出 → 空库 → 导入 → 二次导入零变化）。
