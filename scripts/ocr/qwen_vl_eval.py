@@ -73,6 +73,7 @@ def read_roster() -> list[str]:
 
 PER_IMAGE = os.environ.get("QWEN_PER_IMAGE", "").lower() in {"1", "true", "yes"}
 BATCH_SIZE = int(os.environ.get("QWEN_BATCH", "0") or 0)
+MAX_TOKENS = int(os.environ.get("QWEN_MAX_TOKENS", "8192") or 8192)
 ONLY_GROUP = os.environ.get("QWEN_GROUP", "").strip()
 
 
@@ -131,7 +132,7 @@ def qwen_call(
         "model": MODEL,
         "messages": [{"role": "user", "content": content}],
         "temperature": 0,
-        "max_tokens": 4096,
+        "max_tokens": MAX_TOKENS,
     }
     request = urllib.request.Request(
         BASE_URL,
