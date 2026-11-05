@@ -21,6 +21,14 @@ interface BackupRepository {
     suspend fun countLocalEvents(): Int
 
     /**
+     * 当前全部业务内容的逻辑指纹（PRD 7.7 / FR-8.6）。
+     *
+     * 与最近一次导出记录的 `lastExportHash` 比较，用于判断「期间是否有数据变动」；
+     * 不依赖时间戳，避免仅打开页面就误报。空库也返回稳定 hash。
+     */
+    suspend fun currentLogicalHash(): String
+
+    /**
      * 导出当前全部数据为备份 ZIP（四文件，PRD 7.1）。
      *
      * @param output 由调用方（SAF / 私有文件）提供的输出流；实现内部完成 ZIP 写入。
