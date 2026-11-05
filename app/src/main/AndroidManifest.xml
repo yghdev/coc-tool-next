@@ -8,6 +8,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
+      悬浮球（PRD FR-11.1）：前台服务 + 悬浮窗 + 常驻通知。
+      全部按需申请：用户不开悬浮球时不会请求，也不会有常驻通知。
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
       Android 11+ 包可见性：未声明 <queries> 时 getLaunchIntentForPackage 对第三方包返回 null，
       「启动游戏」会误判为未安装（PRD FR-11.3 的三个渠道包名）。
     -->
@@ -27,6 +36,30 @@
         android:supportsRtl="false"
         android:theme="@style/Theme.CocWarTool"
         android:usesCleartextTraffic="false">
+
+        <!-- 悬浮球：specialUse 前台服务（Android 14+ 必须声明类型）。 -->
+        <service
+            android:name=".core.platform.overlay.FloatingBallService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="floating_shortcut_for_game_capture" />
+        </service>
+
+        <!-- 无障碍截屏（PRD FR-11.2）：由用户在系统设置里显式开启，应用无法自行启用。 -->
+        <service
+            android:name=".core.platform.capture.ScreenshotAccessibilityService"
+            android:exported="true"
+            android:label="@string/capture_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screenshot_accessibility_service" />
+        </service>
 
         <activity
             android:name=".app.MainActivity"

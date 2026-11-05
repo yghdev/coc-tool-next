@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  无障碍截屏服务配置（PRD FR-11.2）。
+  canTakeScreenshot 需要 API 30+（本项目 minSdk 30）；不申请读取窗口内容，权限面尽量窄。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:canTakeScreenshot="true"
+    android:description="@string/capture_service_description"
+    android:notificationTimeout="100" />

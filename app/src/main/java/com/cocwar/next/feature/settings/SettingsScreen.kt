@@ -124,6 +124,11 @@ internal fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))
+            SectionHeader(text = stringResource(R.string.settings_screenshot_tool_section))
+            ScreenshotToolSection()
+            Spacer(modifier = Modifier.height(spacing.x6))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(spacing.x6))
             SectionHeader(text = stringResource(R.string.settings_about_title))
             AboutVersionRow()
         }
