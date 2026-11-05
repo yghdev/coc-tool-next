@@ -17,6 +17,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +44,8 @@ internal fun ImportPreviewPane(
     type: WarType,
     data: ImportPreviewData,
     saving: Boolean,
+    /** OCR 原图（spec 7.7）；手输 / CSV 通道为空，此时不显示原图区。 */
+    sourceImages: List<android.net.Uri> = emptyList(),
     onTypeSelected: (WarType) -> Unit,
     onSave: () -> Unit,
     onBackToInput: () -> Unit,
@@ -47,6 +53,7 @@ internal fun ImportPreviewPane(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
+        var viewerIndex by remember { mutableStateOf<Int?>(null) }
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -97,6 +104,14 @@ internal fun ImportPreviewPane(
                     style = MaterialTheme.typography.titleSmall,
                 )
             }
+            if (sourceImages.isNotEmpty()) {
+                item {
+                    SourceImageStrip(
+                        uris = sourceImages,
+                        onOpen = { index -> viewerIndex = index },
+                    )
+                }
+            }
             if (data.warnings.isNotEmpty()) {
                 item { WarningsCard(warnings = data.warnings) }
             }
@@ -117,6 +132,14 @@ internal fun ImportPreviewPane(
             onSave = onSave,
             onBackToInput = onBackToInput,
         )
+        val openIndex = viewerIndex
+        if (openIndex != null) {
+            SourceImageViewer(
+                uris = sourceImages,
+                initialIndex = openIndex,
+                onDismiss = { viewerIndex = null },
+            )
+        }
     }
 }
 

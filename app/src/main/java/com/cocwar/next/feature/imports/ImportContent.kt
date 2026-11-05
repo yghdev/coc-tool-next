@@ -64,6 +64,8 @@ internal fun ImportContent(
     onDuplicateCancelled: () -> Unit = {},
     cloudBusy: Boolean = false,
     onCloudImport: () -> Unit = {},
+    /** OCR 原图（spec 7.7 原图对照）；只有云端截图通道有值。 */
+    sourceImages: List<android.net.Uri> = emptyList(),
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -101,6 +103,7 @@ internal fun ImportContent(
                 type = state.type,
                 data = state.data,
                 saving = false,
+                sourceImages = sourceImages,
                 onTypeSelected = onTypeSelected,
                 onSave = onSave,
                 onBackToInput = onBackToInput,
@@ -112,6 +115,7 @@ internal fun ImportContent(
                 type = state.type,
                 data = state.data,
                 saving = true,
+                sourceImages = sourceImages,
                 onTypeSelected = onTypeSelected,
                 onSave = onSave,
                 onBackToInput = onBackToInput,

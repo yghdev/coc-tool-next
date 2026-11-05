@@ -50,6 +50,7 @@ fun ImportScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val prompt by viewModel.prompt.collectAsStateWithLifecycle()
     val cloudState by cloudViewModel.state.collectAsStateWithLifecycle()
+    val cloudSourceImages by cloudViewModel.sourceImages.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -153,6 +154,7 @@ fun ImportScreen(
                 }
             },
             cloudBusy = cloudState.isBusy,
+            sourceImages = cloudSourceImages,
             onCloudImport = {
                 cloudPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),

@@ -51,6 +51,16 @@ class CloudImportViewModel @Inject constructor(
     /** 识别成功后的 CSV 文本；界面调用 `ImportViewModel.onCsvTextChange + onParseClicked` 进入原预览。 */
     val csv: SharedFlow<String> = _csv.asSharedFlow()
 
+    private val _sourceImages = MutableStateFlow<List<Uri>>(emptyList())
+
+    /**
+     * 本次识别所用的原图（spec 7.7 原图对照）。
+     *
+     * 只在用户确认上传后设置；导入预览据此展示原图，方便逐行核对识别结果。
+     * 不参与业务数据，不写入数据库。
+     */
+    val sourceImages: StateFlow<List<Uri>> = _sourceImages.asStateFlow()
+
     /**
      * 相册多选返回后调用：先预检配置（active profile + Key），通过后进入隐私确认。
      * 预检期间处于 [CloudImportUiState.Preparing]，并阻止重复触发。
@@ -107,6 +117,7 @@ class CloudImportViewModel @Inject constructor(
     fun onPrivacyConfirmed() {
         val confirming = _state.value as? CloudImportUiState.Confirming ?: return
         val selection = confirming.selection
+        _sourceImages.value = selection.uris
         _state.value = CloudImportUiState.Preparing(CloudImportPhase.DECODING)
         viewModelScope.launch {
             val outcome = withContext(ioDispatcher) {

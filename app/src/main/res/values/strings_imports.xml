@@ -129,4 +129,12 @@
     <string name="imports_cloud_error_parse">识别结果无法解析为战报：%1$s</string>
     <string name="imports_cloud_error_parse_generic">识别结果无法解析为战报，请重试。</string>
     <string name="imports_cloud_error_unknown">云端识别失败，请重试。</string>
+    <string name="imports_source_images_title">原图对照（%1$d 张）</string>
+    <string name="imports_source_images_hint">点缩略图看原图，逐行核对识别结果；保存的仍是下方表格里的数据。</string>
+    <string name="imports_source_image_label">原图 %1$d</string>
+    <string name="imports_source_image_counter">第 %1$d / %2$d 张</string>
+    <string name="imports_source_image_prev">上一张</string>
+    <string name="imports_source_image_next">下一张</string>
+    <string name="imports_source_image_close">关闭</string>
+    <string name="imports_source_image_failed">无法预览</string>
 </resources>
