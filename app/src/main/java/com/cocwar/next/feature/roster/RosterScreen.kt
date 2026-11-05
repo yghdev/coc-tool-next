@@ -59,7 +59,7 @@ import com.cocwar.next.feature.roster.cloud.CloudRosterImportViewModel
  */
 @Composable
 fun RosterScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onOpenCloudSettings: () -> Unit = {},
     viewModel: RosterViewModel = hiltViewModel(),
@@ -122,7 +122,7 @@ fun RosterScreen(
 
 /** 花名册页全部交互回调；内容层无状态，便于 Compose 测试。 */
 internal data class RosterActions(
-    val onNavigateBack: () -> Unit = {},
+    val onNavigateBack: (() -> Unit)? = null,
     val onRetry: () -> Unit = {},
     val onFilterChange: (String) -> Unit = {},
     val onOpenAdd: () -> Unit = {},

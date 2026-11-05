@@ -1,13 +1,24 @@
 package com.cocwar.next.app
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.cocwar.next.core.ui.components.AppBottomBar
+import com.cocwar.next.core.ui.components.AppBottomNavDestination
 import com.cocwar.next.feature.backup.DataManagementScreen
 import com.cocwar.next.feature.cloudsettings.CloudOcrSettingsScreen
 import com.cocwar.next.feature.eventdetail.EventDetailScreen
@@ -73,24 +84,41 @@ data object DataManagementRoute
 @Composable
 fun WarToolApp(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val selectedTab = backStackEntry?.destination?.bottomNavDestination()
 
     Surface(modifier = modifier.fillMaxSize()) {
-        NavHost(
-            navController = navController,
-            startDestination = HomeRoute,
-        ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            // 只让底部栏贡献布局高度；状态栏/手势区由各页面自己的 Scaffold 处理，
+            // 否则会和页面顶部栏叠加出双份 inset。
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            bottomBar = {
+                if (selectedTab != null) {
+                    AppBottomBar(
+                        selected = selectedTab,
+                        onSelect = { destination ->
+                            navController.navigateToTab(destination)
+                        },
+                    )
+                }
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = HomeRoute,
+                modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+            ) {
             composable<HomeRoute> {
                 HomeScreen(
                     onOpenSettings = { navController.navigate(SettingsRoute) },
-                    onOpenEventList = { navController.navigate(EventListRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenStats = { navController.navigate(StatsRoute) },
-                    onOpenRoster = { navController.navigate(RosterRoute) },
                 )
             }
             composable<EventListRoute> {
+                // 一级 tab：无返回箭头，靠底部导航切换（spec 6.2 / 6.3）。
                 EventListScreen(
-                    onNavigateBack = { navController.popBackStack() },
                     onOpenSettings = { navController.navigate(SettingsRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenDetail = { eventId ->
@@ -114,8 +142,8 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                 )
             }
             composable<RosterRoute> {
+                // 一级 tab：无返回箭头。
                 RosterScreen(
-                    onNavigateBack = { navController.popBackStack() },
                     onOpenCloudSettings = { navController.navigate(CloudOcrSettingsRoute) },
                 )
             }
@@ -157,8 +185,8 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                 CloudOcrSettingsScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable<SettingsRoute> {
+                // 一级 tab「更多」：无返回箭头。
                 SettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
                     onOpenIdentity = { navController.navigate(IdentityRoute) },
                     onOpenCloudOcr = { navController.navigate(CloudOcrSettingsRoute) },
@@ -169,6 +197,37 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
+            }
         }
+    }
+}
+
+/** 当前 destination → 一级导航项；非一级页面返回 null（不显示底部栏）。 */
+private fun NavDestination.bottomNavDestination(): AppBottomNavDestination? = when {
+    hasRoute<HomeRoute>() -> AppBottomNavDestination.HOME
+    hasRoute<EventListRoute>() -> AppBottomNavDestination.WARS
+    hasRoute<RosterRoute>() -> AppBottomNavDestination.MEMBERS
+    hasRoute<SettingsRoute>() -> AppBottomNavDestination.MORE
+    else -> null
+}
+
+/**
+ * 一级导航切换（spec 6.2：避免不必要的页面重建）。
+ *
+ * 清掉中间页面并保存/恢复各 tab 的滚动位置；重复点当前 tab 不重复入栈。
+ */
+private fun NavHostController.navigateToTab(
+    destination: AppBottomNavDestination,
+) {
+    val route: Any = when (destination) {
+        AppBottomNavDestination.HOME -> HomeRoute
+        AppBottomNavDestination.WARS -> EventListRoute
+        AppBottomNavDestination.MEMBERS -> RosterRoute
+        AppBottomNavDestination.MORE -> SettingsRoute
+    }
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

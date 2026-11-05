@@ -50,10 +50,8 @@ import com.cocwar.next.domain.model.StoredDataSummary
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
-    onOpenEventList: () -> Unit,
     onOpenImport: () -> Unit,
     onOpenStats: () -> Unit,
-    onOpenRoster: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -61,10 +59,8 @@ fun HomeScreen(
     HomeContent(
         state = state,
         onOpenSettings = onOpenSettings,
-        onOpenEventList = onOpenEventList,
         onOpenImport = onOpenImport,
         onOpenStats = onOpenStats,
-        onOpenRoster = onOpenRoster,
         modifier = modifier,
     )
 }
@@ -74,10 +70,8 @@ fun HomeScreen(
 internal fun HomeContent(
     state: HomeUiState,
     onOpenSettings: () -> Unit,
-    onOpenEventList: () -> Unit,
     onOpenImport: () -> Unit,
     onOpenStats: () -> Unit,
-    onOpenRoster: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -111,8 +105,8 @@ internal fun HomeContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(spacing.x5))
-            // 两列等宽：PrimaryButton/SecondaryButton 默认按内容宽度，Spec 4.2 要求
-            // 主要操作区对齐稳定，因此用 weight 均分（320dp 下也不溢出）。
+            // Spec 6.1：截图导入是核心操作，首页必须提供显眼入口；
+            // 战争/成员已由底部导航承担，首页不再重复，避免同一目的地两个入口。
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.x3),
@@ -122,30 +116,11 @@ internal fun HomeContent(
                     onClick = onOpenImport,
                     leadingIcon = Icons.Outlined.Add,
                     fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(2f),
                 )
-                SecondaryButton(
-                    text = stringResource(R.string.home_action_event_list),
-                    onClick = onOpenEventList,
-                    leadingIcon = Icons.AutoMirrored.Outlined.List,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(modifier = Modifier.height(spacing.x2))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.x3),
-            ) {
                 SecondaryButton(
                     text = stringResource(R.string.home_action_stats),
                     onClick = onOpenStats,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
-                SecondaryButton(
-                    text = stringResource(R.string.home_action_roster),
-                    onClick = onOpenRoster,
                     fillMaxWidth = true,
                     modifier = Modifier.weight(1f),
                 )

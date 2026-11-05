@@ -44,7 +44,7 @@ import com.cocwar.next.domain.rule.naming.WarNameFormatter
  */
 @Composable
 fun EventListScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
     onOpenSettings: () -> Unit,
     onOpenImport: () -> Unit,
     onOpenDetail: (String) -> Unit,
@@ -74,7 +74,7 @@ fun EventListScreen(
 
 /** 列表页的全部交互回调；内容层保持无状态，便于 Compose 渲染测试。 */
 internal data class EventListActions(
-    val onNavigateBack: () -> Unit = {},
+    val onNavigateBack: (() -> Unit)? = null,
     val onOpenSettings: () -> Unit = {},
     val onOpenImport: () -> Unit = {},
     val onOpenDetail: (String) -> Unit = {},

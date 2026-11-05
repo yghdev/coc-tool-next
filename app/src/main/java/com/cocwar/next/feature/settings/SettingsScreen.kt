@@ -48,7 +48,7 @@ import com.cocwar.next.core.ui.theme.pageHorizontalPadding
  */
 @Composable
 fun SettingsScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
     onOpenDataManagement: () -> Unit = {},
     onOpenIdentity: () -> Unit = {},
     onOpenCloudOcr: () -> Unit = {},
@@ -72,7 +72,7 @@ fun SettingsScreen(
 internal fun SettingsContent(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)?,
     onOpenDataManagement: () -> Unit,
     onOpenIdentity: () -> Unit,
     onOpenCloudOcr: () -> Unit,
