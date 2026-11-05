@@ -3,8 +3,8 @@
 | 项 | 内容 |
 |---|---|
 | 阶段 | **M4 云端 OCR**（用户明确选择云方案；本地 OCR 选型失败已记录在 `docs/M4-OCR-选型验证.md`） |
-| 版本 | 0.6.0（versionCode 8） |
-| 验证 | `assembleDebug` ✅；全量 **1093 tests / 0 失败 / 0 跳过**（M4 新增 177）；真机 DeepSeek 7 图端到端识别→预览→保存 |
+| 版本 | 0.6.1（versionCode 9） |
+| 验证 | `assembleDebug` ✅；全量 **1127 tests / 0 失败 / 0 跳过**（M4 新增 211）；真机 DeepSeek 7 图端到端识别→预览→保存 |
 | 范围 | 可选云通道；默认 CSV/本地链路不变；**不静默上传、不后台联网** |
 
 ---
@@ -67,6 +67,15 @@
 - 失败分类：无 Key/网络/认证/HTTP/图片不支持/未识别到成员/JSON 解析失败；
 - 进度遮罩、防重复点击、错误 Snackbar/设置引导。
 
+### 2.6 花名册截图云识别 → 批量更新
+
+- 花名册页 → 批量更新 → 「从截图识别（云端）」；
+- 相册多选（≤9）→ 无配置/无 Key 不调用服务 → 隐私确认（provider/model/张数/名单注入数）；
+- 解码/裁剪（竖屏回退整图）/压缩 → `CloudPromptRenderer(ROSTER)` → `CloudOcrService` → `CloudResponseParser.parseRoster` → `CloudCsvBuilder.rosterCsv`；
+- 自动填入现有批量更新文本并触发 `previewBatch()`，进入四类差异预览；应用前仍走 FR-8.3 自动备份；
+- 复用现有 `RosterBatchParser` / 差异计划 / 应用链路，不新造保存链路；
+- 修复 `RosterBatchParser` 对 RFC4180 引号的支持：名字含半角/全角逗号时不再被拆列。
+
 ### 2.5 高内聚低耦合
 
 ```text
@@ -94,7 +103,9 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 | data/cloud（三协议请求/响应、URL、发现/fallback、probe、Key、配置、service） | 50 |
 | feature/cloudsettings（VM/Compose） | 28 |
 | feature/imports/cloud（importer/裁剪/VM/Compose） | 38 |
-| **M4 合计 / 全量** | **177 / 1093**，0 失败 |
+| feature/roster/cloud（花名册云识别/批量更新入口） | 32 |
+| domain roster 引号名字 / cloud roster CSV 回归 | 2 |
+| **M4 合计 / 全量** | **211 / 1127**，0 失败 |
 
 关键回归：中文逗号名字 `小样，我就这样` 曾因 `CsvTextCleaner` 把引号外全角逗号当分隔符而拆成 8 列；云 CSV builder 已把全角逗号纳入引号转义，真机复测 35 行正常预览/保存。
 
@@ -123,7 +134,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 3. **OpenAI/Anthropic 真机未验证**：当前真机只配置了 DeepSeek（OpenAI 兼容 Chat）；Responses/Anthropic 由 fake transport 单测覆盖，需用户提供对应 Key 后再做真机冒烟。
 4. **`/models` 能力不统一**：部分中转不实现或返回空；已做 fallback + 手动模型/强度覆盖，能力声明并非永远准确（DeepSeek 声明不含 `none` 但实际支持）。
 5. **自动裁剪是启发式**：只在横屏 COC 截图上工作，竖屏/异常自动回退整图；没有手动调框。
-6. **花名册云通道未接入批量更新 UI**：domain 已支持 roster prompt/CSV，但当前云端入口只接了“导入战报”；成员列表截图需下一增量接到批量更新。
+6. **花名册云通道已接入批量更新 UI**，但真机未单独跑通：测试设备在实现后 ADB 断开，当前由 32 个 roster 云测试 + 复用已真机验证的 war 图片/云服务管线覆盖；建议下轮真机冒烟后再宣称 roster 真机通过。
 7. **隐私与费用**：截图上传给供应商；Key/费用由用户负责；Key 已出现在开发对话中，已提醒轮换。
 8. **提示词完全自由编辑的风险**：关闭固定 JSON 契约或改坏格式会导致解析失败；UI 已有提示，最终以解析错误展示。
 9. **APK 体积**：新增 INTERNET 与云端依赖后 debug 约 36.5MB；云模型不随包，体积主要由现有 Compose/依赖构成。
@@ -133,7 +144,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 
 ## 5. 后续
 
-1. 花名册截图云识别 → 复用 `CloudPromptRenderer(ROSTER)` + `CloudCsvBuilder.rosterCsv` → `RosterBatchParser` 差异预览；
+1. 花名册云通道真机冒烟（选 2–3 张成员列表截图 → 差异预览）；
 2. OpenAI Responses/Anthropic 真机冒烟与思考预算（Anthropic）适配；
 3. 云通道成本/用量展示（用户可填单价，不内置价格）；
 4. M5 数据管理（CSV 全量导出、备份提醒/存储信息）、M6 原生能力。

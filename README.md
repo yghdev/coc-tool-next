@@ -2,7 +2,7 @@
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；默认不联网、无账号、无多部落、无云同步。云端 OCR 是可选功能：仅在你主动配置 API Key 并确认上传截图时使用。
 
-当前版本：**0.6.0**（schema v2；可选云端 OCR）。
+当前版本：**0.6.1**（schema v2；可选云端 OCR）。
 
 ## 运行截图（真机 Android 15）
 
@@ -64,14 +64,14 @@
   - 模型能力自动发现（`/models`）+ 静态兜底 + 手动覆盖；思考强度仅 DeepSeek（none/low/high/max），无声明时常用级别+自定义；
   - 提示词可见可编辑（占位符/恢复默认/includeRoster/固定 JSON 契约开关）；自动裁剪开关；
   - 导入页相册多选（最多 9 张）→ 隐私确认 → 裁剪/压缩 → 云识别 → CSV → 原有预览/保存；
+  - 花名册批量更新页同样支持截图云识别 → roster CSV → 四类差异预览 → 应用前自动备份；
   - **默认离线**：仅用户显式使用云端时发起 HTTPS；截图会离开设备，费用由用户 Key 承担。
-- **测试与 CI**：全量 **1093** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+- **测试与 CI**：全量 **1127** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 
 - 本地离线 OCR（随包/用户导入模型，M4 原方案；云端为替代）
-- 花名册截图云识别 → 批量更新（M4 剩余）
-- OpenAI Responses/Anthropic 真机冒烟、Anthropic thinking（后续）
+- 花名册/OpenAI Responses/Anthropic 真机冒烟、Anthropic thinking（后续）
 - CSV 全量导出（M5）、备份提醒/存储信息（M5）
 - 原生能力：悬浮球、无障碍滚动截屏、启动游戏、截图图库（M6）
 - 历史数据迁移（M5）

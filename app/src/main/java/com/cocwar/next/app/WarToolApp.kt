@@ -114,7 +114,10 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                 )
             }
             composable<RosterRoute> {
-                RosterScreen(onNavigateBack = { navController.popBackStack() })
+                RosterScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenCloudSettings = { navController.navigate(CloudOcrSettingsRoute) },
+                )
             }
             composable<StatsRoute> {
                 StatsScreen(
