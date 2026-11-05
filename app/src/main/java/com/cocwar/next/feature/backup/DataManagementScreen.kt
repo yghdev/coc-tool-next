@@ -52,6 +52,8 @@ fun DataManagementScreen(
     val lastExport by viewModel.lastExport.collectAsStateWithLifecycle()
     val localEventCount by viewModel.localEventCount.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+    val csvExportInProgress by viewModel.csvExportInProgress.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -73,6 +75,16 @@ fun DataManagementScreen(
             )
         }
     }
+    // 全量 CSV 导出：SAF 建文件，MIME 用 text/csv；真正的格式化/写流在 ViewModel。
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportAllCsv(
+                openOutput = { context.contentResolver.openOutputStream(uri) },
+            )
+        }
+    }
 
     val snackbarText = message?.let { backupUserMessageText(it) }
     LaunchedEffect(snackbarText) {
@@ -87,6 +99,8 @@ fun DataManagementScreen(
             page = page,
             lastExport = lastExport,
             localEventCount = localEventCount,
+            reminder = reminder,
+            csvExportInProgress = csvExportInProgress,
         ),
         snackbarHostState = snackbarHostState,
         actions = DataManagementActions(
@@ -106,6 +120,11 @@ fun DataManagementScreen(
             onConfirmClearImport = viewModel::onConfirmClearImport,
             onDismissClearImport = viewModel::onDismissClearImport,
             onBackToOverview = viewModel::onBackToOverview,
+            onExportCsv = {
+                csvExportLauncher.launch(
+                    CsvExportFileNames.suggestedFileName(System.currentTimeMillis()),
+                )
+            },
         ),
         modifier = modifier,
     )
@@ -123,6 +142,7 @@ internal data class DataManagementActions(
     val onConfirmClearImport: () -> Unit = {},
     val onDismissClearImport: () -> Unit = {},
     val onBackToOverview: () -> Unit = {},
+    val onExportCsv: () -> Unit = {},
 )
 
 /** 无状态内容层：页面态与动作都由上层驱动。 */
@@ -185,6 +205,7 @@ internal fun DataManagementContent(
                 state = uiState,
                 onExport = actions.onExport,
                 onImport = actions.onImport,
+                onExportCsv = actions.onExportCsv,
                 modifier = contentModifier,
             )
 

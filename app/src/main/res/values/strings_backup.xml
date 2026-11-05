@@ -25,6 +25,19 @@
     <string name="backup_exported_message">已导出 %1$d 场</string>
     <string name="backup_export_failed">导出失败，请重试</string>
 
+    <!-- 全量 CSV 导出（FR-8.4）与 14 天备份提醒（FR-8.6） -->
+    <string name="backup_csv_section">导出给 Excel</string>
+    <string name="backup_csv_hint">CSV 是 11 列宽表，供 Excel 查看与分享；它不是备份，不能用来恢复数据。恢复数据请使用 ZIP 备份。</string>
+    <string name="backup_csv_export_button">导出 CSV（全部）</string>
+    <string name="backup_csv_exporting">正在导出 CSV…</string>
+    <string name="backup_csv_exported_message">已导出 %1$d 行 CSV</string>
+    <string name="backup_csv_exported_empty">库内还没有战报，已导出仅含表头的 CSV</string>
+    <string name="backup_csv_export_failed">CSV 导出失败，请重试</string>
+    <string name="backup_reminder_never_title">建议尽快导出备份</string>
+    <string name="backup_reminder_never_body">CSV 只是给 Excel 看的表格，不能恢复数据。建议尽快导出一份 ZIP 备份——它是唯一的数据后路。</string>
+    <string name="backup_reminder_stale_title">距上次备份 %1$d 天，且有新数据</string>
+    <string name="backup_reminder_stale_body">CSV 导出不是备份。请导出新的 ZIP 备份，避免换机或重装后无法恢复。</string>
+
     <!-- 导入预览（FR-8.2 第一段） -->
     <string name="backup_preview_title">导入预览</string>
     <string name="backup_preview_new">新增 %1$d 场</string>

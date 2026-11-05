@@ -7,6 +7,10 @@ import com.cocwar.next.core.datastore.BackupStateRepository
 import com.cocwar.next.domain.backup.BackupFailureReason
 import com.cocwar.next.domain.backup.BackupParseOutcome
 import com.cocwar.next.domain.backup.BackupRepository
+import com.cocwar.next.domain.export.BackupReminder
+import com.cocwar.next.domain.export.BackupReminderPolicy
+import com.cocwar.next.domain.export.CsvExportFormatter
+import com.cocwar.next.domain.export.CsvExportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.InputStream
 import java.io.OutputStream
@@ -18,7 +22,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -31,10 +38,12 @@ import kotlinx.coroutines.withContext
  * - 导入严格两段式：先 `readBackup`（失败不动本地数据）→ `previewImport`（只读）→
  *   用户确认后才 `importBackup`（一个事务）；「清空后导入」必须先输入「清空」。
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DataManagementViewModel @Inject constructor(
     private val backupRepository: BackupRepository,
     private val backupStateStore: BackupStateRepository,
+    private val csvExportRepository: CsvExportRepository,
 ) : ViewModel() {
 
     /** IO 调度器；单测替换成测试调度器，避免真实线程导致断言竞态。 */
@@ -52,6 +61,47 @@ class DataManagementViewModel @Inject constructor(
 
     private val _localEventCount = MutableStateFlow(0)
     val localEventCount: StateFlow<Int> = _localEventCount.asStateFlow()
+
+    /** 测试可注入的时钟；默认系统时间。 */
+    internal var nowMillis: () -> Long = { System.currentTimeMillis() }
+
+    private val _csvExportInProgress = MutableStateFlow(false)
+    val csvExportInProgress: StateFlow<Boolean> = _csvExportInProgress.asStateFlow()
+
+    private val reminderRefresh = MutableStateFlow(0)
+
+    /**
+     * 14 天备份提醒（PRD FR-8.6）。
+     *
+     * 依赖：最近导出记录 + 本机战报数 + `currentLogicalHash()`。打开页面/导出/导入后
+     * 通过 [refreshReminder] 重新计算；hash 未变时策略返回 null，不会误报。
+     */
+    val reminder: StateFlow<BackupReminder?> = combine(
+        lastExport,
+        _localEventCount,
+        reminderRefresh,
+    ) { export, count, _ -> export to count }
+        .mapLatest { (export, count) ->
+            if (count == 0) {
+                null
+            } else {
+                onIo {
+                    val currentHash = backupRepository.currentLogicalHash()
+                    BackupReminderPolicy.evaluate(
+                        nowMillis = nowMillis(),
+                        lastExportAt = export.lastExportAt,
+                        lastExportHash = export.lastExportHash,
+                        currentHash = currentHash,
+                        hasData = true,
+                    )
+                }.getOrNull()
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = null,
+        )
 
     private val _message = MutableStateFlow<BackupUserMessage?>(null)
     val message: StateFlow<BackupUserMessage?> = _message.asStateFlow()
@@ -89,6 +139,51 @@ class DataManagementViewModel @Inject constructor(
             _message.value = BackupUserMessage.Exported(result.eventCount)
             onIo { backupStateStore.recordExport(result.exportedAt, result.logicalHash) }
         }
+    }
+
+    /**
+     * 全量 CSV 导出（PRD FR-8.4）：11 列宽表，给人/Excel 看，**不是备份、不可导回**。
+     *
+     * 文件编码 UTF-8，并在开头写 UTF-8 BOM（`\uFEFF`），让 Excel 直接双击打开时正确识别中文；
+     * 空库也会写出「仅表头」的文件（Excel 可见列名），行数为 0。
+     *
+     * @param openOutput 打开用户通过 SAF 选择的目标输出流；返回 null 视为失败。本类负责关闭。
+     */
+    fun exportAllCsv(openOutput: () -> OutputStream?) {
+        if (_csvExportInProgress.value) return
+        _csvExportInProgress.value = true
+        viewModelScope.launch {
+            try {
+                val events = onIo { csvExportRepository.loadAllEvents() }.getOrElse {
+                    _message.value = BackupUserMessage.CsvExportFailed
+                    return@launch
+                }
+                val csv = onIo { CsvExportFormatter.format(events) }.getOrElse {
+                    _message.value = BackupUserMessage.CsvExportFailed
+                    return@launch
+                }
+                val written = onIo {
+                    val output = openOutput() ?: error("无法写入所选位置")
+                    output.bufferedWriter(Charsets.UTF_8).use { writer ->
+                        writer.write(UTF8_BOM)
+                        writer.write(csv)
+                    }
+                }.isSuccess
+                _message.value = if (written) {
+                    BackupUserMessage.CsvExported(events.sumOf { it.members.size })
+                } else {
+                    BackupUserMessage.CsvExportFailed
+                }
+            } finally {
+                _csvExportInProgress.value = false
+                refreshReminder()
+            }
+        }
+    }
+
+    /** 重新计算备份提醒（页面打开/导出/导入/清空后调用；hash 相同不会误报）。 */
+    fun refreshReminder() {
+        reminderRefresh.value += 1
     }
 
     // ------------------------------------------------------------------
@@ -210,6 +305,7 @@ class DataManagementViewModel @Inject constructor(
             outcome.fold(
                 onSuccess = { result ->
                     refreshLocalEventCount()
+                    refreshReminder()
                     _page.value = BackupPage.Result(result)
                 },
                 onFailure = { error ->
@@ -231,6 +327,7 @@ class DataManagementViewModel @Inject constructor(
         if (_page.value is BackupPage.Importing || _page.value is BackupPage.Exporting) return
         _page.value = BackupPage.Overview
         refreshLocalEventCount()
+        refreshReminder()
     }
 
     fun onMessageShown() {
@@ -258,5 +355,10 @@ class DataManagementViewModel @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    private companion object {
+        /** UTF-8 BOM，提升 Excel/Windows 对中文 CSV 的识别率（不影响其他编辑器）。 */
+        const val UTF8_BOM: String = "\uFEFF"
     }
 }

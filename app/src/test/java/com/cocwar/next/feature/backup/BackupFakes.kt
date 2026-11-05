@@ -16,6 +16,10 @@ import com.cocwar.next.domain.backup.BackupRepository
 import com.cocwar.next.domain.backup.EventsCsvRow
 import com.cocwar.next.domain.backup.MembersCsvRow
 import com.cocwar.next.domain.backup.RosterCsvRow
+import com.cocwar.next.domain.export.CsvExportAttack
+import com.cocwar.next.domain.export.CsvExportEvent
+import com.cocwar.next.domain.export.CsvExportMember
+import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.WarType
@@ -58,6 +62,10 @@ internal class FakeBackupRepository(
 
     var exportCalls: Int = 0
     var readCalls: Int = 0
+
+    /** 「当前数据指纹」；用于备份提醒的 hash 比较。 */
+    var currentHash: String = "hash-1"
+    var hashCalls: Int = 0
     var previewCalls: Int = 0
     var importCalls: Int = 0
 
@@ -105,6 +113,11 @@ internal class FakeBackupRepository(
     }
 
     override suspend fun autoBackupBeforeDangerousOperation(): AutoBackupInfo? = null
+
+    override suspend fun currentLogicalHash(): String {
+        hashCalls++
+        return currentHash
+    }
 }
 
 /** 一份最小可用的备份内容（1 场、1 名成员、1 条在册）。 */
@@ -186,10 +199,60 @@ internal fun sampleConflict(
     ),
 )
 
-/** 内存版「最近导出记录」：让 ViewModel 单测不依赖真实 DataStore 的异步写回。 */
-internal class FakeBackupStateRepository : BackupStateRepository {
+/** CSV 导出数据 fake：只记录调用与返回安排好的导出模型。 */
+internal class FakeCsvExportRepository(
+    var events: List<CsvExportEvent> = listOf(sampleCsvEvent()),
+) : CsvExportRepository {
 
-    private val mutable = MutableStateFlow(BackupState(lastExportAt = null, lastExportHash = null))
+    var loadFailure: Exception? = null
+    var loadAllCalls: Int = 0
+
+    override suspend fun loadAllEvents(): List<CsvExportEvent> {
+        loadAllCalls++
+        loadFailure?.let { throw it }
+        return events
+    }
+
+    override suspend fun loadEvent(eventId: String): CsvExportEvent? =
+        events.firstOrNull { it.id == eventId }
+}
+
+/** 最小 CSV 导出 fixture：1 场、2 名成员（含空进攻槽与 -1）。 */
+internal fun sampleCsvEvent(
+    id: String = "csv-event-1",
+    createdAt: Long = BACKUP_NOW,
+): CsvExportEvent = CsvExportEvent(
+    id = id,
+    name = "2026110401",
+    type = WarType.WAR,
+    createdAt = createdAt,
+    members = listOf(
+        CsvExportMember(
+            rank = 1,
+            name = "余味",
+            role = Role.LEADER,
+            totalStars = 5,
+            attacks = listOf(
+                CsvExportAttack(destruction = 100, opponentRank = 1),
+                CsvExportAttack(destruction = 80, opponentRank = 2),
+            ),
+        ),
+        CsvExportMember(
+            rank = 2,
+            name = "阿丙",
+            role = Role.MEMBER,
+            totalStars = -1,
+            attacks = listOf(CsvExportAttack(destruction = -1, opponentRank = null)),
+        ),
+    ),
+)
+
+/** 内存版「最近导出记录」：让 ViewModel 单测不依赖真实 DataStore 的异步写回。 */
+internal class FakeBackupStateRepository(
+    initial: BackupState = BackupState(lastExportAt = null, lastExportHash = null),
+) : BackupStateRepository {
+
+    private val mutable = MutableStateFlow(initial)
 
     override val state: Flow<BackupState> = mutable
 

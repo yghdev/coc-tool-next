@@ -55,6 +55,12 @@ internal fun backupEventSummaryText(summary: BackupEventSummary): String = strin
 internal fun backupUserMessageText(message: BackupUserMessage): String = when (message) {
     is BackupUserMessage.Exported -> stringResource(R.string.backup_exported_message, message.eventCount)
     BackupUserMessage.ExportFailed -> stringResource(R.string.backup_export_failed)
+    is BackupUserMessage.CsvExported -> if (message.rowCount == 0) {
+        stringResource(R.string.backup_csv_exported_empty)
+    } else {
+        stringResource(R.string.backup_csv_exported_message, message.rowCount)
+    }
+    BackupUserMessage.CsvExportFailed -> stringResource(R.string.backup_csv_export_failed)
 }
 
 /** 进度页（导出中 / 读取中 / 导入中）：只显示真实进度，不做假数据。 */

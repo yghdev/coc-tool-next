@@ -5,6 +5,7 @@ import com.cocwar.next.domain.backup.BackupContent
 import com.cocwar.next.domain.backup.BackupFailureReason
 import com.cocwar.next.domain.backup.BackupImportPreview
 import com.cocwar.next.domain.backup.BackupImportResult
+import com.cocwar.next.domain.export.BackupReminder
 
 /**
  * 数据管理页状态（PRD FR-8.1 / 8.2 / 8.3 / 8.8）。
@@ -20,6 +21,10 @@ data class DataManagementUiState(
     val page: BackupPage,
     val lastExport: BackupState,
     val localEventCount: Int,
+    /** 14 天备份提醒；null = 不显示黄条（无数据/未过期/hash 未变）。 */
+    val reminder: BackupReminder? = null,
+    /** 全量 CSV 导出进行中（防止重复点按）。 */
+    val csvExportInProgress: Boolean = false,
 )
 
 /** 数据管理页的页面态。 */
@@ -95,4 +100,9 @@ sealed interface BackupUserMessage {
     data class Exported(val eventCount: Int) : BackupUserMessage
 
     data object ExportFailed : BackupUserMessage
+
+    /** 全量 CSV 导出成功；[rowCount] 是数据行数（成员行，不含表头）。 */
+    data class CsvExported(val rowCount: Int) : BackupUserMessage
+
+    data object CsvExportFailed : BackupUserMessage
 }
