@@ -189,15 +189,17 @@ class FloatingBallService : Service() {
         if (scrollJob?.isActive == true) return
         showHud(getString(R.string.capture_scroll_start))
         scrollJob = scope.launch {
-            val file = runCatching {
+            val files = runCatching {
                 service.captureScroll { captured, total ->
                     showHud(getString(R.string.capture_scroll_progress, captured, total))
                 }
-            }.getOrNull()
+            }.getOrDefault(emptyList())
             showHud(
-                getString(
-                    if (file != null) R.string.capture_scroll_done else R.string.capture_result_failed,
-                ),
+                if (files.isEmpty()) {
+                    getString(R.string.capture_result_failed)
+                } else {
+                    getString(R.string.capture_scroll_done, files.size)
+                },
             )
         }
     }

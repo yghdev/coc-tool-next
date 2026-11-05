@@ -23,5 +23,6 @@
     <string name="settings_gallery_entry">截图图库</string>
     <string name="capture_scroll_start">滚动截屏：正在截取第 1 屏…</string>
     <string name="capture_scroll_progress">滚动截屏：第 %1$d / %2$d 屏…</string>
-    <string name="capture_scroll_done">已保存长图，可在「截图图库」查看</string>
+    <string name="capture_scroll_done">已保存 %1$d 张截图，可在「截图图库」查看</string>
+    <string name="capture_scroll_hint">分张保存而不拼长图：云端模型对图片尺寸有上限，长条图会被压缩丢细节。</string>
 </resources>

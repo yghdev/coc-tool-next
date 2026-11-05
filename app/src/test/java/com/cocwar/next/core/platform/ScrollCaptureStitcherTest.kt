@@ -1,9 +1,7 @@
 package com.cocwar.next.core.platform
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.platform.capture.ScrollCaptureStitcher
 import org.junit.Assert.assertEquals
@@ -83,39 +81,29 @@ class ScrollCaptureStitcherTest {
     }
 
     /**
-     * 造一张「每行一条灰阶带」的位图。
+     * 造一张「每行一种灰阶」的位图。
      *
-     * @param rows 行数（每行占 [ScrollCaptureStitcher.ROW_STRIDE_PX] 像素高）
-     * @param startRow 这一帧的第一行对应第几号逻辑行（滚动后整体上移）
+     * 用 [Bitmap.setPixel] 而不是 Canvas 绘制：Robolectric（legacy graphics）里
+     * `canvas.drawRect` **不会真正写入像素**，`getPixel` 恒为 0 —— 用 Canvas 造图会让
+     * 「重叠检测」拿到全 0 签名而假通过（已踩过）。
      */
     private fun frame(rows: Int, startRow: Int): Bitmap {
         val stride = ScrollCaptureStitcher.ROW_STRIDE_PX
-        val width = 120
+        val width = 24
         val height = rows * stride
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint()
         for (row in 0 until rows) {
-            val logicalRow = startRow + row
-            paint.color = rowColor(logicalRow)
-            canvas.drawRect(
-                0f,
-                (row * stride).toFloat(),
-                width.toFloat(),
-                ((row + 1) * stride).toFloat(),
-                paint,
-            )
+            val color = rowColor(startRow + row)
+            for (y in row * stride until (row + 1) * stride) {
+                for (x in 0 until width) {
+                    bitmap.setPixel(x, y, color)
+                }
+            }
         }
         return bitmap
     }
 
-    /**
-     * 行号 → 灰阶颜色。
-     *
-     * 必须用**灰阶**：拼接签名算的是灰度，两种 RGB 不同但灰度相同的颜色会被判成同一行
-     * （测试里踩过：彩色 → 灰度后撞色，导致「不同帧」被误判为重叠）。
-     * 用 `(row * 97) % 251` 让相邻行与相隔 40 行的灰度都相差 90 以上，远离容差。
-     */
+    /** 行号 → 灰阶颜色（灰度签名下相邻行/相隔 40 行都相差 90 以上）。 */
     private fun rowColor(row: Int): Int {
         val gray = (row * 97) % 251
         return Color.rgb(gray, gray, gray)

@@ -56,46 +56,64 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * 滚动截屏（PRD FR-11.2）：截一张 → 向上滑一屏 → 再截 → … → 拼接成长图。
+     * 滚动截屏（PRD FR-11.2）：连续截多张**独立**原图，不做拼接。
      *
-     * 内存策略：帧在内存里按 0.75 缩放保存（6 帧约 33MB），拼接后立刻回收；
-     * 帧数上限 6，避免长图过高与 OOM。
+     * 为什么不拼长图：截图最终要交给云端多模态模型识别，模型对输入图片有尺寸上限，
+     * 长条图会被强制压缩，反而把名字/星数的细节压没。分张上传（本项目已支持 7 图一次）
+     * 能保留每张的原分辨率，模型自己会按提示词「合并去重」。
+     *
+     * 滚动步长：滑「列表高度的 [SCROLL_RATIO]」，保证相邻两张有 20%~30% 重叠，
+     * 这样即使步长有误差也不会漏行；重叠量由 [ScrollWindowDetector] 估算的列表高度决定。
      *
      * @param onProgress (已截张数, 上限)
-     * @param onResult 长图文件；失败/无重叠返回 null
+     * @return 已保存的截图文件（按截取顺序）；一帧都没截到时为空
      */
     suspend fun captureScroll(
         maxFrames: Int = MAX_SCROLL_FRAMES,
         onProgress: (Int, Int) -> Unit = { _, _ -> },
-    ): File? {
-        val frames = ArrayList<Bitmap>(maxFrames)
+    ): List<File> {
+        val saved = ArrayList<File>(maxFrames)
         var previousSignature: List<IntArray>? = null
+        var listHeightPx: Int? = null
+        var scrollRatio = DEFAULT_SWIPE_RATIO
         for (index in 0 until maxFrames) {
-            val bitmap = captureFrame() ?: break
-            val scaled = scaleForStitch(bitmap)
-            if (scaled !== bitmap) bitmap.recycle()
-            val signature = ScrollCaptureStitcher().rowSignatures(scaled)
-            if (previousSignature != null &&
-                com.cocwar.next.domain.capture.OverlapFinder.findOverlapRows(previousSignature, signature) == null
-            ) {
-                // 没有重叠 = 滑过头或已经到底，停在这一帧之前
-                scaled.recycle()
-                break
+            val frame = captureFrame() ?: break
+            // 首屏探测列表区域高度：有了它，后面每屏按「列表高度 × 比例」滑，
+            // 比按整屏比例滑稳定得多（列表通常只占屏幕一部分）。
+            if (listHeightPx == null) {
+                listHeightPx = ListRegionDetector.detectListHeightPx(frame)
+                listHeightPx?.let { height ->
+                    scrollRatio = (
+                        ScrollWindowPlanner.scrollDistancePx(height).toFloat() / frame.height
+                        ).coerceIn(0.2f, 0.9f)
+                }
             }
-            frames += scaled
+            val signature = ScrollCaptureStitcher().rowSignatures(frame)
+            if (previousSignature != null) {
+                val overlapRows = com.cocwar.next.domain.capture.OverlapFinder
+                    .findOverlapRows(previousSignature, signature, minOverlapRows = 1)
+                if (overlapRows == null) {
+                    // 画面没动（已到底/不可滚动）或跳得太多：停在这里，不保存重复帧
+                    frame.recycle()
+                    break
+                }
+                // 闭环校正：用实测重叠反推下一次该滑多少
+                val reference = listHeightPx ?: frame.height
+                val overlapRatio = (
+                    overlapRows.toFloat() * ScrollCaptureStitcher.ROW_STRIDE_PX / reference
+                    ).coerceIn(0f, 1f)
+                scrollRatio = ScrollWindowPlanner.correct(scrollRatio, overlapRatio)
+            }
+            val file = saveBitmap(frame, prefix = "shot_")
+            frame.recycle()
+            if (file != null) saved += file
             previousSignature = signature
-            onProgress(index + 1, maxFrames)
+            onProgress(saved.size, maxFrames)
             if (index == maxFrames - 1) break
-            if (!swipeUp()) break
+            if (!swipeUp(ratio = scrollRatio)) break
             delay(SWIPE_SETTLE_MS)
         }
-        if (frames.isEmpty()) return null
-        val stitched = ScrollCaptureStitcher().stitch(frames)?.bitmap
-        frames.forEach { it.recycle() }
-        val longImage = stitched ?: return null
-        val file = saveBitmap(longImage, prefix = "scroll_")
-        longImage.recycle()
-        return file
+        return saved
     }
 
     /** 截 1 帧并转成软件位图（硬件位图不能 getPixel）。 */
@@ -130,11 +148,13 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     }.getOrDefault(bitmap)
 
     /** 用无障碍手势向上滑一屏（需要配置里的 canPerformGestures）。 */
-    private suspend fun swipeUp(): Boolean {
+    private suspend fun swipeUp(ratio: Float = DEFAULT_SWIPE_RATIO): Boolean {
         val metrics = resources.displayMetrics
+        val distance = metrics.heightPixels * ratio.coerceIn(0.2f, 0.9f)
+        val startY = metrics.heightPixels * 0.75f
         val path = Path().apply {
-            moveTo(metrics.widthPixels / 2f, metrics.heightPixels * 0.75f)
-            lineTo(metrics.widthPixels / 2f, metrics.heightPixels * 0.3f)
+            moveTo(metrics.widthPixels / 2f, startY)
+            lineTo(metrics.widthPixels / 2f, (startY - distance).coerceAtLeast(0f))
         }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, SWIPE_DURATION_MS))
@@ -215,8 +235,14 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         /** JPEG 质量：截图交给 OCR/看图，90 足够且体积约为 PNG 的 1/10。 */
         private const val JPEG_QUALITY = 90
 
-        /** 滚动截屏最多截几屏（内存与长图高度的平衡）。 */
+        /** 滚动截屏最多截几屏（每张独立上传，6 张已覆盖 50 人名单）。 */
         const val MAX_SCROLL_FRAMES = 6
+
+        /** 每屏滑动占屏幕高度的比例（滑动距离的兜底值）。 */
+        private const val DEFAULT_SWIPE_RATIO = 0.55f
+
+        /** 有列表高度估计时，每屏滑动 ≈ 列表高度 × 该比例，留出重叠避免漏行。 */
+        private const val DEFAULT_SCROLL_RATIO = 0.55f
 
         /** 拼接时帧的缩放比例：0.75 在 1080p 上仍能看清名字，内存降到约一半。 */
         private const val STITCH_SCALE = 0.75f
