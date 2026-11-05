@@ -4,7 +4,7 @@
 
 ## 1. 项目一句话
 
-COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、默认全离线**的部落冲突战报记录与统计工具。Room 是唯一数据权威，ZIP 备份是唯一后路（PRD 1.1 D1–D3）。
+COC 战报工具 Android 端重写：**单部落、单人使用、默认离线**的部落冲突战报记录与统计工具（可选云端 OCR 需用户主动配置；用户已批准的 M4 变更）。Room 是唯一数据权威，ZIP 备份是唯一后路（PRD 1.1 D1–D3）。
 
 ## 2. 唯一需求来源（不得替代）
 
@@ -21,10 +21,10 @@ COC 战报工具 Android 端重写：**纯本地、单部落、单人使用、�
 - 唯一例外：历史备份 ZIP 的迁移解析（PRD 第 10 章）——当前阶段不涉及。
 - 追溯不到 PRD 的需求，先补文档再写代码；PRD 口径变更，代码与测试必须同批改。
 
-## 3. 当前阶段（阶段四 = PRD M3：花名册与成员身份管理）
+## 3. 当前阶段（阶段五 = M4：可选云端 OCR）
 
-- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换（解析容错+四类预览+自动备份）、全局改名（自动备份+撤销）、全局合并（同场冲突拒绝/事务迁移）、身份管理页（待确认/批量纠正/合并建议/操作记录）、schema v2 本地操作记录表与 v1→v2 迁移；全量 916 单测 + 真机花名册/身份/迁移验证。
-- **未实现（不要假装存在，也不要提前写）**：本地 OCR（M4）、CSV 全量导出/备份提醒/存储信息（M5）、悬浮球 / 滚动截屏等原生能力（M6）、历史数据迁移。
+- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1093 单测 + 真机 DeepSeek 7 图端到端。
+- **未实现（不要假装存在，也不要提前写）**：本地离线 OCR（M4 原方案）、花名册截图云识别批量更新（M4 剩余）、CSV 全量导出/备份提醒/存储信息（M5）、悬浮球 / 滚动截屏等原生能力（M6）、历史数据迁移。
 
 ## 4. 包结构与依赖方向（单 module，按包分层）
 
@@ -37,11 +37,13 @@ app/src/main/java/com/cocwar/next/
 │   └── ui/                    # Theme / Color / Type / 基础组件
 ├── data/
 │   ├── local/entity|dao/      # 5 张业务表 + member_operations（v2）与 DAO
+│   ├── cloud/                 # HTTP/三协议/模型发现/加密 Key/配置（M4）
 │   ├── mapper/                # Entity ↔ Domain
 │   └── repository/            # Repository 实现（事务在此）
 ├── domain/
 │   ├── model/                 # 纯 Kotlin 领域模型 + 枚举 + 读模型
 │   ├── repository/            # Repository 接口（纯 Kotlin）
+│   ├── cloud/                 # 云端 OCR 契约/提示词/响应解析/CSV（纯）
 │   ├── rule/                  # 纯函数业务规则（4.6 / 4.7 / 6.3 / 6.7 / 6.10 / 6.12）
 │   ├── roster/                # 花名册排序/加人/批量解析与差异计划（纯）
 │   ├── identity/              # 改名/合并校验与合并建议（纯）
@@ -56,7 +58,9 @@ app/src/main/java/com/cocwar/next/
     ├── stats/                 # 统计三视图 / 空态 / 待确认提示
     ├── season/                # 联赛赛季：Hero / 场次总览 / 成员轮换
     ├── roster/                # 花名册：列表/加人/改职位/移出撤销/详情/批量更新
-    └── identity/              # 身份管理：待确认/合并建议/操作记录/改名合并
+    ├── identity/              # 身份管理：待确认/合并建议/操作记录/改名合并
+    ├── cloudsettings/         # 云端 OCR 供应商/模型/提示词/裁剪配置
+    └── imports/cloud/         # 云端截图识别 → CSV → 既有预览
 ```
 
 - 依赖方向：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
@@ -83,13 +87,13 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 
 - 本地统一入口 `scripts/gradlew.sh`：固定 JDK 21 / Android SDK，并用 flock 串行化构建，避免并发 Gradle/Kotlin daemon 抢内存。
 - CI（`.github/workflows/android.yml`）使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
-- 首次构建需联网下载依赖（Gradle / Maven）；**App 运行期零网络请求**。
+- 首次构建需联网下载依赖（Gradle / Maven）；App 默认离线，仅用户主动使用云端 OCR 时发起 HTTPS 请求。
 
 ## 7. 硬性红线（违反即失败）
 
 | 红线           | 要求                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------- |
-| 零网络         | Manifest 默认不申请 `INTERNET`；App 不发起任何网络请求（PRD 8.5）                                     |
+| 默认离线/可选云 | 默认离线；仅用户主动使用云端 OCR 时 HTTPS 请求；禁止后台/自动上传、遥测、静默下载模型 |
 | 无破坏性迁移   | 不写 `fallbackToDestructiveMigration`；每次改 schema 必须加 Migration + 迁移测试                     |
 | 成员按身份聚合 | 统计与身份一律按 `memberId` 聚合，不按名字；同名编号只是本场展示（PRD 4.6）                          |
 | 星数用有效贡献 | 只用 `WarMember.totalStars` / Σ 有效贡献；**禁止** `Σ rawStars`（PRD 4.7 / 6.12）                    |
@@ -99,12 +103,12 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 | 无遗留         | 不留 `TODO` / `NotImplementedError` / 注释掉的死代码                                                 |
 | 依赖           | 不新增第三方依赖；版本集中 `gradle/libs.versions.toml`                                                |
 | 口径变更       | 必须同时改 PRD 第 6 章、`docs/RULES.md` 与测试（PRD 2.4 / 8.4）                                      |
-| 产品边界       | 单人、单部落、无账号、无同步、无分享链接、无在线 OCR                                                  |
+| 产品边界       | 单人、单部落、无账号、无同步、无分享链接；默认离线，云端 OCR 仅用户主动使用 |
 
 ## 8. 约定与文档索引
 
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
 - 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
-- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[M2 开发报告](docs/阶段三-M2-开发报告.md)、[M3 开发报告](docs/阶段四-M3-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[M2 开发报告](docs/阶段三-M2-开发报告.md)、[M3 开发报告](docs/阶段四-M3-开发报告.md)、[M4 开发报告](docs/阶段五-M4-云端OCR-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
 - 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。
