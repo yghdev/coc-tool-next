@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.cocwar.next.feature.backup.DataManagementScreen
+import com.cocwar.next.feature.cloudsettings.CloudOcrSettingsScreen
 import com.cocwar.next.feature.eventdetail.EventDetailScreen
 import com.cocwar.next.feature.season.SeasonScreen
 import com.cocwar.next.feature.stats.StatsScreen
@@ -52,6 +53,10 @@ data object RosterRoute
 /** 成员身份管理（FR-6.6 / 6.7 / 6.10）。 */
 @Serializable
 data object IdentityRoute
+
+/** 云端 OCR 配置（M4 可选云通道）。 */
+@Serializable
+data object CloudOcrSettingsRoute
 
 @Serializable
 data object SettingsRoute
@@ -99,6 +104,7 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             composable<ImportRoute> {
                 ImportScreen(
                     onNavigateBack = { navController.popBackStack() },
+                    onOpenCloudSettings = { navController.navigate(CloudOcrSettingsRoute) },
                     onImported = { eventId ->
                         // 保存成功后直接进入详情；导入草稿不应留在返回栈里。
                         navController.navigate(EventDetailRoute(eventId)) {
@@ -144,11 +150,15 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             composable<IdentityRoute> {
                 IdentityScreen(onNavigateBack = { navController.popBackStack() })
             }
+            composable<CloudOcrSettingsRoute> {
+                CloudOcrSettingsScreen(onNavigateBack = { navController.popBackStack() })
+            }
             composable<SettingsRoute> {
                 SettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
                     onOpenIdentity = { navController.navigate(IdentityRoute) },
+                    onOpenCloudOcr = { navController.navigate(CloudOcrSettingsRoute) },
                 )
             }
             composable<DataManagementRoute> {

@@ -29,6 +29,8 @@
     <string name="theme_mode_dark">深色</string>
     <string name="settings_identity_title">成员身份</string>
     <string name="settings_identity_description">待确认记录、改名/合并与操作记录（FR-6.10）</string>
+    <string name="settings_cloud_ocr_title">云端 OCR</string>
+    <string name="settings_cloud_ocr_description">可选：用你配置的 OpenAI / Anthropic / DeepSeek 接口识别截图；截图会上传，仅主动使用</string>
     <string name="settings_about_title">关于</string>
     <string name="settings_version_label">版本</string>
 </resources>

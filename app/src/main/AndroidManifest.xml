@@ -2,9 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      纯本地单机应用：不申请 INTERNET / 任何网络权限（PRD 8.5）。
-      本阶段也不申请相册、悬浮窗、无障碍等后续阶段所需权限。
+      默认离线；M4 起提供「可选云端 OCR」通道，因此申请 INTERNET。
+      仅用户主动选择云端识别时发起 HTTPS 请求；本地 CSV/备份/统计链路不需要网络。
     -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".app.WarToolApplication"
@@ -13,7 +14,8 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="false"
-        android:theme="@style/Theme.CocWarTool">
+        android:theme="@style/Theme.CocWarTool"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".app.MainActivity"

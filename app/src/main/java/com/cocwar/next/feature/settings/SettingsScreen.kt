@@ -50,6 +50,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onOpenDataManagement: () -> Unit = {},
     onOpenIdentity: () -> Unit = {},
+    onOpenCloudOcr: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -60,6 +61,7 @@ fun SettingsScreen(
         onNavigateBack = onNavigateBack,
         onOpenDataManagement = onOpenDataManagement,
         onOpenIdentity = onOpenIdentity,
+        onOpenCloudOcr = onOpenCloudOcr,
         modifier = modifier,
     )
 }
@@ -73,6 +75,7 @@ internal fun SettingsContent(
     onNavigateBack: () -> Unit,
     onOpenDataManagement: () -> Unit,
     onOpenIdentity: () -> Unit,
+    onOpenCloudOcr: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -112,6 +115,7 @@ internal fun SettingsContent(
             SectionHeader(text = stringResource(R.string.settings_data_section))
             DataManagementEntryRow(onOpenDataManagement = onOpenDataManagement)
             IdentityEntryRow(onOpenIdentity = onOpenIdentity)
+            CloudOcrEntryRow(onOpenCloudOcr = onOpenCloudOcr)
             Spacer(modifier = Modifier.height(24.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(24.dp))
@@ -128,6 +132,16 @@ private fun DataManagementEntryRow(onOpenDataManagement: () -> Unit) {
         title = stringResource(R.string.settings_data_management_title),
         description = stringResource(R.string.settings_data_management_description),
         onClick = onOpenDataManagement,
+    )
+}
+
+/** 云端 OCR 配置入口（M4：可选云通道，需用户配置 Key）。 */
+@Composable
+private fun CloudOcrEntryRow(onOpenCloudOcr: () -> Unit) {
+    SettingsEntryRow(
+        title = stringResource(R.string.settings_cloud_ocr_title),
+        description = stringResource(R.string.settings_cloud_ocr_description),
+        onClick = onOpenCloudOcr,
     )
 }
 
