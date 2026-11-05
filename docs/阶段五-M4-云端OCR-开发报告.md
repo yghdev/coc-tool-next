@@ -104,6 +104,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 | feature/cloudsettings（VM/Compose） | 28 |
 | feature/imports/cloud（importer/裁剪/VM/Compose） | 38 |
 | feature/roster/cloud（花名册云识别/批量更新入口） | 32 |
+| 真机发现的 CSV 未转义逗号名字解析回归 | 2 |
 | domain roster 引号名字 / cloud roster CSV 回归 | 2 |
 | **M4 合计 / 全量** | **211 / 1127**，0 失败 |
 
@@ -134,7 +135,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 3. **OpenAI/Anthropic 真机未验证**：当前真机只配置了 DeepSeek（OpenAI 兼容 Chat）；Responses/Anthropic 由 fake transport 单测覆盖，需用户提供对应 Key 后再做真机冒烟。
 4. **`/models` 能力不统一**：部分中转不实现或返回空；已做 fallback + 手动模型/强度覆盖，能力声明并非永远准确（DeepSeek 声明不含 `none` 但实际支持）。
 5. **自动裁剪是启发式**：只在横屏 COC 截图上工作，竖屏/异常自动回退整图；没有手动调框。
-6. **花名册云通道已接入批量更新 UI**，但真机未单独跑通：测试设备在实现后 ADB 断开，当前由 32 个 roster 云测试 + 复用已真机验证的 war 图片/云服务管线覆盖；建议下轮真机冒烟后再宣称 roster 真机通过。
+6. **花名册云通道已接入批量更新并经真机验证**（2026-11-05，vivo V2270A / Android 15）：9 张花名册截图 → 云端识别 → 50 行 CSV（含「小样，我就这样」引号名字、3 条重名 warning）→ 自动预览差异（新增 13 / 职位变更 7 / 移出 2 / 无变化 26）→「应用新名单」成功。截图见 `docs/screenshots/m4-roster-cloud.png`。
 7. **隐私与费用**：截图上传给供应商；Key/费用由用户负责；Key 已出现在开发对话中，已提醒轮换。
 8. **提示词完全自由编辑的风险**：关闭固定 JSON 契约或改坏格式会导致解析失败；UI 已有提示，最终以解析错误展示。
 9. **APK 体积**：新增 INTERNET 与云端依赖后 debug 约 36.5MB；云模型不随包，体积主要由现有 Compose/依赖构成。
@@ -144,7 +145,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 
 ## 5. 后续
 
-1. 花名册云通道真机冒烟（选 2–3 张成员列表截图 → 差异预览）；
+1. ✅ 花名册云通道真机冒烟已完成（见第 4 节）；
 2. OpenAI Responses/Anthropic 真机冒烟与思考预算（Anthropic）适配；
 3. 云通道成本/用量展示（用户可填单价，不内置价格）；
 4. M5 数据管理（CSV 全量导出、备份提醒/存储信息）、M6 原生能力。
