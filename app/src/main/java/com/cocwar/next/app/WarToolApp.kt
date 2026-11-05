@@ -26,6 +26,7 @@ import com.cocwar.next.feature.season.SeasonScreen
 import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.home.HomeScreen
+import com.cocwar.next.feature.guide.GuideScreen
 import com.cocwar.next.feature.identity.IdentityScreen
 import com.cocwar.next.feature.imports.ImportScreen
 import com.cocwar.next.feature.roster.RosterScreen
@@ -75,6 +76,10 @@ data object SettingsRoute
 /** 设置 → 数据管理（备份导出/导入）。 */
 @Serializable
 data object DataManagementRoute
+
+/** 设置 → 使用说明（PRD FR-12 唯一入口）。 */
+@Serializable
+data object GuideRoute
 
 /**
  * 应用导航壳（阶段二：首页 / 列表 / 导入 / 详情 / 设置）。
@@ -187,10 +192,14 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             composable<SettingsRoute> {
                 // 一级 tab「更多」：无返回箭头。
                 SettingsScreen(
+                    onOpenGuide = { navController.navigate(GuideRoute) },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
                     onOpenIdentity = { navController.navigate(IdentityRoute) },
                     onOpenCloudOcr = { navController.navigate(CloudOcrSettingsRoute) },
                 )
+            }
+            composable<GuideRoute> {
+                GuideScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable<DataManagementRoute> {
                 DataManagementScreen(

@@ -35,4 +35,6 @@
     <string name="settings_cloud_ocr_description">可选：用你配置的 OpenAI / Anthropic / DeepSeek 接口识别截图；截图会上传，仅主动使用</string>
     <string name="settings_about_title">关于</string>
     <string name="settings_version_label">版本</string>
+    <string name="home_action_launch_game">启动游戏</string>
+    <string name="home_launch_game_failed">没能启动《部落冲突》，可能未安装或被系统限制</string>
 </resources>

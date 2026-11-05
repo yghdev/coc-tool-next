@@ -52,6 +52,7 @@ fun SettingsScreen(
     onOpenDataManagement: () -> Unit = {},
     onOpenIdentity: () -> Unit = {},
     onOpenCloudOcr: () -> Unit = {},
+    onOpenGuide: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -63,6 +64,7 @@ fun SettingsScreen(
         onOpenDataManagement = onOpenDataManagement,
         onOpenIdentity = onOpenIdentity,
         onOpenCloudOcr = onOpenCloudOcr,
+        onOpenGuide = onOpenGuide,
         modifier = modifier,
     )
 }
@@ -76,6 +78,7 @@ internal fun SettingsContent(
     onOpenDataManagement: () -> Unit,
     onOpenIdentity: () -> Unit,
     onOpenCloudOcr: () -> Unit,
+    onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -116,6 +119,11 @@ internal fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))
+            SectionHeader(text = stringResource(R.string.settings_guide_section))
+            UsageGuideEntryRow(onOpenGuide = onOpenGuide)
+            Spacer(modifier = Modifier.height(spacing.x6))
+            HorizontalDivider()
+            Spacer(modifier = Modifier.height(spacing.x6))
             SectionHeader(text = stringResource(R.string.settings_about_title))
             AboutVersionRow()
         }
@@ -149,6 +157,16 @@ private fun IdentityEntryRow(onOpenIdentity: () -> Unit) {
         title = stringResource(R.string.settings_identity_title),
         description = stringResource(R.string.settings_identity_description),
         onClick = onOpenIdentity,
+    )
+}
+
+/** 使用说明入口（PRD FR-12.1：全应用唯一入口，业务页面不加帮助浮层）。 */
+@Composable
+private fun UsageGuideEntryRow(onOpenGuide: () -> Unit) {
+    SettingsEntryRow(
+        title = stringResource(R.string.settings_guide_title),
+        description = stringResource(R.string.settings_guide_description),
+        onClick = onOpenGuide,
     )
 }
 

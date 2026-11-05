@@ -137,4 +137,8 @@
     <string name="imports_source_image_next">下一张</string>
     <string name="imports_source_image_close">关闭</string>
     <string name="imports_source_image_failed">无法预览</string>
+    <string name="imports_share_screenshot">分享截图给外部 AI</string>
+    <string name="imports_share_screenshot_hint">选一张截图发给豆包等外部 AI，把识别结果贴回上面的 CSV 框；截图会上传到对方服务。</string>
+    <string name="imports_share_failed">没能打开分享面板，请确认有可用的分享应用</string>
+    <string name="imports_share_chooser_title">分享截图给外部 AI</string>
 </resources>

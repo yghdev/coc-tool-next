@@ -66,6 +66,8 @@ internal fun ImportContent(
     onCloudImport: () -> Unit = {},
     /** OCR 原图（spec 7.7 原图对照）；只有云端截图通道有值。 */
     sourceImages: List<android.net.Uri> = emptyList(),
+    /** 分享一张截图给外部 AI（FR-11.4）。 */
+    onShareScreenshot: () -> Unit = {},
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -94,6 +96,7 @@ internal fun ImportContent(
                 onChooseFile = onChooseFile,
                 onCloudImport = onCloudImport,
                 cloudBusy = cloudBusy,
+                onShareScreenshot = onShareScreenshot,
                 modifier = contentModifier,
             )
 

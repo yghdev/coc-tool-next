@@ -2,12 +2,14 @@ package com.cocwar.next.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cocwar.next.core.platform.GameLauncher
 import com.cocwar.next.domain.model.StoredDataSummary
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,7 +26,14 @@ class HomeViewModel @Inject constructor(
     warEventRepository: WarEventRepository,
     memberRepository: MemberRepository,
     rosterRepository: RosterRepository,
+    private val gameLauncher: GameLauncher,
 ) : ViewModel() {
+
+    /** 本机是否装了《部落冲突》；没装就不显示「启动游戏」，避免点了必然失败（FR-11.3）。 */
+    val gameInstalled: StateFlow<Boolean> = MutableStateFlow(gameLauncher.isInstalled())
+
+    /** @return false = 未安装或启动失败，由界面提示。 */
+    fun launchGame(): Boolean = gameLauncher.launch()
 
     val state: StateFlow<HomeUiState> = combine(
         warEventRepository.observeEventCount(),

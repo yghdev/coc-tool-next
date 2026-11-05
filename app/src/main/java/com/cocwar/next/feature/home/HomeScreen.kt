@@ -18,6 +18,11 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -56,11 +61,23 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val gameInstalled by viewModel.gameInstalled.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val launchFailedText = stringResource(R.string.home_launch_game_failed)
     HomeContent(
         state = state,
+        gameInstalled = gameInstalled,
         onOpenSettings = onOpenSettings,
         onOpenImport = onOpenImport,
         onOpenStats = onOpenStats,
+        onLaunchGame = {
+            // 启动失败是可预期情况（游戏被卸载/渠道包异常），提示而不崩。
+            if (!viewModel.launchGame()) {
+                scope.launch { snackbarHostState.showSnackbar(launchFailedText) }
+            }
+        },
+        snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
 }
@@ -73,11 +90,15 @@ internal fun HomeContent(
     onOpenImport: () -> Unit,
     onOpenStats: () -> Unit,
     modifier: Modifier = Modifier,
+    gameInstalled: Boolean = false,
+    onLaunchGame: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val spacing = LocalSpacing.current
     val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.home_title),
@@ -123,6 +144,15 @@ internal fun HomeContent(
                     onClick = onOpenStats,
                     fillMaxWidth = true,
                     modifier = Modifier.weight(1f),
+                )
+            }
+            if (gameInstalled) {
+                Spacer(modifier = Modifier.height(spacing.x2))
+                SecondaryButton(
+                    text = stringResource(R.string.home_action_launch_game),
+                    onClick = onLaunchGame,
+                    leadingIcon = Icons.AutoMirrored.Outlined.List,
+                    fillMaxWidth = true,
                 )
             }
             Spacer(modifier = Modifier.height(spacing.x6))

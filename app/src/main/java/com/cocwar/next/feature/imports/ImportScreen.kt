@@ -3,6 +3,9 @@ package com.cocwar.next.feature.imports
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.ui.res.stringResource
+import com.cocwar.next.core.platform.PlatformEntryPoint
+import dagger.hilt.android.EntryPointAccessors
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,6 +73,23 @@ fun ImportScreen(
     }
 
     // M4 云端通道：相册多选（≤9 张）→ 隐私确认 → 识别 → CSV 交给原导入链路。
+    // FR-11.4：选一张截图交给外部 AI（分享面板），与云端识别是两条独立路径。
+    val shareGateway = remember(context) {
+        EntryPointAccessors.fromApplication(
+            context.applicationContext,
+            PlatformEntryPoint::class.java,
+        ).shareGateway()
+    }
+    val shareChooserTitle = stringResource(R.string.imports_share_chooser_title)
+    val shareFailedText = stringResource(R.string.imports_share_failed)
+    val sharePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null && !shareGateway.shareImage(uri, "image/*", shareChooserTitle)) {
+            scope.launch { snackbarHostState.showSnackbar(shareFailedText) }
+        }
+    }
+
     val cloudPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(MAX_CLOUD_IMAGES),
     ) { uris ->
@@ -155,6 +175,11 @@ fun ImportScreen(
             },
             cloudBusy = cloudState.isBusy,
             sourceImages = cloudSourceImages,
+            onShareScreenshot = {
+                sharePicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
             onCloudImport = {
                 cloudPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),

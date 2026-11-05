@@ -48,6 +48,8 @@ internal fun ImportInputPane(
     onChooseFile: () -> Unit,
     onCloudImport: () -> Unit = {},
     cloudBusy: Boolean = false,
+    /** 分享一张截图给外部 AI（PRD FR-11.4）；与云端识别是两条不同路径。 */
+    onShareScreenshot: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -98,6 +100,20 @@ internal fun ImportInputPane(
 
         // M4 云端通道：截图会上传到用户配置的服务商，按钮与提示文案都强调这一点。
         CloudCaptureSection(onCloudImport = onCloudImport, cloudBusy = cloudBusy)
+
+        OutlinedButton(
+            onClick = onShareScreenshot,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
+        ) {
+            Text(text = stringResource(R.string.imports_share_screenshot))
+        }
+        Text(
+            text = stringResource(R.string.imports_share_screenshot_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         state.notice?.let { notice ->
             Text(

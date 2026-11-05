@@ -1,6 +1,7 @@
 package com.cocwar.next.feature.home
 
 import app.cash.turbine.test
+import com.cocwar.next.core.platform.GameLauncher
 import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Member
@@ -56,6 +57,7 @@ class HomeViewModelTest {
             warEventRepository = FakeWarEventRepository(initialCount = 3),
             memberRepository = FakeMemberRepository(initialCount = 12),
             rosterRepository = FakeRosterRepository(initialCount = 8),
+            gameLauncher = FakeGameLauncher(),
         )
 
         viewModel.state.test {
@@ -75,6 +77,7 @@ class HomeViewModelTest {
             warEventRepository = warEventRepository,
             memberRepository = FakeMemberRepository(initialCount = 0),
             rosterRepository = FakeRosterRepository(initialCount = 0),
+            gameLauncher = FakeGameLauncher(),
         )
 
         viewModel.state.test {
@@ -100,6 +103,7 @@ class HomeViewModelTest {
             warEventRepository = FakeWarEventRepository(initialCount = 0),
             memberRepository = FakeMemberRepository(initialCount = 0),
             rosterRepository = FakeRosterRepository(initialCount = 0),
+            gameLauncher = FakeGameLauncher(),
         )
 
         viewModel.state.test {
@@ -219,4 +223,11 @@ private class FakeRosterRepository(initialCount: Int = 0) : RosterRepository {
     }
 
     override suspend fun allocateNextSortOrder(): Int = 0
+}
+
+/** 游戏启动器的测试替身：首页测试只验证计数 Flow，不真正启动游戏。 */
+private class FakeGameLauncher : GameLauncher {
+    override fun isInstalled(): Boolean = true
+
+    override fun launch(): Boolean = true
 }
