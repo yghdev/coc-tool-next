@@ -76,6 +76,33 @@ class ImportSourceImagesTest {
         composeRule.onNodeWithText("原图对照（2 张）").assertIsDisplayed()
     }
 
+    @Test
+    fun `viewer starts at requested index and switches images`() {
+        composeRule.setContent {
+            CocWarToolTheme {
+                SourceImageViewer(uris = FAKE_URIS, initialIndex = 0, onDismiss = {})
+            }
+        }
+
+        composeRule.onNodeWithText("第 1 / 2 张").assertIsDisplayed()
+        composeRule.onNodeWithText("下一张").performClick()
+        // 曾经用普通局部变量存 index，点了不重组；这条断言锁住「能翻页」。
+        composeRule.onNodeWithText("第 2 / 2 张").assertIsDisplayed()
+        composeRule.onNodeWithText("上一张").performClick()
+        composeRule.onNodeWithText("第 1 / 2 张").assertIsDisplayed()
+    }
+
+    @Test
+    fun `viewer opens at the tapped image`() {
+        composeRule.setContent {
+            CocWarToolTheme {
+                SourceImageViewer(uris = FAKE_URIS, initialIndex = 1, onDismiss = {})
+            }
+        }
+
+        composeRule.onNodeWithText("第 2 / 2 张").assertIsDisplayed()
+    }
+
     private companion object {
         val FAKE_URIS = listOf(
             android.net.Uri.parse("content://test/image-1.jpg"),

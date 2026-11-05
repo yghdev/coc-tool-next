@@ -23,7 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,7 +149,10 @@ internal fun SourceImageViewer(
     onDismiss: () -> Unit,
 ) {
     if (uris.isEmpty()) return
-    var index = initialIndex.coerceIn(0, uris.lastIndex)
+    // 必须是 Compose 状态：普通局部变量改了不会触发重组，「下一张」会点不动。
+    var index by remember(uris, initialIndex) {
+        androidx.compose.runtime.mutableIntStateOf(initialIndex.coerceIn(0, uris.lastIndex))
+    }
     val spacing = LocalSpacing.current
     val bitmap by produceSourceBitmap(uri = uris[index], maxSide = VIEWER_SIDE_PX)
 
