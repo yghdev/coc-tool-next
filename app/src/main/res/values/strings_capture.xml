@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="floating_ball_label">战</string>
-    <string name="floating_ball_description">悬浮球：单击启动游戏，长按截屏</string>
+    <string name="floating_ball_description">悬浮球：单击启动游戏，长按滚动截屏</string>
     <string name="floating_ball_channel_name">悬浮球</string>
     <string name="floating_ball_channel_description">悬浮球常驻时的通知，关闭悬浮球即消失</string>
     <string name="floating_ball_notification_title">悬浮球已开启</string>
-    <string name="floating_ball_notification_text">单击启动游戏，长按截屏</string>
+    <string name="floating_ball_notification_text">单击启动游戏，长按滚动截屏</string>
     <string name="capture_service_label">战报工具截屏</string>
     <string name="capture_service_description">用于在游戏内一键截屏并交给战报工具识别。只截取屏幕，不读取窗口内容。</string>
     <string name="capture_result_ok">已截屏并保存</string>
@@ -13,13 +13,15 @@
     <string name="capture_service_disabled">请先在系统设置里开启「战报工具截屏」无障碍服务</string>
     <string name="settings_screenshot_tool_section">截图工具</string>
     <string name="settings_floating_ball_title">悬浮球</string>
-    <string name="settings_floating_ball_description">常驻小圆点：单击启动游戏，长按截屏。需要「显示在其他应用上层」权限。</string>
+    <string name="settings_floating_ball_description">常驻小圆点：单击启动游戏，长按滚动截屏（游戏里向上滑一屏、自动拼成长图）。需要「显示在其他应用上层」权限。</string>
     <string name="settings_floating_ball_granted">已获得悬浮窗权限</string>
     <string name="settings_floating_ball_need_permission">尚未获得悬浮窗权限：打开开关会先跳到系统授权页</string>
-    <string name="settings_capture_enabled">无障碍截屏：已开启</string>
-    <string name="settings_capture_disabled">无障碍截屏：未开启（长按悬浮球前需要先开启）</string>
+    <string name="settings_capture_enabled">滚动截屏：已开启</string>
+    <string name="settings_capture_disabled">滚动截屏：未开启（长按悬浮球前需要先开启；更新 App 后系统会自动关闭，需要重新开启）</string>
     <string name="settings_capture_open_settings">打开系统无障碍设置</string>
     <string name="settings_capture_test">测试截屏（保存到应用目录）</string>
     <string name="settings_gallery_entry">截图图库</string>
-    <string name="capture_running">正在截屏…</string>
+    <string name="capture_scroll_start">滚动截屏：正在截取第 1 屏…</string>
+    <string name="capture_scroll_progress">滚动截屏：第 %1$d / %2$d 屏…</string>
+    <string name="capture_scroll_done">已保存长图，可在「截图图库」查看</string>
 </resources>

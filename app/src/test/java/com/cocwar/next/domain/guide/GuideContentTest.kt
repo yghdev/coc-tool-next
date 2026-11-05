@@ -117,7 +117,9 @@ class GuideContentTest {
         val text = combinedText()
 
         assertTrue("本地离线 OCR 仍未提供，不能写成已支持", !text.contains("支持本地离线 OCR"))
-        listOf("悬浮球", "滚动截屏", "自动截屏", "历史数据迁移", "存储信息").forEach { feature ->
+        // 只列**此刻仍未实现**的能力：悬浮球/滚动截屏/截图图库/存储信息都已在 M6 落地，
+        // 继续禁用会让「使用说明必须覆盖已实现功能」和这条断言互相矛盾。
+        listOf("历史数据迁移").forEach { feature ->
             assertTrue("未实现功能不应出现在使用说明：$feature", !text.contains(feature))
         }
     }

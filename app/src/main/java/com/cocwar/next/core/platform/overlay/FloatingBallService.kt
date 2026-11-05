@@ -22,6 +22,8 @@ import com.cocwar.next.core.platform.AndroidGameLauncher
 import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * 悬浮球（PRD FR-11.1 的 Spike 实现）。
@@ -46,6 +48,10 @@ class FloatingBallService : Service() {
     private var dragging = false
     private var longPressSent = false
     private var hudView: View? = null
+    private val scope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main,
+    )
+    private var scrollJob: kotlinx.coroutines.Job? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate() {
@@ -65,6 +71,8 @@ class FloatingBallService : Service() {
         hudView?.let { runCatching { windowManager.removeView(it) } }
         hudView = null
         mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
+        scrollJob?.cancel()
+        scope.cancel()
         super.onDestroy()
     }
 
@@ -142,7 +150,7 @@ class FloatingBallService : Service() {
                     snapToEdge(view)
                 } else if (System.currentTimeMillis() - downAt >= LONG_PRESS_MS) {
                     longPressSent = true
-                    captureScreenshot()
+                    captureScroll()
                 } else {
                     startGame()
                 }
@@ -166,17 +174,29 @@ class FloatingBallService : Service() {
         AndroidGameLauncher(applicationContext).launch()
     }
 
-    private fun captureScreenshot() {
+    /**
+     * 长按悬浮球 = 滚动截屏（PRD FR-11.2）。
+     *
+     * 会在当前屏幕上连续截多帧并拼成长图；不能滚动的页面只会得到 1 帧，
+     * 行为上等价于单张截图，不需要额外的「单张/滚动」开关。
+     */
+    private fun captureScroll() {
         val service = ScreenshotAccessibilityService.instance
         if (service == null) {
             showHud(getString(R.string.capture_service_disabled))
             return
         }
-        showHud(getString(R.string.capture_running))
-        service.capture { ok ->
+        if (scrollJob?.isActive == true) return
+        showHud(getString(R.string.capture_scroll_start))
+        scrollJob = scope.launch {
+            val file = runCatching {
+                service.captureScroll { captured, total ->
+                    showHud(getString(R.string.capture_scroll_progress, captured, total))
+                }
+            }.getOrNull()
             showHud(
                 getString(
-                    if (ok) R.string.capture_result_ok else R.string.capture_result_failed,
+                    if (file != null) R.string.capture_scroll_done else R.string.capture_result_failed,
                 ),
             )
         }
@@ -191,6 +211,8 @@ class FloatingBallService : Service() {
     private fun showHud(message: String) {
         if (!Settings.canDrawOverlays(this)) return
         mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
+        scrollJob?.cancel()
+        scope.cancel()
         hudView?.let { runCatching { windowManager.removeView(it) } }
 
         val density = resources.displayMetrics.density

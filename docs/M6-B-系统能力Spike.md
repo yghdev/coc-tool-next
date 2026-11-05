@@ -91,3 +91,24 @@
 本轮新增 `OverlayAndCaptureTest` 5 例（权限默认拒绝、授权跳转 Intent、无障碍设置 Intent、截图目录契约、未绑定时不伪装可用）+ `PlatformCapabilitiesTest` 6 例（启动游戏探测 / 分享 Intent）。
 
 全量：**1354 tests / 0 失败 / 0 跳过**。
+
+---
+
+## 7. 滚动截屏与多屏拼接（Spike 之后的正式实现）
+
+| 层 | 内容 |
+|---|---|
+| `domain/capture/OverlapFinder.kt` | **纯算法**：行签名重叠检测（灰度采样、容差 12、行不匹配率 ≤10%、最小重叠 4 行）；`overlapPixels` 换算像素 |
+| `core/platform/capture/ScrollCaptureStitcher.kt` | 位图侧：提行签名（每 20px 一行、每行 24 列灰度）→ 调纯算法 → 裁掉重叠 → 画到长图；**找不到重叠就停止拼接**（宁可少拼也不要拼出重复成员） |
+| `ScreenshotAccessibilityService.captureScroll` | 截一帧 → `dispatchGesture` 向上滑一屏（320ms）→ 等 650ms 停稳 → 再截；最多 6 帧；帧按 0.75 缩放控制内存；结束后拼接并写 JPEG 长图 |
+| 悬浮球长按 | 触发滚动截屏，HUD 显示「第 N / 6 屏…」→「已保存长图」（改用悬浮窗 HUD，后台 Toast 在 Android 12+ 会被抑制） |
+| 无障碍配置 | 新增 `android:canPerformGestures="true"`（滑动需要） |
+
+**设计取舍**：
+
+1. **算法放 domain**：重叠算错会导致 OCR 把同一成员读两遍，必须能被密集 JVM 单测覆盖；位图解码/绘制留在 `core/platform`。
+2. **保守拼接**：检测不到重叠就停止，不猜；最多 6 屏（长图上限 20000px），避免 OOM。
+3. **内存**：帧按 0.75 缩放（6 帧约 33MB），拼接后立即回收。
+4. **截图格式**：JPEG 90（PNG 无损会让色彩丰富的游戏画面到 5MB+/张，实测差 16 倍）。
+
+**真机状态**：代码完成、1373 单测全绿；滚动截屏需要在真机上长按悬浮球验证（adb 注入触摸到悬浮窗被该 ROM 拦截，无法自动化）。
