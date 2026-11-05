@@ -28,7 +28,7 @@ python3 scripts/ocr/cloud_ocr_test.py \
   --effort low
 
 # 一整组 7 张滚动图 + 自动对比人工 CSV
-python3 scripts/ocr/cloud_ocr_test.py --provider deepseek --group war-1 --effort low
+python3 scripts/ocr/cloud_ocr_test.py --provider deepseek --group war-1 --effort none
 
 # Qwen（默认 qwen3.5-omni-plus）
 python3 scripts/ocr/cloud_ocr_test.py --provider qwen --group war-2

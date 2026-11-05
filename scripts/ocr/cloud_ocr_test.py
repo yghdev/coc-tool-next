@@ -86,7 +86,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", help="覆盖模型名")
     parser.add_argument("--image", help="只测一张图片")
     parser.add_argument("--group", help="测试 Material/<group>/shots 下一整组，如 war-1 / war-2 / Roster")
-    parser.add_argument("--effort", choices=["low", "high", "max"], help="DeepSeek reasoning 档位")
+    parser.add_argument("--effort", choices=["none", "low", "high", "max"], help="DeepSeek reasoning 档位")
     parser.add_argument("--max-tokens", type=int, default=0, help="0 = 不传 max_tokens（默认）")
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--timeout", type=float, default=900.0)
