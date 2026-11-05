@@ -11,6 +11,8 @@ import com.cocwar.next.domain.export.BackupReminder
 import com.cocwar.next.domain.export.BackupReminderPolicy
 import com.cocwar.next.domain.export.CsvExportFormatter
 import com.cocwar.next.domain.export.CsvExportRepository
+import com.cocwar.next.domain.storage.StorageInfo
+import com.cocwar.next.domain.storage.StorageInfoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.InputStream
 import java.io.OutputStream
@@ -44,6 +46,7 @@ class DataManagementViewModel @Inject constructor(
     private val backupRepository: BackupRepository,
     private val backupStateStore: BackupStateRepository,
     private val csvExportRepository: CsvExportRepository,
+    private val storageInfoRepository: StorageInfoRepository,
 ) : ViewModel() {
 
     /** IO 调度器；单测替换成测试调度器，避免真实线程导致断言竞态。 */
@@ -61,6 +64,10 @@ class DataManagementViewModel @Inject constructor(
 
     private val _localEventCount = MutableStateFlow(0)
     val localEventCount: StateFlow<Int> = _localEventCount.asStateFlow()
+
+    /** 本机占用（FR-8.7）；读取失败静默为 null，不影响备份/导入/CSV 功能。 */
+    private val _storageInfo = MutableStateFlow<StorageInfo?>(null)
+    val storageInfo: StateFlow<StorageInfo?> = _storageInfo.asStateFlow()
 
     /** 测试可注入的时钟；默认系统时间。 */
     internal var nowMillis: () -> Long = { System.currentTimeMillis() }
@@ -108,6 +115,7 @@ class DataManagementViewModel @Inject constructor(
 
     init {
         refreshLocalEventCount()
+        refreshStorageInfo()
     }
 
     // ------------------------------------------------------------------
@@ -328,10 +336,18 @@ class DataManagementViewModel @Inject constructor(
         _page.value = BackupPage.Overview
         refreshLocalEventCount()
         refreshReminder()
+        refreshStorageInfo()
     }
 
     fun onMessageShown() {
         _message.value = null
+    }
+
+    /** 读取本机占用；失败静默保留 null（PRD FR-8.7，不阻塞其他功能）。 */
+    private fun refreshStorageInfo() {
+        viewModelScope.launch {
+            _storageInfo.value = onIo { storageInfoRepository.load() }.getOrNull()
+        }
     }
 
     private fun refreshLocalEventCount() {

@@ -6,6 +6,7 @@ import com.cocwar.next.domain.backup.BackupFailureReason
 import com.cocwar.next.domain.backup.BackupImportPreview
 import com.cocwar.next.domain.backup.BackupImportResult
 import com.cocwar.next.domain.export.BackupReminder
+import com.cocwar.next.domain.storage.StorageInfo
 
 /**
  * 数据管理页状态（PRD FR-8.1 / 8.2 / 8.3 / 8.8）。
@@ -25,6 +26,8 @@ data class DataManagementUiState(
     val reminder: BackupReminder? = null,
     /** 全量 CSV 导出进行中（防止重复点按）。 */
     val csvExportInProgress: Boolean = false,
+    /** 本机占用（FR-8.7）；加载中/读取失败为 null，界面静默隐藏该区块。 */
+    val storageInfo: StorageInfo? = null,
 )
 
 /** 数据管理页的页面态。 */

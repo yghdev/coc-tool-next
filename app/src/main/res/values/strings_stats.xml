@@ -97,4 +97,10 @@
     <string name="stats_empty_action_import">去导入</string>
     <string name="stats_empty_action_switch_month">切换月份</string>
     <string name="stats_empty_action_switch_type">切换到%1$s</string>
+
+    <!-- 月度报告分享（FR-8.5） -->
+    <string name="stats_share_report">分享月报</string>
+    <string name="stats_share_chooser_title">分享月报</string>
+    <string name="stats_share_subject">月度战报</string>
+    <string name="stats_share_failed">分享失败，请重试</string>
 </resources>

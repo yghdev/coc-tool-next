@@ -1,14 +1,24 @@
 package com.cocwar.next.feature.stats
 
+import android.content.Context
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,8 +59,21 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val shareableReport by viewModel.shareableReport.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var shareFailed by remember { mutableStateOf(false) }
+    val shareFailedMessage = stringResource(R.string.stats_share_failed)
+    LaunchedEffect(shareFailed) {
+        if (shareFailed) {
+            snackbarHostState.showSnackbar(shareFailedMessage)
+            shareFailed = false
+        }
+    }
     StatsContent(
         state = state,
+        shareEnabled = shareableReport != null,
+        snackbarHostState = snackbarHostState,
         actions = StatsActions(
             onNavigateBack = onNavigateBack,
             onOpenEventDetail = onOpenEventDetail,
@@ -60,6 +83,17 @@ fun StatsScreen(
             onSelectMonth = viewModel::selectMonth,
             onSelectTab = viewModel::selectTab,
             onRetry = viewModel::retry,
+            onShareReport = {
+                shareableReport?.let { csv ->
+                    val sent = sendReport(
+                        context = context,
+                        report = csv,
+                        chooserTitle = context.getString(R.string.stats_share_chooser_title),
+                        subject = context.getString(R.string.stats_share_subject),
+                    )
+                    if (!sent) shareFailed = true
+                }
+            },
         ),
         modifier = modifier,
     )
@@ -75,6 +109,7 @@ internal data class StatsActions(
     val onSelectMonth: (Int, Int) -> Unit = { _, _ -> },
     val onSelectTab: (StatsTab) -> Unit = {},
     val onRetry: () -> Unit = {},
+    val onShareReport: () -> Unit = {},
 )
 
 /** 无状态内容层：Loading / Failure / Content 三种状态，空态由 [StatsEmptyStateView] 统一呈现。 */
@@ -83,6 +118,8 @@ internal fun StatsContent(
     state: StatsUiState,
     actions: StatsActions,
     modifier: Modifier = Modifier,
+    shareEnabled: Boolean = false,
+    snackbarHostState: SnackbarHostState? = null,
 ) {
     var showMonthPicker by rememberSaveable { mutableStateOf(false) }
     val spacing = LocalSpacing.current
@@ -95,7 +132,21 @@ internal fun StatsContent(
                 title = stringResource(R.string.stats_title),
                 onNavigateBack = actions.onNavigateBack,
                 backContentDescription = stringResource(R.string.nav_back),
+                actions = {
+                    IconButton(
+                        onClick = actions.onShareReport,
+                        enabled = shareEnabled,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.stats_share_report),
+                        )
+                    }
+                },
             )
+        },
+        snackbarHost = {
+            snackbarHostState?.let { hostState -> SnackbarHost(hostState = hostState) }
         },
     ) { contentPadding ->
         Column(
@@ -201,3 +252,18 @@ private fun StatsCentered(content: @Composable () -> Unit) {
         content()
     }
 }
+
+/** 用系统分享面板发出月度报告文本（FR-8.5）；返回是否成功唤起面板。 */
+private fun sendReport(
+    context: Context,
+    report: String,
+    chooserTitle: String,
+    subject: String,
+): Boolean = runCatching {
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, report)
+    }
+    context.startActivity(Intent.createChooser(sendIntent, chooserTitle))
+}.isSuccess

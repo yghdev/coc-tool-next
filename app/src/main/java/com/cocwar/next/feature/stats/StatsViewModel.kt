@@ -2,6 +2,9 @@ package com.cocwar.next.feature.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cocwar.next.core.ui.format.DateTimeFormat
+import com.cocwar.next.domain.export.MonthlyReportFormatter
+import com.cocwar.next.domain.export.MonthlyReportMapper
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.usecase.stats.ObserveMonthlyStatsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -78,6 +81,25 @@ class StatsViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = StatsUiState.Loading(filterStore.defaultFilter()),
+        )
+    }
+
+    /**
+     * 月度报告 CSV（PRD FR-8.5）：当前筛选有数据时非空，否则 null。
+     *
+     * ViewModel 只产出文本，**不碰 Intent/剪贴板**；发送由界面层负责。
+     * 报告与统计页同源（MonthlyStatsData），保证数字口径一致。
+     */
+    val shareableReport: StateFlow<String?> by lazy {
+        state.map { current ->
+            val content = current as? StatsUiState.Content ?: return@map null
+            if (content.data.overview.eventCount == 0) return@map null
+            val monthLabel = DateTimeFormat.formatMonth(content.filter.year, content.filter.month)
+            MonthlyReportFormatter.format(MonthlyReportMapper.from(content.data, monthLabel))
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            initialValue = null,
         )
     }
 

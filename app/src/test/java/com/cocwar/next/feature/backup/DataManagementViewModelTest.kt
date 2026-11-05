@@ -50,8 +50,14 @@ class DataManagementViewModelTest {
     private fun createViewModel(
         repository: FakeBackupRepository = FakeBackupRepository(),
         csvExportRepository: FakeCsvExportRepository = FakeCsvExportRepository(),
+        storageInfoRepository: FakeStorageInfoRepository = FakeStorageInfoRepository(),
     ): DataManagementViewModel {
-        val viewModel = DataManagementViewModel(repository, fakeStateRepository, csvExportRepository)
+        val viewModel = DataManagementViewModel(
+            repository,
+            fakeStateRepository,
+            csvExportRepository,
+            storageInfoRepository,
+        )
         viewModel.ioDispatcher = mainDispatcher
         return viewModel
     }

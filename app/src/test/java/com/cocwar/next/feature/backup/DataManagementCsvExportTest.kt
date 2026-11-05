@@ -49,8 +49,14 @@ class DataManagementCsvExportTest {
         csvRepository: FakeCsvExportRepository = FakeCsvExportRepository(),
         stateRepository: FakeBackupStateRepository = FakeBackupStateRepository(),
         now: Long = BACKUP_NOW,
+        storageInfoRepository: FakeStorageInfoRepository = FakeStorageInfoRepository(),
     ): DataManagementViewModel {
-        val viewModel = DataManagementViewModel(repository, stateRepository, csvRepository)
+        val viewModel = DataManagementViewModel(
+            repository,
+            stateRepository,
+            csvRepository,
+            storageInfoRepository,
+        )
         viewModel.ioDispatcher = dispatcher
         viewModel.nowMillis = { now }
         return viewModel

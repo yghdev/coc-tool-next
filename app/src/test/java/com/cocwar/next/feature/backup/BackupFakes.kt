@@ -23,6 +23,8 @@ import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.domain.storage.StorageInfo
+import com.cocwar.next.domain.storage.StorageInfoRepository
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.coroutines.flow.Flow
@@ -246,6 +248,26 @@ internal fun sampleCsvEvent(
         ),
     ),
 )
+
+/** 内存版存储占用（FR-8.7）；[failure] 非空时抛错，验证静默降级。 */
+internal class FakeStorageInfoRepository(
+    var info: StorageInfo = StorageInfo(
+        databaseBytes = 2L * 1024 * 1024,
+        backupBytes = 3L * 1024 * 1024,
+        screenshotBytes = 4L * 1024 * 1024,
+    ),
+    var failure: Exception? = null,
+) : StorageInfoRepository {
+
+    var loadCalls: Int = 0
+        private set
+
+    override suspend fun load(): StorageInfo {
+        loadCalls++
+        failure?.let { throw it }
+        return info
+    }
+}
 
 /** 内存版「最近导出记录」：让 ViewModel 单测不依赖真实 DataStore 的异步写回。 */
 internal class FakeBackupStateRepository(

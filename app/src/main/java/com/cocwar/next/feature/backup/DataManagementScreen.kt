@@ -55,6 +55,7 @@ fun DataManagementScreen(
     val message by viewModel.message.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val csvExportInProgress by viewModel.csvExportInProgress.collectAsStateWithLifecycle()
+    val storageInfo by viewModel.storageInfo.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -102,6 +103,7 @@ fun DataManagementScreen(
             localEventCount = localEventCount,
             reminder = reminder,
             csvExportInProgress = csvExportInProgress,
+            storageInfo = storageInfo,
         ),
         snackbarHostState = snackbarHostState,
         actions = DataManagementActions(

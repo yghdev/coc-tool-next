@@ -2,6 +2,7 @@ package com.cocwar.next.feature.backup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -80,6 +81,28 @@ internal fun DataManagementOverviewPane(
             }
         }
 
+        state.storageInfo?.let { storage ->
+            HorizontalDivider()
+            SectionHeader(title = stringResource(R.string.backup_storage_section))
+            StorageUsageRow(
+                label = stringResource(R.string.backup_storage_database),
+                bytes = storage.databaseBytes,
+            )
+            StorageUsageRow(
+                label = stringResource(R.string.backup_storage_backup),
+                bytes = storage.backupBytes,
+            )
+            StorageUsageRow(
+                label = stringResource(R.string.backup_storage_screenshot),
+                bytes = storage.screenshotBytes,
+            )
+            Text(
+                text = stringResource(R.string.backup_storage_excluded_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+            )
+        }
+
         Text(
             text = stringResource(R.string.backup_local_events, state.localEventCount),
             style = MaterialTheme.typography.bodyMedium,
@@ -121,6 +144,25 @@ internal fun DataManagementOverviewPane(
                 compact = true,
             )
         }
+    }
+}
+
+/** 本机占用的一行：名称 + 大小；数值用等宽数字 Token（FR-8.7）。 */
+@Composable
+private fun StorageUsageRow(label: String, bytes: Long) {
+    val spacing = LocalSpacing.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = spacing.x1),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = StorageInfoFormat.formatBytes(bytes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = LocalCocWarColors.current.textSecondary,
+        )
     }
 }
 

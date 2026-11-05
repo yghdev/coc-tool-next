@@ -98,4 +98,11 @@
     <string name="settings_data_section">数据</string>
     <string name="settings_data_management_title">数据管理</string>
     <string name="settings_data_management_description">备份导出 / 导入</string>
+
+    <!-- 本机占用（FR-8.7） -->
+    <string name="backup_storage_section">本机占用</string>
+    <string name="backup_storage_database">数据库</string>
+    <string name="backup_storage_backup">备份文件</string>
+    <string name="backup_storage_screenshot">截图图库</string>
+    <string name="backup_storage_excluded_note">截图原图不在备份 ZIP 内（ZIP 只含数据库与花名册文本）</string>
 </resources>
