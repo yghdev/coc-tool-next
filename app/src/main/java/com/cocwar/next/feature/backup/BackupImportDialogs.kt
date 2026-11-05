@@ -11,8 +11,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalSpacing
 
 /**
  * 「清空后导入」二次确认（PRD FR-8.2 / 8.8 的隐藏维护动作）。
@@ -28,6 +28,7 @@ internal fun ClearImportDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val spacing = LocalSpacing.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.backup_clear_title)) },
@@ -42,7 +43,7 @@ internal fun ClearImportDialog(
                     onValueChange = onTextChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
+                        .padding(top = spacing.x3),
                     singleLine = true,
                     label = { Text(text = stringResource(R.string.backup_clear_input_label)) },
                     placeholder = { Text(text = stringResource(R.string.backup_clear_hint)) },

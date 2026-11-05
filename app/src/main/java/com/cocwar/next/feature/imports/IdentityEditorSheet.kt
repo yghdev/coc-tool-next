@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.Role
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 
 /**
  * 身份编辑弹层（PRD FR-1.5 三种处理 / FR-1.10 可见与可纠正）。
@@ -66,7 +68,7 @@ internal fun IdentityEditorSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                .padding(start = LocalSpacing.current.x5, end = LocalSpacing.current.x5, bottom = LocalSpacing.current.x6),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
@@ -108,7 +110,7 @@ internal fun IdentityEditorSheet(
                 onClick = onDismiss,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.imports_identity_cancel))
             }
@@ -128,7 +130,7 @@ private fun IdentityMenu(
             onClick = onUseSuggestion,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         ) {
             Text(text = stringResource(R.string.imports_identity_use_suggestion, suggestionName))
         }
@@ -137,7 +139,7 @@ private fun IdentityMenu(
         onClick = onSearchRoster,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
     ) {
         Text(text = stringResource(R.string.imports_identity_search))
     }
@@ -145,7 +147,7 @@ private fun IdentityMenu(
         onClick = onCreateNew,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
     ) {
         Text(text = stringResource(R.string.imports_identity_create_new))
     }
@@ -216,12 +218,12 @@ private fun CandidateRow(
         enabled = enabled,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(10.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
+        shape = LocalCocWarShapes.current.input,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (enabled) 0.35f else 0.15f),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = LocalSpacing.current.x2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -304,7 +306,7 @@ private fun NewMemberEditor(
         },
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
     ) {
         Text(text = stringResource(R.string.imports_identity_confirm))
     }

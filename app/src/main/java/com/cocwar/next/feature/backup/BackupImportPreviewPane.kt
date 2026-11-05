@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.backup.BackupImportPreview
 
 /**
@@ -38,10 +40,11 @@ internal fun BackupImportPreviewPane(
     modifier: Modifier = Modifier,
 ) {
     val warnings = (page.readWarnings + page.summary.warnings).distinct()
+    val spacing = LocalSpacing.current
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(horizontal = spacing.x4, vertical = spacing.x3),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item { PreviewCountsCard(page.summary) }
@@ -85,14 +88,16 @@ internal fun BackupImportPreviewPane(
 
 @Composable
 private fun PreviewCountsCard(summary: BackupImportPreview) {
+    val spacing = LocalSpacing.current
+    val shapes = LocalCocWarShapes.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.card,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x3),
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
         ) {
             Text(
                 text = stringResource(R.string.backup_preview_title),
@@ -124,13 +129,15 @@ private fun PreviewCountsCard(summary: BackupImportPreview) {
 
 @Composable
 private fun FormatVersionWarning(detail: String) {
+    val spacing = LocalSpacing.current
+    val shapes = LocalCocWarShapes.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.card,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = spacing.x4, vertical = 10.dp)) {
             Text(
                 text = stringResource(R.string.backup_format_version_warning),
                 style = MaterialTheme.typography.bodyMedium,
@@ -139,7 +146,7 @@ private fun FormatVersionWarning(detail: String) {
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = spacing.x1),
                 )
             }
         }
@@ -148,12 +155,14 @@ private fun FormatVersionWarning(detail: String) {
 
 @Composable
 private fun PreviewWarningsCard(warnings: List<String>) {
+    val spacing = LocalSpacing.current
+    val shapes = LocalCocWarShapes.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.card,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = spacing.x4, vertical = 10.dp)) {
             Text(
                 text = stringResource(R.string.backup_preview_warnings_title),
                 style = MaterialTheme.typography.titleSmall,
@@ -162,7 +171,7 @@ private fun PreviewWarningsCard(warnings: List<String>) {
                 Text(
                     text = "· $warning",
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = spacing.x1),
                 )
             }
         }
@@ -174,6 +183,8 @@ private fun PreviewActionBar(
     onCancel: () -> Unit,
     onConfirmImport: () -> Unit,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 6.dp,
@@ -181,14 +192,14 @@ private fun PreviewActionBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = spacing.x4, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
             OutlinedButton(
                 onClick = onCancel,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = sizes.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.backup_cancel))
             }
@@ -196,7 +207,7 @@ private fun PreviewActionBar(
                 onClick = onConfirmImport,
                 modifier = Modifier
                     .weight(2f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = sizes.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.backup_confirm_import))
             }

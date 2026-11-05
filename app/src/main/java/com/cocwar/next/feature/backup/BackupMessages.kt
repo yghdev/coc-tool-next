@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -14,9 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.format.DateTimeFormat
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.backup.BackupEventSummary
 import com.cocwar.next.domain.backup.BackupFailureReason
 import com.cocwar.next.domain.model.WarType
@@ -66,6 +66,7 @@ internal fun backupUserMessageText(message: BackupUserMessage): String = when (m
 /** 进度页（导出中 / 读取中 / 导入中）：只显示真实进度，不做假数据。 */
 @Composable
 internal fun BackupLoadingPane(text: String, modifier: Modifier = Modifier) {
+    val spacing = LocalSpacing.current
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -75,7 +76,7 @@ internal fun BackupLoadingPane(text: String, modifier: Modifier = Modifier) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = spacing.x4),
         )
     }
 }
@@ -92,24 +93,26 @@ internal fun BackupFailureCard(
     detail: String?,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val shapes = LocalCocWarShapes.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = shapes.card,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x3)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = spacing.x1),
             )
             detail?.takeIf { it.isNotBlank() }?.let {
                 Text(
                     text = stringResource(R.string.backup_failure_detail, it),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = spacing.x1),
                 )
             }
         }

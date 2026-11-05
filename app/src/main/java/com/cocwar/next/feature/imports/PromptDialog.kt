@@ -22,6 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 
 /**
  * 提示词弹层（PRD FR-1.9 / FR-9.1 / FR-9.2）：
@@ -39,18 +41,18 @@ internal fun PromptDialog(
         title = { Text(text = stringResource(R.string.imports_prompt_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
                     FilterChip(
                         selected = prompt.kind == PromptKind.WAR_REPORT,
                         onClick = { onSwitchKind(PromptKind.WAR_REPORT) },
                         label = { Text(text = stringResource(R.string.imports_prompt_war)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
                     )
                     FilterChip(
                         selected = prompt.kind == PromptKind.ROSTER,
                         onClick = { onSwitchKind(PromptKind.ROSTER) },
                         label = { Text(text = stringResource(R.string.imports_prompt_roster)) },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
                     )
                 }
                 if (prompt.loading) {
@@ -58,7 +60,7 @@ internal fun PromptDialog(
                         CircularProgressIndicator()
                         Text(
                             text = stringResource(R.string.imports_prompt_loading),
-                            modifier = Modifier.padding(start = 12.dp),
+                            modifier = Modifier.padding(start = LocalSpacing.current.x3),
                         )
                     }
                 } else {
@@ -80,7 +82,7 @@ internal fun PromptDialog(
                                 modifier = Modifier
                                     .heightIn(max = 360.dp)
                                     .verticalScroll(rememberScrollState())
-                                    .padding(12.dp),
+                                    .padding(LocalSpacing.current.x3),
                             )
                         }
                     }

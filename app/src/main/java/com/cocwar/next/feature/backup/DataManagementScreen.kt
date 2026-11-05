@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.BuildConfig
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.AppTopBar
 
 /**
  * 数据管理页（PRD FR-8.1 / 8.2 / 8.3 / 8.8）。
@@ -160,16 +161,10 @@ internal fun DataManagementContent(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.backup_management_title)) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.nav_back),
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.backup_management_title),
+                onNavigateBack = actions.onNavigateBack,
+                backContentDescription = stringResource(R.string.nav_back),
                 actions = {
                     if (uiState.page is BackupPage.Preview) {
                         Box {

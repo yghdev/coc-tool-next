@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.LinkStatus
 import kotlin.math.roundToInt
+import com.cocwar.next.core.ui.components.StarRating
+import com.cocwar.next.core.ui.theme.CocWarNumericStyles
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 
 /**
  * 预览表的一行（PRD FR-1.5 行表 + FR-1.10 身份标记）。
@@ -32,10 +36,10 @@ internal fun ImportRowCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = LocalCocWarShapes.current.card,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -50,11 +54,26 @@ internal fun ImportRowCard(
                         )
                     }
                 }
-                Text(
-                    text = starsLabel(row.totalStars),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                if (row.totalStars < 0) {
+                    Text(
+                        text = stringResource(R.string.imports_attack_unclear),
+                        style = CocWarNumericStyles.title,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    // 星数统一用 StarRating（spec 5.3）；导入预览的 6 分制总星数。
+                    StarRating(
+                        stars = row.totalStars,
+                        maxStars = IMPORT_TOTAL_STARS_MAX,
+                        starSize = LocalCocWarSizes.current.starSizeCompact,
+                        showCount = false,
+                    )
+                    Text(
+                        text = starsLabel(row.totalStars),
+                        style = CocWarNumericStyles.title,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
             Row(
                 modifier = Modifier.padding(top = 6.dp),
@@ -65,7 +84,7 @@ internal fun ImportRowCard(
             IdentityChip(
                 row = row,
                 onEditIdentity = onEditIdentity,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = LocalSpacing.current.x2),
             )
         }
     }
@@ -90,10 +109,10 @@ private fun AttackBadge(attack: ImportAttackRowUi) {
     }
     val opponent = attack.opponentRank?.let { stringResource(R.string.imports_opponent, it) }
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = LocalCocWarShapes.current.button,
         color = MaterialTheme.colorScheme.surface,
     ) {
-        Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+        Row(modifier = Modifier.padding(horizontal = LocalSpacing.current.x2, vertical = LocalSpacing.current.x1)) {
             Text(
                 text = "$slot $destruction",
                 style = MaterialTheme.typography.bodySmall,
@@ -131,12 +150,12 @@ private fun IdentityChip(
     val secondary = identitySecondaryText(row)
     Surface(
         onClick = onEditIdentity,
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
+        shape = LocalCocWarShapes.current.card,
         color = containerColor,
         contentColor = contentColor,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = LocalSpacing.current.x2)) {
             Text(
                 text = identityLabel(row),
                 style = MaterialTheme.typography.labelLarge,
@@ -179,3 +198,6 @@ private fun identitySecondaryText(row: ImportRowUi): String? {
     }
     return parts.joinToString(separator = " · ").ifEmpty { null }
 }
+
+/** 导入预览总星数满分：两刀各 3 星。 */
+private const val IMPORT_TOTAL_STARS_MAX = 6

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -20,10 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 
 /**
  * 预览态（PRD FR-1.3 / 1.4 / 1.5 / 1.8 / 1.10）：
@@ -46,15 +50,15 @@ internal fun ImportPreviewPane(
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 12.dp,
-                bottom = 12.dp,
+                start = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                end = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                top = LocalSpacing.current.x3,
+                bottom = LocalSpacing.current.x3,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
                     SectionTitle(text = stringResource(R.string.imports_type_title))
                     ImportTypeSelector(selected = type, onTypeSelected = onTypeSelected)
                 }
@@ -130,8 +134,8 @@ private fun SaveBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = LocalSpacing.current.x4, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(
@@ -139,7 +143,7 @@ private fun SaveBar(
                 enabled = !saving,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.imports_back_to_input))
             }
@@ -148,17 +152,17 @@ private fun SaveBar(
                 enabled = saveEnabled && !saving,
                 modifier = Modifier
                     .weight(2f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
             ) {
                 if (saving) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(LocalCocWarSizes.current.buttonProgressSize),
+                        strokeWidth = LocalCocWarSizes.current.buttonProgressStroke,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Text(
                         text = stringResource(R.string.imports_saving),
-                        modifier = Modifier.padding(start = 8.dp),
+                        modifier = Modifier.padding(start = LocalSpacing.current.x2),
                     )
                 } else {
                     Text(text = stringResource(R.string.imports_save))
@@ -178,12 +182,12 @@ private fun Banner(
         modifier = Modifier.fillMaxWidth(),
         color = container,
         contentColor = content,
-        shape = RoundedCornerShape(12.dp),
+        shape = LocalCocWarShapes.current.card,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = LocalSpacing.current.x4, vertical = 10.dp),
         )
     }
 }
@@ -193,9 +197,9 @@ private fun WarningsCard(warnings: List<String>) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        shape = RoundedCornerShape(12.dp),
+        shape = LocalCocWarShapes.current.card,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = LocalSpacing.current.x4, vertical = 10.dp)) {
             Text(
                 text = stringResource(R.string.imports_warnings_title),
                 style = MaterialTheme.typography.titleSmall,
@@ -204,7 +208,7 @@ private fun WarningsCard(warnings: List<String>) {
                 Text(
                     text = "· $warning",
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = LocalSpacing.current.x1),
                 )
             }
         }

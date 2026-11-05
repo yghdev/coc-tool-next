@@ -25,6 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 
 /**
  * 保存前确认（PRD FR-1.5 三档闸门 0.5–0.6；默认「是新成员」）。
@@ -88,7 +90,7 @@ private fun FuzzyRow(
     merge: Boolean,
     onChoose: (Boolean) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(top = 12.dp)) {
+    Column(modifier = Modifier.padding(top = LocalSpacing.current.x3)) {
         Text(
             text = stringResource(R.string.imports_row_title, row.rank, row.playerName),
             style = MaterialTheme.typography.titleSmall,
@@ -115,7 +117,7 @@ private fun ChoiceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
             .selectable(
                 selected = selected,
                 role = SemanticsRole.RadioButton,
@@ -127,7 +129,7 @@ private fun ChoiceRow(
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = LocalSpacing.current.x2),
         )
     }
 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -16,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.backup.BackupImportResult
 
 /** 导入完成页（PRD FR-8.2 写入统计 + FR-8.3 自动备份文件名）。 */
@@ -27,12 +28,15 @@ internal fun BackupResultPane(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val shapes = LocalCocWarShapes.current
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = spacing.x5, vertical = spacing.x4),
+        verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
         Text(
             text = stringResource(R.string.backup_result_title),
@@ -41,11 +45,11 @@ internal fun BackupResultPane(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            shape = RoundedCornerShape(12.dp),
+            shape = shapes.card,
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.padding(spacing.x4),
+                verticalArrangement = Arrangement.spacedBy(spacing.x1),
             ) {
                 Text(text = stringResource(R.string.backup_result_new, result.insertedEvents), style = MaterialTheme.typography.bodyMedium)
                 Text(text = stringResource(R.string.backup_result_skipped, result.skippedSameEvents), style = MaterialTheme.typography.bodyMedium)
@@ -69,7 +73,7 @@ internal fun BackupResultPane(
             onClick = onDone,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = sizes.minTouchTarget),
         ) {
             Text(text = stringResource(R.string.backup_result_done))
         }
@@ -83,12 +87,14 @@ internal fun BackupFailurePane(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = spacing.x5, vertical = spacing.x4),
+        verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
         BackupFailureCard(
             title = stringResource(R.string.backup_read_failure_title),
@@ -99,7 +105,7 @@ internal fun BackupFailurePane(
             onClick = onBack,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = sizes.minTouchTarget),
         ) {
             Text(text = stringResource(R.string.backup_failure_back))
         }

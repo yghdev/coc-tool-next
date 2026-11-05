@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.feature.imports.cloud.CloudCaptureSection
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import androidx.compose.ui.platform.LocalConfiguration
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 
 /**
  * 通道输入态（PRD FR-1.1）：多行文本 / 读剪贴板 / 选择 CSV 文件 + 赛事类型。
@@ -50,8 +54,11 @@ internal fun ImportInputPane(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(
+                horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                vertical = LocalSpacing.current.x3,
+            ),
+        verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3),
     ) {
         SectionTitle(text = stringResource(R.string.imports_type_title))
         ImportTypeSelector(selected = state.type, onTypeSelected = onTypeSelected)
@@ -70,12 +77,12 @@ internal fun ImportInputPane(
             maxLines = 14,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
             OutlinedButton(
                 onClick = onPasteClipboard,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.imports_paste_clipboard))
             }
@@ -83,7 +90,7 @@ internal fun ImportInputPane(
                 onClick = onChooseFile,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
             ) {
                 Text(text = stringResource(R.string.imports_choose_file))
             }
@@ -106,7 +113,7 @@ internal fun ImportInputPane(
             onClick = onParseClicked,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp),
+                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         ) {
             Text(text = stringResource(R.string.imports_parse))
         }
@@ -125,7 +132,7 @@ internal fun ImportParsingPane(modifier: Modifier = Modifier) {
         Text(
             text = stringResource(R.string.imports_parsing),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = LocalSpacing.current.x4),
         )
     }
 }
@@ -137,18 +144,18 @@ internal fun ImportTypeSelector(
     onTypeSelected: (WarType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
         FilterChip(
             selected = selected == WarType.WAR,
             onClick = { onTypeSelected(WarType.WAR) },
             label = { Text(text = stringResource(R.string.imports_type_war)) },
-            modifier = Modifier.heightIn(min = 48.dp),
+            modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         )
         FilterChip(
             selected = selected == WarType.LEAGUE,
             onClick = { onTypeSelected(WarType.LEAGUE) },
             label = { Text(text = stringResource(R.string.imports_type_league)) },
-            modifier = Modifier.heightIn(min = 48.dp),
+            modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         )
     }
 }

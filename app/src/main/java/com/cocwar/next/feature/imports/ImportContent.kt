@@ -26,10 +26,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 
 /**
  * 无状态内容层：便于 Compose 渲染测试（只需喂一个 [ImportUiState]）。
@@ -182,34 +183,22 @@ private fun ImportTopBar(
 ) {
     var promptMenuOpen by remember { mutableStateOf(false) }
     val isEditing = state is ImportUiState.Editing
-    TopAppBar(
-        title = {
-            Text(
-                text = stringResource(
-                    if (state is ImportUiState.Preview || state is ImportUiState.Saving) {
-                        R.string.imports_preview_title
-                    } else {
-                        R.string.imports_title
-                    },
-                ),
-            )
-        },
-        navigationIcon = {
-            IconButton(
-                onClick = { if (isEditing) onNavigateBack() else onBackToInput() },
-                enabled = state !is ImportUiState.Saving,
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.nav_back),
-                )
-            }
-        },
+    AppTopBar(
+        title = stringResource(
+            if (state is ImportUiState.Preview || state is ImportUiState.Saving) {
+                R.string.imports_preview_title
+            } else {
+                R.string.imports_title
+            },
+        ),
+        onNavigateBack = { if (isEditing) onNavigateBack() else onBackToInput() },
+        backContentDescription = stringResource(R.string.nav_back),
+        backEnabled = state !is ImportUiState.Saving,
         actions = {
             Box {
                 TextButton(
                     onClick = { promptMenuOpen = true },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
                 ) {
                     Text(text = stringResource(R.string.imports_prompt_action))
                 }

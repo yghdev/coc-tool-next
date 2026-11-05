@@ -3,15 +3,15 @@ package com.cocwar.next.feature.imports
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 
 /** 失败类型 → 中文文案（界面层唯一映射点，避免在 ViewModel 拼文案）。 */
 @Composable
@@ -68,9 +68,9 @@ internal fun ImportFailureCard(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(12.dp),
+        shape = LocalCocWarShapes.current.card,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = LocalSpacing.current.x4, vertical = LocalSpacing.current.x3)) {
             Text(
                 text = importFailureTitle(failure),
                 style = MaterialTheme.typography.titleSmall,
@@ -79,14 +79,14 @@ internal fun ImportFailureCard(
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = LocalSpacing.current.x1),
                 )
             }
             if (failure is ImportFailure.Parse) {
                 Text(
                     text = stringResource(R.string.imports_failure_parse_detail),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = LocalSpacing.current.x1),
                 )
             }
         }
