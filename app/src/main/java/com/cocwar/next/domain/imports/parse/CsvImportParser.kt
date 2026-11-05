@@ -78,7 +78,8 @@ object CsvImportParser : ImportParser {
                 errors += error(line.number, "引号未闭合，无法解析为 CSV 行")
                 return@forEach
             }
-            val trimmedCells = cells.map { it.trim() }.dropLastWhile { it.isEmpty() }
+            val trimmedCells = mergeUnquotedNameCommas(cells.map { it.trim() })
+                .dropLastWhile { it.isEmpty() }
             if (trimmedCells.isEmpty()) return@forEach
             // 没有逗号的行不可能是 4 列以上的数据行，按解释行跳过（PRD FR-1.2）。
             if (',' !in line.text) return@forEach
@@ -288,4 +289,37 @@ object CsvImportParser : ImportParser {
 
     private fun warning(rowNumber: Int, message: String): ImportParseIssue =
         ImportParseIssue(ImportIssueSeverity.WARNING, message, rowNumber)
+
+    /**
+     * 兼容外部 AI/手写 CSV 中「名字含未转义逗号导致首列被拆开」的脏输入。
+     *
+     * 例：`小样，我就这样,17,6,100,100,11,12` 被清障归一化后切成 8 列。表格的
+     * 数值列固定从行尾开始，因此从尾部识别连续的数值/空单元格作为数据后缀，
+     * 剩余前缀合并为成员名（用全角逗号还原）。正常行（后缀外只有 1 个名字）不改变。
+     *
+     * 这是对既有 FR-1.1 手工 CSV 的容错增强；云通道仍优先输出带引号的 CSV。
+     */
+    private fun mergeUnquotedNameCommas(cells: List<String>): List<String> {
+        if (cells.size <= 1) return cells
+        var suffix = 0
+        for (index in cells.indices.reversed()) {
+            if (suffix >= MAX_COLUMNS - 1) break
+            if (isNumericOrEmpty(cells[index])) suffix++ else break
+        }
+        if (suffix < 3) return cells
+        val nameCells = cells.dropLast(suffix)
+        if (nameCells.size < 2) return cells
+        // 真·名字被逗号拆开时，首列之后的片段应是名字文本；若出现数字/空片段，
+        // 更可能是「列数超过 7」或坏行，不能擅自合并（否则会吞掉解析错误）。
+        if (nameCells.drop(1).any { it.isEmpty() || isNumericOrEmpty(it) }) return cells
+        val name = nameCells.joinToString("，").trim()
+        if (name.isEmpty()) return cells
+        return listOf(name) + cells.takeLast(suffix)
+    }
+
+    private fun isNumericOrEmpty(value: String): Boolean {
+        val text = value.trim()
+        return text.isEmpty() || text == "-1" || text.toIntOrNull() != null
+    }
+
 }

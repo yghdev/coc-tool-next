@@ -269,4 +269,27 @@ class CsvImportParserTest {
     fun `联赛 第7列对手序号非空 拒绝解析`() {
         assertRejected(parse("$HEADER\n张三,1,3,100,,1,2", WarType.LEAGUE), "联赛只能有 1 次进攻")
     }
+
+    @Test
+    fun `名字含未转义全角逗号时按数字后缀合并首列`() {
+        val csv = "成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号\n" +
+            "小样，我就这样,17,6,100,100,11,12\n"
+        val result = CsvImportParser.parse(csv, WarType.WAR, 1_700_000_000_000L)
+
+        assertTrue("应解析成功：${result.issues}", result.draft != null)
+        assertEquals("小样，我就这样", result.draft!!.rows.single().rawName)
+        // 既有契约：rank 一律按行序 1..N，排名列不一致只记 warning（PRD FR-1.6）。
+        assertEquals(1, result.draft!!.rows.single().rank)
+    }
+
+    @Test
+    fun `正常名字行不被逗号合并逻辑误伤`() {
+        val csv = "成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号\n" +
+            "普通成员,1,6,100,100,3,4\n"
+        val result = CsvImportParser.parse(csv, WarType.WAR, 1_700_000_000_000L)
+
+        assertTrue("应解析成功：${result.issues}", result.draft != null)
+        assertEquals("普通成员", result.draft!!.rows.single().rawName)
+        assertEquals(6, result.draft!!.rows.single().totalStars)
+    }
 }
