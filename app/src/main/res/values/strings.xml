@@ -13,12 +13,14 @@
     <string name="home_empty_title">还没有战报</string>
     <string name="home_empty_description">点击「导入战报」粘贴 CSV 或选择文件，录入第一场战报。</string>
     <string name="home_action_import">导入战报</string>
-    <string name="home_action_event_list">战报列表</string>
     <string name="home_action_stats">统计</string>
-    <string name="home_action_roster">花名册</string>
 
     <!-- 通用导航 -->
     <string name="nav_settings">设置</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_wars">战争</string>
+    <string name="nav_members">成员</string>
+    <string name="nav_more">更多</string>
     <string name="nav_back">返回</string>
 
     <!-- 设置页 -->
