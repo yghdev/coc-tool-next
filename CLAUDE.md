@@ -23,8 +23,8 @@ COC 战报工具 Android 端重写：**单部落、单人使用、默认离线**
 
 ## 3. 当前阶段（阶段六 = M5：数据管理）
 
-- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航（首页/战争/成员/更多）、OCR 原图对照校验；全量 1252 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
-- **未实现（不要假装存在，也不要提前写）**：本地离线 OCR（M4 原方案）、月度报告 CSV/存储信息（M6）、悬浮球 / 滚动截屏等原生能力（M6）、历史数据迁移（P2 一次性，拿到旧备份样本后单独做）。
+- **已实现（阶段一 + 阶段二 M1）**：Gradle KTS 单 module、Hilt、Material 3 主题、类型安全导航、领域模型与纯规则、Room 5 张表 + 约束/迁移、Repository 事务；**M1 2A**：CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（类型+任意月份筛选/空态/删除撤销）、详情（6.3 统计/成员表/本场改名/编辑进攻/身份纠正/空刀）、提示词；**M1 2B 备份**：ZIP 导出（冻结列序/meta/logicalHash）、防御式读取、两段式导入预览与四步匹配、幂等导入、冲突默认保留本机/逐条采用备份、导入前自动备份保留 5 份、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航（首页/战争/成员/更多）、OCR 原图对照校验；**M6 第一批**：使用说明（唯一入口）、数据管理「本机占用」、月度报告 CSV + 系统分享、启动游戏（三渠道探测）、分享截图到外部 AI；全量 1349 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
+- **未实现（不要假装存在，也不要提前写）**：悬浮球（FR-11.1）、无障碍滚动截屏（FR-11.2）、截图图库（FR-11.5）、本地离线 OCR（M4 原方案）、历史数据迁移（P2 一次性）。
 
 ## 4. 包结构与依赖方向（单 module，按包分层）
 
@@ -33,6 +33,7 @@ app/src/main/java/com/cocwar/next/
 ├── app/                       # WarToolApplication / MainActivity / 导航图
 ├── core/
 │   ├── database/              # WarToolDatabase / 迁移 / 约束触发器 / DI Module
+│   ├── platform/              # 启动游戏 / 系统分享（Android 平台能力）
 │   ├── datastore/             # 主题偏好（Preferences DataStore）
 │   └── ui/                    # Theme / Color / Type / 基础组件
 ├── data/
@@ -44,6 +45,7 @@ app/src/main/java/com/cocwar/next/
 │   ├── model/                 # 纯 Kotlin 领域模型 + 枚举 + 读模型
 │   ├── repository/            # Repository 接口（纯 Kotlin）
 │   ├── cloud/                 # 云端 OCR 契约/提示词/响应解析/CSV（纯）
+│   ├── guide/                 # 使用说明内容（纯，与界面分离）
 │   ├── export/                # M5 11 列 CSV 格式化 + 备份提醒策略（纯）
 │   ├── rule/                  # 纯函数业务规则（4.6 / 4.7 / 6.3 / 6.7 / 6.10 / 6.12）
 │   ├── roster/                # 花名册排序/加人/批量解析与差异计划（纯）
@@ -60,6 +62,7 @@ app/src/main/java/com/cocwar/next/
     ├── season/                # 联赛赛季：Hero / 场次总览 / 成员轮换
     ├── roster/                # 花名册：列表/加人/改职位/移出撤销/详情/批量更新
     ├── identity/              # 身份管理：待确认/合并建议/操作记录/改名合并
+    ├── guide/                  # 使用说明（唯一入口）
     ├── cloudsettings/         # 云端 OCR 供应商/模型/提示词/裁剪配置
     ├── roster/cloud/          # 花名册截图云识别 → 批量更新
     └── imports/cloud/         # 云端截图识别 → CSV → 既有预览
@@ -113,5 +116,5 @@ scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据�
 - 界面用词以 PRD 附录 A 为准（战报 / 出刀 / 空刀 / 花名册 / 在册 / 职位 / 第 N 场 / 入册时间…）。
 - 时间用 `java.time` 显式时区；月份窗口走 `MonthWindow` 纯函数，不读设备时区。
 - 测试：JUnit4 + Robolectric（真 SQLite）+ Turbine（Flow）；期望值只能来自 PRD 公式与固定 fixture，**不来自历史产品**。
-- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[M2 开发报告](docs/阶段三-M2-开发报告.md)、[M3 开发报告](docs/阶段四-M3-开发报告.md)、[M4 开发报告](docs/阶段五-M4-云端OCR-开发报告.md)、[M5 开发报告](docs/阶段六-M5-数据管理-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
+- 文档索引：PRD、需求追踪矩阵、`docs/RULES.md`、阶段二开发报告、[M2 开发报告](docs/阶段三-M2-开发报告.md)、[M3 开发报告](docs/阶段四-M3-开发报告.md)、[M4 开发报告](docs/阶段五-M4-云端OCR-开发报告.md)、[M5 开发报告](docs/阶段六-M5-数据管理-开发报告.md)、[M6 开发报告](docs/阶段七-M6-原生能力-开发报告.md)、[UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md)、[Design System 验收报告](docs/UI-Design-System-验收报告.md)、[README](README.md)。
 - 提交前自检：构建 / 测试通过、无红线违反、口径文档已同步。
