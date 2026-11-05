@@ -90,17 +90,19 @@ class StatsViewModel @Inject constructor(
      * ViewModel 只产出文本，**不碰 Intent/剪贴板**；发送由界面层负责。
      * 报告与统计页同源（MonthlyStatsData），保证数字口径一致。
      */
-    val shareableReport: StateFlow<String?> by lazy {
-        state.map { current ->
-            val content = current as? StatsUiState.Content ?: return@map null
-            if (content.data.overview.eventCount == 0) return@map null
-            val monthLabel = DateTimeFormat.formatMonth(content.filter.year, content.filter.month)
-            MonthlyReportFormatter.format(MonthlyReportMapper.from(content.data, monthLabel))
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            initialValue = null,
-        )
+    /**
+     * 生成当月月报 CSV（FR-8.5）。
+     *
+     * 按需计算而不是做成 `WhileSubscribed` 的热 StateFlow：分享是「点一下」的一次性动作，
+     * 热流需要界面持续订阅才会有值，反而把订阅时序变成隐式依赖（测试也因此不稳）。
+     *
+     * @return 无数据时返回 null（界面据此提示/置灰）。
+     */
+    suspend fun buildMonthlyReport(): String? {
+        val content = state.value as? StatsUiState.Content ?: return null
+        if (content.data.overview.eventCount == 0) return null
+        val monthLabel = DateTimeFormat.formatMonth(content.filter.year, content.filter.month)
+        return MonthlyReportFormatter.format(MonthlyReportMapper.from(content.data, monthLabel))
     }
 
     /** 切换类型；**视图重置为总览**（PRD FR-4.1），筛选持久化。 */

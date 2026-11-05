@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
@@ -39,15 +43,32 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
  * 不落我们的数据库，避免出现「界面说开着、系统其实关了」的不一致。
  */
 @Composable
-internal fun ScreenshotToolSection(modifier: Modifier = Modifier) {
+internal fun ScreenshotToolSection(
+    onOpenGallery: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
 
     var overlayGranted by remember { mutableStateOf(FloatingBallController.canDrawOverlays(context)) }
     var ballEnabled by remember { mutableStateOf(false) }
-    val captureEnabled = remember { isCaptureServiceEnabled(context) }
+    var captureEnabled by remember { mutableStateOf(isCaptureServiceEnabled(context)) }
     var captureTestResult by remember { mutableStateOf<String?>(null) }
+
+    // 关键：用户去系统设置里授权/开无障碍后会返回本页，
+    // 用 remember 缓存会一直显示「未开启」，必须在每次回到前台时重新读系统状态。
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                overlayGranted = FloatingBallController.canDrawOverlays(context)
+                captureEnabled = isCaptureServiceEnabled(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
         ToggleRow(
@@ -114,6 +135,11 @@ internal fun ScreenshotToolSection(modifier: Modifier = Modifier) {
                     }
                 }
             },
+            fillMaxWidth = true,
+        )
+        SecondaryButton(
+            text = stringResource(R.string.settings_gallery_entry),
+            onClick = onOpenGallery,
             fillMaxWidth = true,
         )
         captureTestResult?.let { message ->

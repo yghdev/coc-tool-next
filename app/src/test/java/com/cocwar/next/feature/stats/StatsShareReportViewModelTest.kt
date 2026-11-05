@@ -12,7 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -37,7 +37,7 @@ class StatsShareReportViewModelTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
-    private val mainDispatcher = StandardTestDispatcher()
+    private val mainDispatcher = UnconfinedTestDispatcher()
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var warEventRepository: FakeStatsWarEventRepository
@@ -65,7 +65,7 @@ class StatsShareReportViewModelTest {
     fun `shareable report is null before monthly data is loaded`() = runTest(mainDispatcher) {
         val viewModel = createViewModel()
 
-        assertNull(viewModel.shareableReport.value)
+        assertNull(viewModel.buildMonthlyReport())
     }
 
     @Test
@@ -74,7 +74,7 @@ class StatsShareReportViewModelTest {
         val viewModel = createViewModel()
         viewModel.state.first { it is StatsUiState.Content }
 
-        val report = viewModel.shareableReport.first { it != null }!!
+        val report = viewModel.buildMonthlyReport()!!
 
         assertTrue(report.contains("2026年11月 部落战月度报告"))
         assertTrue(report.contains(MonthlyReportFormatter.MEMBER_HEADER))
@@ -86,7 +86,7 @@ class StatsShareReportViewModelTest {
         seedNovemberData()
         val viewModel = createViewModel()
         viewModel.state.first { it is StatsUiState.Content }
-        assertNotNull(viewModel.shareableReport.first { it != null })
+        assertNotNull(viewModel.buildMonthlyReport())
 
         // 数据被清空/删除后：同一筛选下报告应变为 null（分享按钮随之为禁用）。
         warEventRepository.globalCount.value = 0
@@ -94,8 +94,8 @@ class StatsShareReportViewModelTest {
         warEventRepository.details.value = emptyList()
 
         viewModel.state.first { it is StatsUiState.Content && it.data.globalEventCount == 0 }
-        val report = viewModel.shareableReport.first { it == null }
-        assertNull(report)
+        // 按需计算：数据清空后同一筛选下应返回 null（界面据此禁用分享）。
+        assertNull(viewModel.buildMonthlyReport())
     }
 
     @Test
@@ -118,7 +118,7 @@ class StatsShareReportViewModelTest {
             it is StatsUiState.Content && it.filter.type == WarType.LEAGUE
         }
 
-        val report = viewModel.shareableReport.first { it != null }!!
+        val report = viewModel.buildMonthlyReport()!!
 
         assertTrue(report.contains("2026年11月 联赛月度报告"))
     }

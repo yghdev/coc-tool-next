@@ -53,6 +53,7 @@ fun SettingsScreen(
     onOpenIdentity: () -> Unit = {},
     onOpenCloudOcr: () -> Unit = {},
     onOpenGuide: () -> Unit = {},
+    onOpenGallery: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -65,6 +66,7 @@ fun SettingsScreen(
         onOpenIdentity = onOpenIdentity,
         onOpenCloudOcr = onOpenCloudOcr,
         onOpenGuide = onOpenGuide,
+        onOpenGallery = onOpenGallery,
         modifier = modifier,
     )
 }
@@ -79,6 +81,7 @@ internal fun SettingsContent(
     onOpenIdentity: () -> Unit,
     onOpenCloudOcr: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenGallery: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -125,7 +128,7 @@ internal fun SettingsContent(
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))
             SectionHeader(text = stringResource(R.string.settings_screenshot_tool_section))
-            ScreenshotToolSection()
+            ScreenshotToolSection(onOpenGallery = onOpenGallery)
             Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))

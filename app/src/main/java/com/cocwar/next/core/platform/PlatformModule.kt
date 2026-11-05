@@ -1,5 +1,7 @@
 package com.cocwar.next.core.platform
 
+import com.cocwar.next.core.platform.capture.AndroidScreenshotGallery
+import com.cocwar.next.core.platform.capture.ScreenshotGallery
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -18,4 +20,10 @@ abstract class PlatformModule {
     @Binds
     @Singleton
     abstract fun bindShareGateway(implementation: AndroidShareGateway): ShareGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindScreenshotGallery(
+        implementation: AndroidScreenshotGallery,
+    ): ScreenshotGallery
 }

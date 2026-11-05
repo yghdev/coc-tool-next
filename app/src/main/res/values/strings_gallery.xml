@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">截图图库（%1$d 张）</string>
+    <string name="gallery_loading">正在读取截图…</string>
+    <string name="gallery_empty_title">还没有截图</string>
+    <string name="gallery_empty_description">开启悬浮球后在游戏里长按悬浮球即可截屏；截图保存在应用内部，不会进入系统相册。</string>
+    <string name="gallery_delete_description">删除这张截图</string>
+    <string name="gallery_close">关闭</string>
+</resources>

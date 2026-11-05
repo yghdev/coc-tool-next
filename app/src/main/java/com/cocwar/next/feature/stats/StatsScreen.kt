@@ -15,6 +15,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +61,14 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val shareableReport by viewModel.shareableReport.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // 分享按钮是否可用直接由状态推导：有数据才可点（不再依赖热流是否已被订阅）。
+    val shareEnabled = (state as? StatsUiState.Content)
+        ?.data
+        ?.overview
+        ?.eventCount
+        ?.let { it > 0 } == true
     val snackbarHostState = remember { SnackbarHostState() }
     var shareFailed by remember { mutableStateOf(false) }
     val shareFailedMessage = stringResource(R.string.stats_share_failed)
@@ -72,7 +80,7 @@ fun StatsScreen(
     }
     StatsContent(
         state = state,
-        shareEnabled = shareableReport != null,
+        shareEnabled = shareEnabled,
         snackbarHostState = snackbarHostState,
         actions = StatsActions(
             onNavigateBack = onNavigateBack,
@@ -84,7 +92,9 @@ fun StatsScreen(
             onSelectTab = viewModel::selectTab,
             onRetry = viewModel::retry,
             onShareReport = {
-                shareableReport?.let { csv ->
+                scope.launch {
+                    val csv = viewModel.buildMonthlyReport()
+                    if (csv == null) return@launch
                     val sent = sendReport(
                         context = context,
                         report = csv,

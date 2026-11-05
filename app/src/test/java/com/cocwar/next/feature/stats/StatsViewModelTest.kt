@@ -14,7 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -40,7 +40,7 @@ class StatsViewModelTest {
     @get:Rule
     val temporaryFolder = TemporaryFolder()
 
-    private val mainDispatcher = StandardTestDispatcher()
+    private val mainDispatcher = UnconfinedTestDispatcher()
     private lateinit var dataStoreScope: CoroutineScope
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var warEventRepository: FakeStatsWarEventRepository

@@ -15,5 +15,6 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface PlatformEntryPoint {
     fun shareGateway(): ShareGateway
+    fun screenshotGallery(): com.cocwar.next.core.platform.capture.ScreenshotGallery
     fun gameLauncher(): GameLauncher
 }
