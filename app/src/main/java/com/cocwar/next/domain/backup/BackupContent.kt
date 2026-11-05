@@ -133,6 +133,8 @@ data class BackupContent(
     val meta: BackupMeta? = null,
     /** meta.formatVersion 高于当前支持版本时的显著提示（PRD 7.3：仍尝试导入）。 */
     val formatVersionWarning: String? = null,
+    /** 迁移时做过的规范化（轮次重排 / 排名重排），导入后展示给用户。 */
+    val repairs: List<BackupRepair> = emptyList(),
 ) {
     init {
         require(events.map { it.eventKey }.distinct().size == events.size) {

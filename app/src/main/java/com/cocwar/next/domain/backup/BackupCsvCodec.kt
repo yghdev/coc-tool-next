@@ -182,12 +182,17 @@ object BackupCsvCodec {
         val type = WarType.fromWire(typeText)
             ?: throw CsvRowException("第 $rowNumber 行「类型」非法：$typeText")
         val round = BackupCsvText.requiredInt(cells, 3, "轮次", rowNumber)
+        // 历史备份（formatVersion 3）的联赛轮次可能是 0 或错位（旧格式转换 bug，实测 2026-07
+        // 六场写成 4,5,6,0,5,0）。这里只拦「明显越界」，具体修正交给 BackupNormalizer
+        // 按「自然月 + 创建时间」重排，并在迁移报告里逐条列出。
         val roundValid = when (type) {
             WarType.WAR -> round == 0
-            WarType.LEAGUE -> round in 1..7
+            WarType.LEAGUE -> round in 0..7
         }
         if (!roundValid) {
-            throw CsvRowException("第 $rowNumber 行类型与轮次不符：type=${type.wireValue}, round=$round")
+            // 历史备份（formatVersion 3）里联赛轮次可能是 0 或错位（旧格式转换 bug），
+            // 这里只拦「明显越界」，由 BackupNormalizer 按创建时间重排并在报告里说明。
+            throw CsvRowException("第 $rowNumber 行轮次越界：type=${type.wireValue}, round=$round")
         }
         val clanTotalStars = BackupCsvText.requiredInt(cells, 4, "总星数", rowNumber)
         if (clanTotalStars < 0) throw CsvRowException("第 $rowNumber 行「总星数」不能为负：$clanTotalStars")

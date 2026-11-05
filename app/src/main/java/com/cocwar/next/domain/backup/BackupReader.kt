@@ -163,10 +163,6 @@ object BackupReader {
         }
         val roster = rosterResult?.rows.orEmpty()
 
-        validateMembers(events, members)?.let { message ->
-            return failure(BackupFailureReason.INVALID_CSV, message)
-        }
-
         val meta = entries[BackupWriter.ENTRY_META]?.let { bytes ->
             decodeUtf8(bytes)?.let(BackupMetaCodec::decodeOrNull)
         }
@@ -183,13 +179,28 @@ object BackupReader {
             }
         }
 
+        // 历史数据规范化（PRD 第 10 章）：联赛轮次按创建时间重排、场内排名按行序重排。
+        val historicalFormat = (meta?.formatVersion ?: 1) > 1
+        val normalized = BackupNormalizer.normalize(
+            events = events,
+            members = members,
+            repairRanks = historicalFormat,
+        )
+        val finalEvents = normalized.events
+        val finalMembers = normalized.members
+
+        validateMembers(finalEvents, finalMembers)?.let { message ->
+            return failure(BackupFailureReason.INVALID_CSV, message)
+        }
+
         val content = try {
             BackupContent(
-                events = events,
-                members = members,
+                events = finalEvents,
+                members = finalMembers,
                 roster = roster,
                 meta = meta,
                 formatVersionWarning = formatVersionWarning,
+                repairs = normalized.repairs,
             )
         } catch (e: IllegalArgumentException) {
             return failure(BackupFailureReason.INVALID_CSV, "备份内容不合法：${e.message}")
