@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.Member
 
@@ -60,7 +62,7 @@ internal fun CorrectIdentityDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
                 if (candidates.isEmpty()) {
                     Text(
                         text = stringResource(R.string.eventdetail_dialog_correct_identity_empty),
@@ -95,9 +97,9 @@ private fun IdentityCandidateRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
             .clickable(enabled = !used, onClick = onSelect)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = LocalSpacing.current.x2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -129,7 +131,7 @@ internal fun RawNameDialog(
                     label = stringResource(R.string.eventdetail_raw_name_label),
                     value = row.warMember.rawName,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
                 LabeledValue(
                     label = stringResource(R.string.eventdetail_player_name_label),
                     value = row.warMember.playerName,
@@ -177,7 +179,7 @@ internal fun EditAttackDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
                 OutlinedTextField(
                     value = opponentText,
                     onValueChange = { value ->

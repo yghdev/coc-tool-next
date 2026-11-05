@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -33,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.CocWarNumericStyles
 import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 
@@ -51,7 +54,7 @@ internal fun EventListRows(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 8.dp),
+        contentPadding = PaddingValues(vertical = LocalSpacing.current.x2),
     ) {
         leagueGroup?.let { group ->
             item(key = "league-group") {
@@ -83,6 +86,7 @@ private fun EventListLeagueHeader(
 ) {
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     val monthLabel = DateTimeFormat.formatMonth(group.year, group.month)
     val openDescription = stringResource(R.string.eventlist_league_group_open, monthLabel)
     Surface(
@@ -90,7 +94,7 @@ private fun EventListLeagueHeader(
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = spacing.x4, vertical = spacing.x2)
+            .padding(horizontal = horizontalPadding, vertical = spacing.x2)
             .heightIn(min = sizes.minTouchTarget)
             .clickable(role = Role.Button, onClick = onOpenSeason)
             .semantics { contentDescription = openDescription },
@@ -129,12 +133,18 @@ private fun EventListRow(
 ) {
     val event = item.event
     val displayName = WarNameFormatter.displayName(event.name)
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .padding(
+                start = horizontalPadding,
+                end = LocalSpacing.current.x1,
+                top = LocalSpacing.current.x2,
+                bottom = LocalSpacing.current.x2,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -145,14 +155,14 @@ private fun EventListRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(LocalSpacing.current.x2))
                 EventListTypeBadge(type = event.type)
                 if (event.isSample) {
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(LocalSpacing.current.x1))
                     EventListSampleBadge()
                 }
             }
-            Spacer(modifier = Modifier.size(4.dp))
+            Spacer(modifier = Modifier.size(LocalSpacing.current.x1))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = DateTimeFormat.formatDate(event.createdAt),
@@ -162,7 +172,7 @@ private fun EventListRow(
                 EventListRowSeparator()
                 Text(
                     text = stringResource(R.string.eventlist_row_stars, event.clanTotalStars),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = CocWarNumericStyles.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 EventListRowSeparator()
@@ -177,7 +187,7 @@ private fun EventListRow(
         }
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(LocalCocWarSizes.current.minTouchTarget),
         ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,

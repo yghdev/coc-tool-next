@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
 import java.time.LocalDate
 
@@ -209,7 +211,7 @@ private fun EventDatePickerDialog(
                 Text(
                     text = stringResource(R.string.eventdetail_dialog_edit_date_title),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 24.dp, top = 16.dp),
+                    modifier = Modifier.padding(start = LocalSpacing.current.x6, top = LocalSpacing.current.x4),
                 )
             },
         )
@@ -302,7 +304,7 @@ private fun DialogAction(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
     ) {
         Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }

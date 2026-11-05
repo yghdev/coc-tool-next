@@ -8,41 +8,44 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.List
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.EmptyState
+import com.cocwar.next.core.ui.components.LoadingState
+import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.SecondaryButton
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.StoredDataSummary
 
 /**
- * 首页：本阶段只展示库内真实计数与空态入口，不做任何导入/列表/统计功能。
+ * 首页：展示库内真实计数与各功能入口，不做导入/列表/统计的业务计算。
  *
- * @param onOpenSettings 进入设置页（主题切换）。
+ * 视觉全部走 Design System：AppTopBar / LoadingState / EmptyState /
+ * PrimaryButton / SecondaryButton + Spacing Token，页面边距用 pageHorizontalPadding。
  */
 @Composable
 fun HomeScreen(
@@ -66,8 +69,7 @@ fun HomeScreen(
     )
 }
 
-/** 无状态内容层：便于预览与后续 Compose 测试，不直接依赖 ViewModel。 */
-@OptIn(ExperimentalMaterial3Api::class)
+/** 无状态内容层：便于预览与 Compose 测试，不直接依赖 ViewModel。 */
 @Composable
 internal fun HomeContent(
     state: HomeUiState,
@@ -78,11 +80,13 @@ internal fun HomeContent(
     onOpenRoster: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.home_title)) },
+            AppTopBar(
+                title = stringResource(R.string.home_title),
                 actions = {
                     IconButton(onClick = onOpenSettings) {
                         Icon(
@@ -99,38 +103,60 @@ internal fun HomeContent(
                 .fillMaxSize()
                 .padding(contentPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = horizontalPadding, vertical = spacing.x4),
         ) {
             Text(
                 text = stringResource(R.string.home_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(20.dp))
-            Row(horizontalArrangement = spacedBy(12.dp)) {
-                Button(onClick = onOpenImport) {
-                    Icon(imageVector = Icons.Outlined.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.home_action_import))
-                }
-                OutlinedButton(onClick = onOpenEventList) {
-                    Icon(imageVector = Icons.Outlined.List, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.home_action_event_list))
-                }
+            Spacer(modifier = Modifier.height(spacing.x5))
+            // 两列等宽：PrimaryButton/SecondaryButton 默认按内容宽度，Spec 4.2 要求
+            // 主要操作区对齐稳定，因此用 weight 均分（320dp 下也不溢出）。
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.x3),
+            ) {
+                PrimaryButton(
+                    text = stringResource(R.string.home_action_import),
+                    onClick = onOpenImport,
+                    leadingIcon = Icons.Outlined.Add,
+                    fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
+                )
+                SecondaryButton(
+                    text = stringResource(R.string.home_action_event_list),
+                    onClick = onOpenEventList,
+                    leadingIcon = Icons.AutoMirrored.Outlined.List,
+                    fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
+                )
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(horizontalArrangement = spacedBy(12.dp)) {
-                OutlinedButton(onClick = onOpenStats) {
-                    Text(text = stringResource(R.string.home_action_stats))
-                }
-                OutlinedButton(onClick = onOpenRoster) {
-                    Text(text = stringResource(R.string.home_action_roster))
-                }
+            Spacer(modifier = Modifier.height(spacing.x2))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.x3),
+            ) {
+                SecondaryButton(
+                    text = stringResource(R.string.home_action_stats),
+                    onClick = onOpenStats,
+                    fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
+                )
+                SecondaryButton(
+                    text = stringResource(R.string.home_action_roster),
+                    onClick = onOpenRoster,
+                    fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
+                )
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(spacing.x6))
             when (state) {
-                HomeUiState.Loading -> LoadingBlock()
+                HomeUiState.Loading -> LoadingState(
+                    message = stringResource(R.string.home_loading),
+                    compact = true,
+                )
+
                 is HomeUiState.Loaded -> LoadedBlock(summary = state.summary)
             }
         }
@@ -138,51 +164,27 @@ internal fun HomeContent(
 }
 
 @Composable
-private fun LoadingBlock() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(
-            text = stringResource(R.string.home_loading),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
 private fun LoadedBlock(summary: StoredDataSummary) {
     if (summary.isEmpty) {
-        EmptyState()
+        EmptyState(
+            title = stringResource(R.string.home_empty_title),
+            description = stringResource(R.string.home_empty_description),
+        )
     } else {
         StoredDataCounts(summary = summary)
     }
 }
 
 @Composable
-private fun EmptyState() {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.home_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.home_empty_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
 private fun StoredDataCounts(summary: StoredDataSummary) {
+    val spacing = LocalSpacing.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.home_counts_title),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(spacing.x2))
         HorizontalDivider()
         CountRow(
             label = stringResource(R.string.home_count_events),

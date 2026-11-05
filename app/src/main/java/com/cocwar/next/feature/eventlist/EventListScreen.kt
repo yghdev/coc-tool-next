@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,7 +15,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.MonthPickerDialog
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 
@@ -93,7 +92,6 @@ internal data class EventListActions(
  *
  * 空态矩阵（PRD FR-2.2 / FR-4.5）在这里分流，任何分支都不会出现「加载失败」。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EventListContent(
     state: EventListUiState,
@@ -105,16 +103,10 @@ internal fun EventListContent(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.eventlist_title)) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.nav_back),
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.eventlist_title),
+                onNavigateBack = actions.onNavigateBack,
+                backContentDescription = stringResource(R.string.nav_back),
                 actions = {
                     IconButton(onClick = actions.onOpenImport) {
                         Icon(
@@ -241,7 +233,7 @@ private fun EventListSnackbar(
     }
     Snackbar(
         action = action,
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(LocalSpacing.current.x4),
     ) {
         Text(text = userMessageText(message))
     }

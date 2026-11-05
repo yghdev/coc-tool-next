@@ -30,6 +30,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.components.StarRating
+import com.cocwar.next.core.ui.theme.CocWarNumericStyles
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
@@ -62,12 +66,12 @@ internal fun EventDetailStatsCard(
     )
 
     Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(LocalSpacing.current.x4)) {
             Text(
                 text = stringResource(R.string.eventdetail_stats_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(LocalSpacing.current.x3))
             items.chunked(2).forEach { pair ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     pair.forEach { (label, value) ->
@@ -112,18 +116,18 @@ internal fun EventMemberTableHeader(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = LocalSpacing.current.x1),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.eventdetail_column_rank),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(RANK_WIDTH),
+                modifier = Modifier.width(LocalSpacing.current.x7),
             )
             Text(
                 text = stringResource(R.string.eventdetail_column_name),
@@ -157,16 +161,16 @@ internal fun EventMemberTableRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
+                .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
                 .clickable(onClick = onOpenMemberActions)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = LocalSpacing.current.x1),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = row.warMember.rank.toString(),
-                style = MaterialTheme.typography.labelLarge,
+                style = CocWarNumericStyles.label,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(RANK_WIDTH),
+                modifier = Modifier.width(LocalSpacing.current.x7),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -185,14 +189,21 @@ internal fun EventMemberTableRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // 星数统一用 StarRating（spec 5.3）；成员总星数为 6 分制（两刀 × 3 星）。
+            StarRating(
+                stars = row.warMember.totalStars,
+                maxStars = TOTAL_STARS_MAX,
+                starSize = LocalCocWarSizes.current.starSizeCompact,
+                showCount = false,
+            )
             Text(
                 text = row.warMember.totalStars.toString(),
-                style = MaterialTheme.typography.titleMedium,
+                style = CocWarNumericStyles.title,
             )
         }
         Row(
-            modifier = Modifier.padding(start = 36.dp, end = 4.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 36.dp, end = LocalSpacing.current.x1, bottom = LocalSpacing.current.x2),
+            horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
         ) {
             row.attacks.forEach { slot ->
                 AttackSlotCell(
@@ -214,11 +225,11 @@ private fun PendingMark() {
     ) {
         Box(
             modifier = Modifier
-                .size(8.dp)
+                .size(LocalSpacing.current.x2)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.tertiary),
         )
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(LocalSpacing.current.x1))
         Text(
             text = stringResource(R.string.eventdetail_pending_mark),
             style = MaterialTheme.typography.labelSmall,
@@ -260,7 +271,7 @@ private fun AttackSlotCell(
     Surface(
         modifier = Modifier
             .widthIn(min = 84.dp)
-            .heightIn(min = 48.dp)
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
             .clip(MaterialTheme.shapes.small)
             .clickable(enabled = slot.isPersisted, onClick = onEdit)
             .semantics { contentDescription = cellDescription },
@@ -268,7 +279,7 @@ private fun AttackSlotCell(
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -343,12 +354,12 @@ internal fun EmptyAttackersSection(
     }
 
     Card(modifier = modifier.fillMaxWidth(), colors = colors) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(LocalSpacing.current.x4)) {
             Text(
                 text = stringResource(R.string.eventdetail_empty_attackers_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
             if (isEmpty) {
                 Text(
                     text = stringResource(R.string.eventdetail_empty_attackers_none),
@@ -380,4 +391,5 @@ internal fun roleLabel(role: Role): String = when (role) {
     Role.MEMBER -> stringResource(R.string.eventdetail_role_member)
 }
 
-private val RANK_WIDTH = 32.dp
+/** 成员本场总星数满分：两刀各 3 星。 */
+private const val TOTAL_STARS_MAX = 6

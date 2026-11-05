@@ -14,21 +14,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -37,6 +34,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.BuildConfig
 import com.cocwar.next.R
 import com.cocwar.next.core.datastore.ThemeMode
+import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 
 /**
  * 设置页：「外观 + 数据管理 + 关于」，不做显示密度、截图工具等后续设置（PRD FR-10）。
@@ -67,7 +68,6 @@ fun SettingsScreen(
 }
 
 /** 无状态内容层：主题选择与入口回调由上层驱动。 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
     themeMode: ThemeMode,
@@ -78,19 +78,16 @@ internal fun SettingsContent(
     onOpenCloudOcr: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.nav_back),
-                        )
-                    }
-                },
+            AppTopBar(
+                title = stringResource(R.string.settings_title),
+                onNavigateBack = onNavigateBack,
+                backContentDescription = stringResource(R.string.nav_back),
             )
         },
     ) { contentPadding ->
@@ -99,7 +96,7 @@ internal fun SettingsContent(
                 .fillMaxSize()
                 .padding(contentPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = horizontalPadding, vertical = spacing.x4),
         ) {
             SectionHeader(text = stringResource(R.string.settings_theme_title))
             ThemeMode.entries.forEach { mode ->
@@ -109,16 +106,16 @@ internal fun SettingsContent(
                     onSelect = { onThemeModeSelected(mode) },
                 )
             }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(spacing.x6))
             SectionHeader(text = stringResource(R.string.settings_data_section))
             DataManagementEntryRow(onOpenDataManagement = onOpenDataManagement)
             IdentityEntryRow(onOpenIdentity = onOpenIdentity)
             CloudOcrEntryRow(onOpenCloudOcr = onOpenCloudOcr)
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(spacing.x6))
             SectionHeader(text = stringResource(R.string.settings_about_title))
             AboutVersionRow()
         }
@@ -162,12 +159,14 @@ private fun SettingsEntryRow(
     description: String,
     onClick: () -> Unit,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = sizes.minTouchTarget)
             .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
+            .padding(vertical = spacing.x1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -191,7 +190,7 @@ private fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier.padding(bottom = LocalSpacing.current.x2),
     )
 }
 
@@ -201,11 +200,13 @@ private fun ThemeModeRow(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // PRD 8.7：最小触控区 48dp。
-            .heightIn(min = 48.dp)
+            // PRD 8.7：最小触控区由 Token 提供。
+            .heightIn(min = sizes.minTouchTarget)
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,
@@ -215,7 +216,7 @@ private fun ThemeModeRow(
     ) {
         // 点击目标由整行承担，避免出现「点文字无效、点圆点有效」的不一致。
         RadioButton(selected = selected, onClick = null)
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(spacing.x4))
         Text(
             text = stringResource(mode.labelRes()),
             style = MaterialTheme.typography.bodyLarge,
@@ -228,7 +229,7 @@ private fun AboutVersionRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp),
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

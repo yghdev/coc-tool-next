@@ -37,6 +37,7 @@ import com.cocwar.next.core.ui.components.StatTone
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.format.DateTimeFormat
+import com.cocwar.next.core.ui.theme.CocWarNumericStyles
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -309,7 +310,7 @@ private fun BreakdownBlock(breakdown: MemberEventBreakdown) {
             )
             Text(
                 text = stringResource(R.string.stats_member_detail_stars, breakdown.totalStars),
-                style = MaterialTheme.typography.bodySmall,
+                style = CocWarNumericStyles.body,
                 color = colors.textSecondary,
             )
         }

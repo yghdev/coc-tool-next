@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.domain.model.WarEvent
@@ -44,8 +46,8 @@ internal fun EventHeaderCard(
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(LocalSpacing.current.x4),
+            verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TypeBadge(type = event.type)
@@ -54,9 +56,9 @@ internal fun EventHeaderCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
                     .clickable(onClick = onRenameEvent)
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = LocalSpacing.current.x1),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -74,9 +76,9 @@ internal fun EventHeaderCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
                     .clickable(onClick = onEditDate)
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = LocalSpacing.current.x1),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -142,7 +144,7 @@ private fun TypeBadge(type: WarType) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = LocalSpacing.current.x2, vertical = LocalSpacing.current.x1),
         )
     }
 }
@@ -162,7 +164,7 @@ internal fun PendingBanner(
         Text(
             text = stringResource(R.string.eventdetail_pending_banner, pendingCount),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(LocalSpacing.current.x4),
         )
     }
 }
@@ -177,7 +179,7 @@ internal fun LoadingState(contentPadding: PaddingValues) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(LocalSpacing.current.x3))
             Text(
                 text = stringResource(R.string.eventdetail_loading),
                 style = MaterialTheme.typography.bodyMedium,
@@ -197,7 +199,7 @@ internal fun NotFoundState(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
-            .padding(24.dp),
+            .padding(LocalSpacing.current.x6),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -206,14 +208,14 @@ internal fun NotFoundState(
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
             Text(
                 text = stringResource(R.string.eventdetail_not_found_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(LocalSpacing.current.x4))
             TextButton(onClick = onNavigateBack) {
                 Text(stringResource(R.string.eventdetail_back))
             }

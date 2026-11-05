@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.domain.model.WarType
@@ -33,12 +35,12 @@ internal fun EventListLoading() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(LocalSpacing.current.x6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(LocalSpacing.current.x4))
         Text(
             text = stringResource(R.string.eventlist_loading),
             style = MaterialTheme.typography.bodyMedium,
@@ -80,7 +82,7 @@ internal fun EventListEmptyStateView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
+            .padding(horizontal = LocalSpacing.current.x7, vertical = LocalSpacing.current.x6),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -92,22 +94,22 @@ internal fun EventListEmptyStateView(
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(LocalCocWarSizes.current.minTouchTarget),
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(LocalSpacing.current.x4))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(LocalSpacing.current.x6))
         when (emptyState) {
             EventListEmptyState.NoEventsAnywhere -> {
                 Button(onClick = onImport) {
@@ -115,7 +117,7 @@ internal fun EventListEmptyStateView(
                 }
             }
             is EventListEmptyState.NoEventsInMonth -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3)) {
                     Button(onClick = onSwitchMonth) {
                         Text(text = stringResource(R.string.eventlist_empty_action_switch_month))
                     }
