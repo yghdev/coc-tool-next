@@ -87,6 +87,14 @@
     <string name="roster_batch_copy_prompt">复制识别提示词</string>
     <string name="roster_batch_prompt_copied">识别提示词已复制</string>
 
+    <!-- 批量更新 · 云端截图识别（M4 收尾） -->
+    <string name="roster_cloud_action">从截图识别（云端）</string>
+    <string name="roster_cloud_hint">把花名册截图交给云端 OCR，识别结果会填入下方输入框并预览差异；需先在设置里配置供应商与 API Key。</string>
+    <string name="roster_cloud_privacy_title">上传花名册截图到云端？</string>
+    <string name="roster_cloud_privacy_message">将把 %1$d 张截图上传到「%2$s」的模型 %3$s 做识别，仅用于本次批量更新。</string>
+    <string name="roster_cloud_error_title">云端识别失败</string>
+    <string name="roster_cloud_ok">知道了</string>
+
     <!-- 通用 -->
     <string name="roster_failed_title">花名册读取失败</string>
     <string name="roster_failed_message">读取花名册时出错，请重试。</string>

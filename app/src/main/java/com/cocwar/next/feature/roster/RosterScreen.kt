@@ -1,5 +1,8 @@
 package com.cocwar.next.feature.roster
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +26,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +47,9 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterMember
+import com.cocwar.next.feature.imports.cloud.MAX_CLOUD_IMAGES
+import com.cocwar.next.feature.roster.cloud.CloudRosterImportUiState
+import com.cocwar.next.feature.roster.cloud.CloudRosterImportViewModel
 
 /**
  * 花名册页面（PRD FR-6.1 ~ FR-6.5 / 6.8 / 6.9）。
@@ -54,11 +61,29 @@ import com.cocwar.next.domain.model.RosterMember
 fun RosterScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCloudSettings: () -> Unit = {},
     viewModel: RosterViewModel = hiltViewModel(),
+    cloudViewModel: CloudRosterImportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val cloudState by cloudViewModel.state.collectAsStateWithLifecycle()
+
+    // M4 收尾：花名册截图云识别 → roster CSV → 现有批量更新四类差异预览。
+    val cloudPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(MAX_CLOUD_IMAGES),
+    ) { uris ->
+        if (uris.isNotEmpty()) cloudViewModel.onImagesSelected(uris)
+    }
+    LaunchedEffect(cloudViewModel) {
+        cloudViewModel.csv.collect { csv ->
+            viewModel.onBatchTextChange(csv)
+            viewModel.previewBatch()
+        }
+    }
+
     RosterContent(
         state = state,
+        cloudState = cloudState,
         actions = RosterActions(
             onNavigateBack = onNavigateBack,
             onRetry = viewModel::retry,
@@ -81,6 +106,15 @@ fun RosterScreen(
             onBatchTextChange = viewModel::onBatchTextChange,
             onPreviewBatch = viewModel::previewBatch,
             onApplyBatch = viewModel::applyBatch,
+            onCloudPickScreenshots = {
+                cloudPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+            onCloudPrivacyConfirm = cloudViewModel::onPrivacyConfirmed,
+            onCloudPrivacyCancel = cloudViewModel::onPrivacyCancelled,
+            onCloudErrorDismiss = cloudViewModel::onErrorDismissed,
+            onOpenCloudSettings = onOpenCloudSettings,
         ),
         modifier = modifier,
     )
@@ -109,6 +143,11 @@ internal data class RosterActions(
     val onBatchTextChange: (String) -> Unit = {},
     val onPreviewBatch: () -> Unit = {},
     val onApplyBatch: () -> Unit = {},
+    val onCloudPickScreenshots: () -> Unit = {},
+    val onCloudPrivacyConfirm: () -> Unit = {},
+    val onCloudPrivacyCancel: () -> Unit = {},
+    val onCloudErrorDismiss: () -> Unit = {},
+    val onOpenCloudSettings: () -> Unit = {},
 )
 
 /** 无状态内容层：Loading / Failed / Content，弹层由 Content 派生状态驱动。 */
@@ -117,6 +156,7 @@ internal fun RosterContent(
     state: RosterUiState,
     actions: RosterActions,
     modifier: Modifier = Modifier,
+    cloudState: CloudRosterImportUiState = CloudRosterImportUiState.Idle,
 ) {
     val content = state as? RosterUiState.Content
     Scaffold(
@@ -206,39 +246,8 @@ internal fun RosterContent(
         }
     }
 
-    content?.addDialog?.let { dialog ->
-        RosterAddMembersDialog(
-            state = dialog,
-            onTextChange = actions.onAddTextChange,
-            onConfirm = actions.onConfirmAdd,
-            onDismiss = actions.onDismissAdd,
-        )
-    }
-    content?.rolePicker?.let { picker ->
-        RosterRolePickerDialog(
-            state = picker,
-            onSelectRole = actions.onSelectRole,
-            onDismiss = actions.onDismissRolePicker,
-        )
-    }
-    content?.removeConfirm?.let { confirm ->
-        RosterRemoveConfirmDialog(
-            state = confirm,
-            onConfirm = actions.onConfirmRemove,
-            onDismiss = actions.onDismissRemove,
-        )
-    }
-    content?.memberDetail?.let { detail ->
-        RosterMemberDetailDialog(state = detail, onDismiss = actions.onDismissMemberDetail)
-    }
-    content?.batchUpdate?.let { batch ->
-        RosterBatchUpdateDialog(
-            state = batch,
-            onTextChange = actions.onBatchTextChange,
-            onPreview = actions.onPreviewBatch,
-            onApply = actions.onApplyBatch,
-            onDismiss = actions.onDismissBatchUpdate,
-        )
+    content?.let { loaded ->
+        RosterDialogHost(content = loaded, actions = actions, cloudState = cloudState)
     }
 }
 
