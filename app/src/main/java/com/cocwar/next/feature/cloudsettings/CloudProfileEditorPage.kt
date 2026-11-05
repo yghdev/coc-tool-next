@@ -27,6 +27,10 @@ import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.cloud.CloudProtocol
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.FlowRow
+import com.cocwar.next.domain.cloud.CloudProviderPresets
+import com.cocwar.next.domain.cloud.CloudProviderPreset
 
 /**
  * 供应商编辑表单（新增/修改共用）。
@@ -58,6 +62,18 @@ internal fun CloudProfileEditorPage(
                     if (editor.isNew) R.string.cloud_editor_new_title else R.string.cloud_editor_edit_title,
                 ),
             )
+        }
+        if (editor.isNew) {
+            item(key = "presets") {
+                PresetProviderRow(
+                    onPick = { preset ->
+                        actions.onNameChange(preset.name)
+                        actions.onProtocolChange(preset.protocol)
+                        actions.onBaseUrlChange(preset.baseUrl)
+                        actions.onModelChange(preset.model)
+                    },
+                )
+            }
         }
         item(key = "basic-header") { SectionHeader(title = stringResource(R.string.cloud_section_basic)) }
         item(key = "name") {
@@ -286,3 +302,31 @@ private fun baseUrlHint(protocol: CloudProtocol): String = stringResource(
         CloudProtocol.ANTHROPIC_MESSAGES -> R.string.cloud_base_url_hint_anthropic
     },
 )
+
+/**
+ * 预置服务商选择行。
+ *
+ * 只在新配置时出现：编辑已有配置时用户已经填好了，再放一排按钮反而容易误触覆盖。
+ */
+@Composable
+private fun PresetProviderRow(onPick: (CloudProviderPreset) -> Unit) {
+    val spacing = LocalSpacing.current
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+        Text(
+            text = stringResource(R.string.cloud_preset_title),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            text = stringResource(R.string.cloud_preset_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.x2)) {
+            CloudProviderPresets.ALL.forEach { preset ->
+                OutlinedButton(onClick = { onPick(preset) }) {
+                    Text(text = preset.name)
+                }
+            }
+        }
+    }
+}

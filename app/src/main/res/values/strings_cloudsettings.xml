@@ -109,4 +109,6 @@
     <string name="cloud_snackbar_prompt_blank">战报和花名册提示词都不能为空</string>
     <string name="cloud_snackbar_operation_failed">操作失败：%1$s</string>
     <string name="cloud_snackbar_operation_failed_generic">操作失败，请重试</string>
+    <string name="cloud_preset_title">快速选择服务商</string>
+    <string name="cloud_preset_hint">选一个服务商自动填好地址、协议与默认模型，你只需要填自己的 API Key。</string>
 </resources>
