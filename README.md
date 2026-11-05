@@ -2,7 +2,7 @@
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；默认不联网、无账号、无多部落、无云同步。云端 OCR 是可选功能：仅在你主动配置 API Key 并确认上传截图时使用。
 
-当前版本：**0.7.1**（schema v2；可选云端 OCR；M5 数据管理）。
+当前版本：**0.7.2**（schema v2；可选云端 OCR；M5 数据管理；UI Token 整改）。
 
 ## 运行截图（真机 Android 15）
 
@@ -68,12 +68,16 @@
   - 导入页相册多选（最多 9 张）→ 隐私确认 → 裁剪/压缩 → 云识别 → CSV → 原有预览/保存；
   - 花名册批量更新页同样支持截图云识别 → roster CSV → 四类差异预览 → 应用前自动备份；
   - **默认离线**：仅用户显式使用云端时发起 HTTPS；截图会离开设备，费用由用户 Key 承担。
+- **UI 规范**（`docs/UI-DESIGN-SPEC.md` v1.0）：
+  - 全部页面复用 `AppTopBar` / `PrimaryButton` / `SecondaryButton` / `LoadingState` / `EmptyState` 等公共组件；
+  - 颜色/字号/圆角/间距只取 Token；`DesignTokenGuardTest` 每次单测扫描 feature 层，禁止硬编码回潮；
+  - 页面边距统一 `pageHorizontalPadding()`；星数统一 `StarRating`；统计数字等宽。
 - **数据管理（M5）**：
   - 详情页「导出 CSV」→ 复制单场 11 列宽表到剪贴板；
   - 数据管理页「导出 CSV（全部）」→ SAF 保存 UTF-8 BOM 文件，Excel 可直接打开；
   - 14 天备份提醒：从未导出/距上次导出 >14 天且数据指纹变化时黄条提示；
   - CSV 是给人/Excel 的导出，不承诺导回；备份 ZIP 仍是唯一恢复后路。
-- **测试与 CI**：全量 **1231** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+- **测试与 CI**：全量 **1241** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 

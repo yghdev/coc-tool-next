@@ -21,7 +21,7 @@
 | 5 | 11 个基础公共组件 | ✅ | 见第 2 节清单，全部 `core/ui/components/` |
 | 6 | 所有公共组件 Compose Preview | ✅ | 33 个 `@Preview`（3 文件），每个组件至少浅/深各一 |
 | 7 | 至少浅色/深色预览 | ✅ | 全部组件双主题；另有浅/深 Gallery 总览 |
-| 8 | 真实 Design Token，无重复硬编码 | ✅ | 组件内无十六进制颜色、无 `fontSize`、无 `RoundedCornerShape(x.dp)`；唯一色值集中在 `Color.kt`，尺寸集中在 `Dimens.kt` |
+| 8 | 真实 Design Token，无重复硬编码 | ✅（范围：`core/ui`） | 组件内无十六进制颜色、无 `fontSize`、无 `RoundedCornerShape(x.dp)`；唯一色值集中在 `Color.kt`，尺寸集中在 `Dimens.kt`。**本行原描述只覆盖 `core/ui`，feature 层的偏差与整改见第 6 节** |
 | 9 | 检查不同屏幕宽度 | ✅ | Preview 320/411/800dp；Robolectric 测试三种宽度真实渲染；Gallery 预览三宽度 |
 | 10 | 不影响现有业务架构 | ✅ | 只动 `core/ui`；主题入口签名兼容；全量 555 测试（含导入/列表/详情/备份）全绿；业务页面零改动 |
 
@@ -171,3 +171,27 @@ Display 32 Bold / Headline Large 26 SemiBold / Headline Medium 22 SemiBold / Tit
 5. 页面左右边距用 `pageHorizontalPadding(screenWidthDp)`；布局需适配 320dp 小屏不横向溢出。
 6. 禁止：页面内十六进制色值、局部自定义字体/圆角、重复实现按钮/标签/状态组件、只靠颜色表达状态。
 7. 合并前运行：`scripts/gradlew.sh :app:assembleDebug :app:testDebugUnitTest --max-workers=1`，并附浅/深截图或 Compose Preview。
+
+---
+
+## 6. 2026-11-05 全项目 UI 规范审计与整改
+
+审计发现：Design System 组件本身合规，但 **feature 业务层存在绕过 Token 的实现**，原验收报告第 8 行未写明适用范围，容易被读成「全项目合规」。已整改：
+
+| 问题 | 整改前 | 整改后 |
+|---|---|---|
+| 硬编码圆角 `RoundedCornerShape(N.dp)` | 13 处（backup / imports） | **0 处** |
+| 裸 `TopAppBar`（绕过 AppTopBar） | 6 个页面 | **0 处**，全部复用 `AppTopBar`（新增 `backEnabled` 参数支持保存中禁用返回） |
+| 硬编码字号 / 颜色 | 0 | 0 |
+| 硬编码中文文案 | 0 | 0 |
+| 固定页面边距（24dp / 16dp） | Home/Settings 固定 24dp | 全部改用 `pageHorizontalPadding()`（手机 16dp、≥600dp 20dp、≥840dp 24dp） |
+| 星数组件未在业务使用 | 0 处使用，全部纯文本 | 详情页、导入预览改用 `StarRating`（扩展 `maxStars` 至 6，新增 `starSizeCompact`） |
+| 数字未用等宽样式 | 多处 | 排名/星数/统计数字改用 `CocWarNumericStyles` |
+| Home 自绘 Loading/Empty | 私有实现 | 改公共 `LoadingState` / `EmptyState`，按钮改 `PrimaryButton` / `SecondaryButton` |
+| 无静态守卫 | — | 新增 `DesignTokenGuardTest`（5 条规则：圆角/字号/颜色/裸 TopAppBar/中文硬编码），每次 `testDebugUnitTest` 生效 |
+
+保留的 dp 字面量：37 处**确无 Token 对应**的尺寸（6.dp 间距、10.dp 间距/内边距、14.dp、36.dp、84.dp、160.dp、280.dp、320.dp、360.dp、420.dp、6.dp 阴影等），未强行造 Token。
+
+补充测试：`IdentityContentTest` 5 例（加载/失败/内容/深色/320dp），补齐 identity 唯一缺失的 Compose 渲染覆盖。
+
+全量：**1241 tests / 0 失败 / 0 跳过**。
