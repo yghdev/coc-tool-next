@@ -7,6 +7,7 @@ import com.cocwar.next.domain.backup.BackupRepository
 import com.cocwar.next.domain.cloud.CloudConfigRepository
 import com.cocwar.next.domain.cloud.CloudOcrClient
 import com.cocwar.next.domain.cloud.CloudOcrService
+import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.repository.IdentityCommandRepository
 import com.cocwar.next.domain.repository.IdentityRepository
 import com.cocwar.next.domain.repository.MemberDetailRepository
@@ -99,4 +100,13 @@ abstract class RepositoryModule {
     abstract fun bindCloudConfigRepository(
         implementation: CloudConfigRepositoryImpl,
     ): CloudConfigRepository
+
+    // ---------------------------------------------------------------------
+    // M5 导出（PRD FR-3.6 / FR-8.4）：CSV 宽表数据源，只读
+    // ---------------------------------------------------------------------
+
+    /** 全量 / 单场 CSV 导出的数据读取实现（UI 只依赖 domain 接口）。 */
+    @Binds
+    @Singleton
+    abstract fun bindCsvExportRepository(implementation: CsvExportRepositoryImpl): CsvExportRepository
 }

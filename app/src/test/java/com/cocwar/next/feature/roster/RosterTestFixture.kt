@@ -333,6 +333,8 @@ internal class FakeBackupRepository : BackupRepository {
         return null
     }
 
+    override suspend fun currentLogicalHash(): String = "hash"
+
     override suspend fun countLocalEvents(): Int = 0
 
     override suspend fun exportBackup(output: OutputStream, appVersion: String): BackupExportResult =

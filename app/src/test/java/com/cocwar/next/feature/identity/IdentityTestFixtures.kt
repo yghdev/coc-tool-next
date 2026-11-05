@@ -307,6 +307,8 @@ internal class FakeIdentityBackupRepository(private val log: IdentityCallLog) : 
         return AutoBackupInfo(fileName = "pre_identity_test.zip", eventCount = 4, createdAt = IDENTITY_NOW)
     }
 
+    override suspend fun currentLogicalHash(): String = "hash"
+
     override suspend fun countLocalEvents(): Int = error("身份页测试不导出备份")
 
     override suspend fun exportBackup(output: OutputStream, appVersion: String): BackupExportResult =

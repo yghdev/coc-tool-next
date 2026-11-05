@@ -58,6 +58,14 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun countLocalEvents(): Int = warEventDao.countAll()
 
+    /**
+     * 当前全部业务内容的逻辑指纹（PRD 7.7 / FR-8.6）。
+     *
+     * 只做「读库 + 规范化 hash」：**不写文件、不记录导出、不更新 lastExport**，
+     * 因此调用它不会污染备份提醒的「上次导出」状态；空库也返回稳定 hash。
+     */
+    override suspend fun currentLogicalHash(): String = BackupLogicalHash.compute(loadContentRows())
+
     /** 导出四文件 ZIP（PRD 7.1 / FR-8.1）；行序按主键升序，同内容两次导出 hash 相同。 */
     override suspend fun exportBackup(output: OutputStream, appVersion: String): BackupExportResult {
         val content = buildExportContent(appVersion)
@@ -154,15 +162,18 @@ class BackupRepositoryImpl @Inject constructor(
         )
     }
 
+    /** 读取三表行模型：导出与「当前指纹」共用，保证两者是同一份业务内容。 */
+    private suspend fun loadContentRows(): BackupContent = BackupSnapshotMapper.toContent(
+        events = warEventDao.getAllOrdered(),
+        members = memberDao.getAllOrdered(),
+        warMembers = warMemberDao.getAllOrdered(),
+        attacks = attackDao.getAllOrdered(),
+        roster = rosterDao.getAllOrdered(),
+    )
+
     /** 构造导出内容：三表行模型 + meta（counts / logicalHash，PRD 7.3 / 7.7）。 */
     private suspend fun buildExportContent(appVersion: String): BackupContent {
-        val base = BackupSnapshotMapper.toContent(
-            events = warEventDao.getAllOrdered(),
-            members = memberDao.getAllOrdered(),
-            warMembers = warMemberDao.getAllOrdered(),
-            attacks = attackDao.getAllOrdered(),
-            roster = rosterDao.getAllOrdered(),
-        )
+        val base = loadContentRows()
         val meta = BackupMeta(
             formatVersion = CURRENT_BACKUP_FORMAT_VERSION,
             app = BACKUP_APP_ID,
