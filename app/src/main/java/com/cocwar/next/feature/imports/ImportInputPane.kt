@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.feature.imports.cloud.CloudCaptureSection
 
 /**
  * 通道输入态（PRD FR-1.1）：多行文本 / 读剪贴板 / 选择 CSV 文件 + 赛事类型。
@@ -41,6 +42,8 @@ internal fun ImportInputPane(
     onParseClicked: () -> Unit,
     onPasteClipboard: () -> Unit,
     onChooseFile: () -> Unit,
+    onCloudImport: () -> Unit = {},
+    cloudBusy: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -85,6 +88,9 @@ internal fun ImportInputPane(
                 Text(text = stringResource(R.string.imports_choose_file))
             }
         }
+
+        // M4 云端通道：截图会上传到用户配置的服务商，按钮与提示文案都强调这一点。
+        CloudCaptureSection(onCloudImport = onCloudImport, cloudBusy = cloudBusy)
 
         state.notice?.let { notice ->
             Text(

@@ -98,4 +98,35 @@
     <string name="imports_duplicate_message">看起来和「%1$s」是同一场（成员名重合 %2$d%%）。继续新建会让统计重复计算，是否仍然新建？</string>
     <string name="imports_duplicate_keep_new">仍然新建</string>
     <string name="imports_duplicate_cancel">取消</string>
+
+    <!-- 导入页 · 云端截图识别（M4；截图会上传到用户配置的服务商） -->
+    <string name="imports_cloud_action">从截图识别（云端）</string>
+    <string name="imports_cloud_hint">把游戏截图交给云端 OCR 识别；需要先在设置里配置供应商与 API Key。</string>
+    <string name="imports_cloud_privacy_title">上传截图到云端？</string>
+    <string name="imports_cloud_privacy_message">将把 %1$d 张截图上传到「%2$s」的模型 %3$s 做识别，仅用于本次导入。</string>
+    <string name="imports_cloud_privacy_roster_note">提示词会附带 %1$d 个在册名字，用于提高识别准确率。</string>
+    <string name="imports_cloud_privacy_confirm">上传并识别</string>
+    <string name="imports_cloud_privacy_cancel">取消</string>
+    <string name="imports_cloud_progress_decoding">正在准备截图…</string>
+    <string name="imports_cloud_progress_cropping">正在裁剪表格区域…</string>
+    <string name="imports_cloud_progress_uploading">正在上传并识别…</string>
+    <string name="imports_cloud_settings_title">需要先配置云端识别</string>
+    <string name="imports_cloud_settings_action">去设置</string>
+    <string name="imports_cloud_cancel">取消</string>
+    <string name="imports_cloud_error_no_profile">还没有配置云端 OCR 供应商，请先在设置中填写 Base URL、模型与 API Key。</string>
+    <string name="imports_cloud_error_no_api_key">还没有保存 API Key，请先在云端 OCR 设置中填写。</string>
+    <string name="imports_cloud_error_no_api_key_detail">还没有保存 API Key：%1$s。请先在云端 OCR 设置中填写。</string>
+    <string name="imports_cloud_error_too_many">一次最多识别 9 张截图。</string>
+    <string name="imports_cloud_error_empty_selection">没有选择截图。</string>
+    <string name="imports_cloud_error_image_unreadable">有截图无法读取，请换一张或重试。</string>
+    <string name="imports_cloud_error_network">网络请求失败，请检查网络后重试。</string>
+    <string name="imports_cloud_error_auth">API Key 无效或无权限，请检查设置。</string>
+    <string name="imports_cloud_error_http">服务商返回错误：%1$s</string>
+    <string name="imports_cloud_error_http_generic">服务商返回错误，请稍后重试。</string>
+    <string name="imports_cloud_error_invalid_response">服务商返回格式异常，请换模型后重试。</string>
+    <string name="imports_cloud_error_unsupported_protocol">该接口协议暂不支持。</string>
+    <string name="imports_cloud_error_unsupported_image">截图格式不受支持。</string>
+    <string name="imports_cloud_error_parse">识别结果无法解析为战报：%1$s</string>
+    <string name="imports_cloud_error_parse_generic">识别结果无法解析为战报，请重试。</string>
+    <string name="imports_cloud_error_unknown">云端识别失败，请重试。</string>
 </resources>
