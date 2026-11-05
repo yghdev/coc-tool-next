@@ -7,6 +7,17 @@
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+      Android 11+ 包可见性：未声明 <queries> 时 getLaunchIntentForPackage 对第三方包返回 null，
+      「启动游戏」会误判为未安装（PRD FR-11.3 的三个渠道包名）。
+    -->
+    <queries>
+        <package android:name="com.supercell.clashofclans" />
+        <package android:name="com.supercell.clashofclans.kunlun" />
+        <package android:name="com.tencent.tmgp.supercell.clashofclans" />
+    </queries>
+
+
     <application
         android:name=".app.WarToolApplication"
         android:allowBackup="false"
