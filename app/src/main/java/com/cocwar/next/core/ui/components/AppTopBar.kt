@@ -33,6 +33,8 @@ fun AppTopBar(
     modifier: Modifier = Modifier,
     onNavigateBack: (() -> Unit)? = null,
     backContentDescription: String = "返回",
+    /** 返回按钮是否可点；保存中/加载中禁用，避免重复离开（spec 9 Disabled）。 */
+    backEnabled: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
@@ -48,7 +50,7 @@ fun AppTopBar(
         navigationIcon = {
             if (onNavigateBack != null) {
                 // 图标本身 24dp，IconButton 提供 ≥48dp 触控区域。
-                IconButton(onClick = onNavigateBack) {
+                IconButton(onClick = onNavigateBack, enabled = backEnabled) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = backContentDescription,

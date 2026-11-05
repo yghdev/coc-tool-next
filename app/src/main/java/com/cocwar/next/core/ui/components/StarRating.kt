@@ -34,7 +34,7 @@ import kotlin.math.sin
  *   不允许只靠颜色让用户猜口径。
  *
  * @param stars 当前星数（0..maxStars，超出自动收敛）
- * @param maxStars 满分星数，默认 3
+ * @param maxStars 满分星数，默认 3；成员「本场总星数」为 6（两刀 × 3 星）
  * @param label 口径标签，例如「有效贡献」「原始攻击星数」
  * @param showCount 是否显示「x / max」数字文本
  */
@@ -47,7 +47,7 @@ fun StarRating(
     starSize: Dp = LocalCocWarSizes.current.starSize,
     showCount: Boolean = true,
 ) {
-    require(maxStars in 1..5) { "maxStars 必须在 1..5：$maxStars" }
+    require(maxStars in 1..6) { "maxStars 必须在 1..6：$maxStars" }
     val safeStars = stars.coerceIn(0, maxStars)
     val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current

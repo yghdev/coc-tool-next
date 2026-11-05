@@ -39,6 +39,8 @@ data class CocWarSizes(
     val iconSmall: Dp = 16.dp,
     /** 星数图标。 */
     val starSize: Dp = 18.dp,
+    /** 密集表格里的星数图标（成员表一行要放下 6 颗星）。 */
+    val starSizeCompact: Dp = 12.dp,
     /** 空/错误状态图标容器。 */
     val stateIconSize: Dp = 56.dp,
     /** 状态标签高度。 */
