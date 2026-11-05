@@ -102,6 +102,11 @@
     <string name="eventdetail_action_undo">撤销</string>
     <string name="eventdetail_snackbar_identity_corrected">已关联到「%1$s」</string>
     <string name="eventdetail_snackbar_identity_undone">已撤销身份纠正</string>
+    <string name="eventdetail_export_csv">导出 CSV</string>
+    <string name="eventdetail_snackbar_csv_copied">已复制 %1$d 行 CSV 到剪贴板</string>
+    <string name="eventdetail_error_export_not_loaded">战报尚未加载，无法导出</string>
+    <string name="eventdetail_error_export_not_found">战报不存在，无法导出</string>
+    <string name="eventdetail_error_export_failed">导出失败，请重试</string>
 
     <!-- 错误提示 -->
     <string name="eventdetail_error_blank_event_name">战报名不能为空</string>

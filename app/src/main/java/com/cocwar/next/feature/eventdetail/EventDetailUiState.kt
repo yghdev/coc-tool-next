@@ -107,6 +107,15 @@ sealed interface EventDetailError {
 
     data object InvalidDate : EventDetailError
 
+    /** 尚未通过 [load] 绑定战报就触发导出。 */
+    data object ExportNotLoaded : EventDetailError
+
+    /** 导出时战报已不存在（被删除或路由失效）。 */
+    data object ExportEventNotFound : EventDetailError
+
+    /** 导出读取/格式化失败；不携带任何 CSV/战报内容，避免日志泄露。 */
+    data object ExportFailed : EventDetailError
+
     /** 其他失败；[detail] 是异常信息（可能为空）。 */
     data class OperationFailed(val detail: String?) : EventDetailError
 }

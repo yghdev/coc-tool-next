@@ -1,5 +1,9 @@
 package com.cocwar.next.feature.eventdetail
 
+import com.cocwar.next.domain.export.CsvExportAttack
+import com.cocwar.next.domain.export.CsvExportEvent
+import com.cocwar.next.domain.export.CsvExportMember
+import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.Attack
 import com.cocwar.next.domain.model.LinkStatus
@@ -17,6 +21,7 @@ import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -182,11 +187,61 @@ internal class TestEnvironment(
     detail: WarEventDetail? = sampleDetail(),
     roster: List<RosterMember> = sampleRoster(),
     members: List<Member> = sampleMembers(),
+    csvEvents: Map<String, CsvExportEvent> = mapOf(EVENT_ID to csvExportEvent()),
 ) {
     val warEventRepository = FakeWarEventRepository(detail)
     val memberRepository = FakeMemberRepository(members)
     val rosterRepository = FakeRosterRepository(roster)
-    val viewModel = EventDetailViewModel(warEventRepository, memberRepository, rosterRepository)
+    val csvExportRepository = FakeCsvExportRepository(csvEvents)
+    val viewModel = EventDetailViewModel(
+        warEventRepository = warEventRepository,
+        memberRepository = memberRepository,
+        rosterRepository = rosterRepository,
+        csvExportRepository = csvExportRepository,
+    )
+}
+
+/** 单场 CSV 导出 fixture：与 FR-8.4 的 11 列契约一致的最小数据。 */
+internal fun csvExportEvent(
+    id: String = EVENT_ID,
+    name: String = "0261101",
+    type: WarType = WarType.WAR,
+    createdAt: Long = FIXED_CREATED_AT,
+    members: List<CsvExportMember> = listOf(
+        CsvExportMember(
+            rank = 1,
+            name = "余味",
+            role = Role.LEADER,
+            totalStars = 3,
+            attacks = listOf(CsvExportAttack(destruction = 100, opponentRank = 1)),
+        ),
+    ),
+): CsvExportEvent = CsvExportEvent(
+    id = id,
+    name = name,
+    type = type,
+    createdAt = createdAt,
+    members = members,
+)
+
+internal class FakeCsvExportRepository(
+    private val events: Map<String, CsvExportEvent> = mapOf(EVENT_ID to csvExportEvent()),
+) : CsvExportRepository {
+
+    val loadEventCalls = mutableListOf<String>()
+    var loadError: Exception? = null
+
+    /** 非空时 loadEvent 挂起等待，用于验证导出防重入。 */
+    var gate: CompletableDeferred<Unit>? = null
+
+    override suspend fun loadAllEvents(): List<CsvExportEvent> = events.values.toList()
+
+    override suspend fun loadEvent(eventId: String): CsvExportEvent? {
+        loadEventCalls += eventId
+        gate?.await()
+        loadError?.let { throw it }
+        return events[eventId]
+    }
 }
 
 internal class FakeWarEventRepository(initialDetail: WarEventDetail?) : WarEventRepository {

@@ -3,12 +3,15 @@ package com.cocwar.next.feature.eventdetail
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,12 +30,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 
@@ -57,7 +63,19 @@ fun EventDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     var dialog by remember { mutableStateOf<EventDetailDialog?>(null) }
+
+    // FR-3.6：ViewModel 只产出 CSV 文本；写剪贴板与提示都在界面层完成。
+    LaunchedEffect(viewModel, context, clipboard) {
+        viewModel.csvExports.collect { csv ->
+            clipboard.setText(AnnotatedString(csv))
+            val lineCount = csv.trimEnd('\n').lines().size
+            snackbarHostState.showSnackbar(
+                context.getString(R.string.eventdetail_snackbar_csv_copied, lineCount),
+            )
+        }
+    }
 
     LaunchedEffect(viewModel, context) {
         viewModel.events.collect { event ->
@@ -95,6 +113,7 @@ fun EventDetailScreen(
         onEditDate = { dialog = EventDetailDialog.PickDate },
         onOpenMemberActions = { row -> dialog = EventDetailDialog.MemberActions(row) },
         onEditAttack = { row, slot -> dialog = EventDetailDialog.EditAttack(row, slot) },
+        onExportCsv = viewModel::exportCsv,
         modifier = modifier,
     )
 
@@ -122,6 +141,7 @@ internal fun EventDetailContent(
     onOpenMemberActions: (EventMemberRow) -> Unit,
     onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
     modifier: Modifier = Modifier,
+    onExportCsv: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -158,6 +178,7 @@ internal fun EventDetailContent(
                 onEditDate = onEditDate,
                 onOpenMemberActions = onOpenMemberActions,
                 onEditAttack = onEditAttack,
+                onExportCsv = onExportCsv,
             )
         }
     }
@@ -171,6 +192,7 @@ private fun EventDetailBody(
     onEditDate: () -> Unit,
     onOpenMemberActions: (EventMemberRow) -> Unit,
     onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
+    onExportCsv: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -188,6 +210,18 @@ private fun EventDetailBody(
             )
         }
         item(key = "stats") { EventDetailStatsCard(stats = content.stats) }
+        item(key = "export") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                SecondaryButton(
+                    text = stringResource(R.string.eventdetail_export_csv),
+                    onClick = onExportCsv,
+                    leadingIcon = Icons.Outlined.Share,
+                )
+            }
+        }
         if (content.pendingCount > 0) {
             item(key = "pending") { PendingBanner(pendingCount = content.pendingCount) }
         }
@@ -239,6 +273,12 @@ private fun EventDetailError.asMessage(context: Context): String = when (this) {
         context.getString(R.string.eventdetail_error_attack_not_persisted)
     EventDetailError.InvalidDate ->
         context.getString(R.string.eventdetail_error_invalid_date)
+    EventDetailError.ExportNotLoaded ->
+        context.getString(R.string.eventdetail_error_export_not_loaded)
+    EventDetailError.ExportEventNotFound ->
+        context.getString(R.string.eventdetail_error_export_not_found)
+    EventDetailError.ExportFailed ->
+        context.getString(R.string.eventdetail_error_export_failed)
     is EventDetailError.OperationFailed -> detail
         ?.takeIf { it.isNotBlank() }
         ?.let { context.getString(R.string.eventdetail_error_operation_failed, it) }

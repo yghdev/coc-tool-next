@@ -2,6 +2,8 @@ package com.cocwar.next.feature.eventdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cocwar.next.domain.export.CsvExportFormatter
+import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.RosterMember
@@ -23,11 +25,16 @@ import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -48,6 +55,7 @@ class EventDetailViewModel @Inject constructor(
     private val warEventRepository: WarEventRepository,
     memberRepository: MemberRepository,
     rosterRepository: RosterRepository,
+    private val csvExportRepository: CsvExportRepository,
 ) : ViewModel() {
 
     private val eventId = MutableStateFlow<String?>(null)
@@ -56,6 +64,15 @@ class EventDetailViewModel @Inject constructor(
 
     /** 一次性事件：错误提示、身份纠正成功（带撤销快照）。 */
     val events: Flow<EventDetailUiEvent> = uiEvents.receiveAsFlow()
+
+    /** 单场 CSV 导出结果（FR-3.6）；界面负责写剪贴板，ViewModel 不碰 Android。 */
+    private val csvExportsFlow = MutableSharedFlow<String>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    val csvExports: SharedFlow<String> = csvExportsFlow.asSharedFlow()
+
+    private var exportJob: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<EventDetailUiState> = eventId
@@ -146,6 +163,42 @@ class EventDetailViewModel @Inject constructor(
             return
         }
         launchOperation { warEventRepository.updateAttack(attackId, destruction, opponentRank) }
+    }
+
+    // ------------------------------------------------------------------
+    // 单场 CSV 导出（FR-3.6）
+    // ------------------------------------------------------------------
+
+    /**
+     * 生成本场单事件 CSV 并通过 [csvExports] 交给界面复制到剪贴板。
+     *
+     * - 未加载战报 / 战报不存在 / 读取失败分别发可展示的错误事件；
+     * - 导出中再次点击不会重复读取（防重入）；协程取消时安全退出；
+     * - 错误事件不携带 CSV 内容或原始异常文本，避免泄露数据。
+     */
+    fun exportCsv() {
+        if (exportJob?.isActive == true) return
+        val currentId = eventId.value
+        if (currentId == null) {
+            emitError(EventDetailError.ExportNotLoaded)
+            return
+        }
+        exportJob = viewModelScope.launch {
+            try {
+                val exportEvent = csvExportRepository.loadEvent(currentId)
+                if (exportEvent == null) {
+                    emitError(EventDetailError.ExportEventNotFound)
+                    return@launch
+                }
+                csvExportsFlow.emit(CsvExportFormatter.formatSingle(exportEvent))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emitError(EventDetailError.ExportFailed)
+            } finally {
+                exportJob = null
+            }
+        }
     }
 
     // ------------------------------------------------------------------
