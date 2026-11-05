@@ -37,6 +37,17 @@
         android:theme="@style/Theme.CocWarTool"
         android:usesCleartextTraffic="false">
 
+        <!-- 截图目录的 content:// 出口：相册看不到私有文件，但识别/分享需要读它。 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- 悬浮球：specialUse 前台服务（Android 14+ 必须声明类型）。 -->
         <service
             android:name=".core.platform.overlay.FloatingBallService"

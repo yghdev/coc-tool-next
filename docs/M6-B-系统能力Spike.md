@@ -148,3 +148,21 @@
 Robolectric 的 legacy graphics 下 `Canvas.drawRect` **不写像素**，`getPixel` 恒为 0 —— 早期的合成图测试因此「假通过」（全 0 签名被当成完全重叠）。已把拼接与探测测试全部改为 `Bitmap.setPixel` 造图，现在能真正验证像素逻辑。
 
 全量：**1381 tests / 0 失败 / 0 跳过**（本轮新增 8：步长规划与闭环校正 5 + 列表探测 3）。
+
+---
+
+## 9. 打通「截屏 → 识别」（2026-11-05 收尾）
+
+**缺口**：截图存在应用私有目录，系统相册看不到，系统图片选择器也选不到 —— 滚动截屏的产物进不了 OCR 流程。
+
+**实现**：
+
+| 项 | 内容 |
+|---|---|
+| `res/xml/file_paths.xml` + `FileProvider` | 只暴露 `filesDir/screenshots/`，authority `${applicationId}.fileprovider`，`exported=false` + 临时读权限 |
+| `ScreenshotGallery.urisOf(fileNames)` | 转成 `content://` Uri；非法文件名/不存在自动跳过（含 `../` 路径穿越防护） |
+| `feature/imports/ScreenshotPickerDialog.kt` | 应用内选图弹窗：时间+大小、多选、上限与云端一致、空态引导 |
+| 导入页 | 新增「从截图图库选择」按钮 + 说明；选中后 `cloudViewModel.onImagesSelected(uris, type)` 走既有识别链路 |
+
+**测试**：新增 1 例（`urisOf` 只对真实文件生成 `content://` Uri、拒绝对不存在与 `../` 路径生成）。全量 **1382 tests / 0 失败**。
+

@@ -50,6 +50,7 @@ internal fun ImportInputPane(
     cloudBusy: Boolean = false,
     /** 分享一张截图给外部 AI（PRD FR-11.4）；与云端识别是两条不同路径。 */
     onShareScreenshot: () -> Unit = {},
+    onPickFromGallery: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -100,6 +101,21 @@ internal fun ImportInputPane(
 
         // M4 云端通道：截图会上传到用户配置的服务商，按钮与提示文案都强调这一点。
         CloudCaptureSection(onCloudImport = onCloudImport, cloudBusy = cloudBusy)
+
+        // 截图存在应用私有目录，系统相册选不到；这是进入识别链路的专用入口。
+        OutlinedButton(
+            onClick = onPickFromGallery,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
+        ) {
+            Text(text = stringResource(R.string.imports_pick_from_gallery))
+        }
+        Text(
+            text = stringResource(R.string.imports_pick_from_gallery_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         OutlinedButton(
             onClick = onShareScreenshot,

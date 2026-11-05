@@ -34,6 +34,14 @@ interface ScreenshotGallery {
 
     /** 给图片加载器用的绝对路径；文件名非法返回 null。 */
     fun absolutePath(fileName: String): String?
+
+    /**
+     * 转成可对外授权的 `content://` Uri（FileProvider）。
+     *
+     * 用途：把私有目录里的截图交给「导入 → 云端识别」或系统分享；
+     * 文件名非法或文件不存在时跳过。
+     */
+    fun urisOf(fileNames: List<String>): List<android.net.Uri>
 }
 
 @Singleton
@@ -61,6 +69,17 @@ class AndroidScreenshotGallery @Inject constructor(
             val dir = ScreenshotAccessibilityService.screenshotDirectory(context)
             runCatching { File(dir, fileName).takeIf { it.isFile }?.delete() }
         }
+    }
+
+    override fun urisOf(fileNames: List<String>): List<android.net.Uri> = fileNames.mapNotNull { name ->
+        val path = absolutePath(name) ?: return@mapNotNull null
+        runCatching {
+            androidx.core.content.FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                File(path),
+            )
+        }.getOrNull()
     }
 
     private companion object {

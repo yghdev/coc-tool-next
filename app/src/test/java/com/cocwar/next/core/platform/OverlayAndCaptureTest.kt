@@ -61,4 +61,18 @@ class OverlayAndCaptureTest {
         // 未开启无障碍时不能假装可用：调用方据此提示用户去开权限。
         assertEquals(null, ScreenshotAccessibilityService.instance)
     }
+
+    @Test
+    fun `gallery exposes screenshots as content uris for the import flow`() {
+        val gallery = com.cocwar.next.core.platform.capture.AndroidScreenshotGallery(context)
+        val dir = com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
+            .screenshotDirectory(context).apply { mkdirs() }
+        val file = java.io.File(dir, "shot_test.png").apply { writeBytes(ByteArray(8)) }
+
+        val uris = gallery.urisOf(listOf(file.name, "missing.png", "../escape.png"))
+
+        assertEquals(1, uris.size)
+        assertEquals("content", uris.first().scheme)
+        assertEquals("${context.packageName}.fileprovider", uris.first().authority)
+    }
 }

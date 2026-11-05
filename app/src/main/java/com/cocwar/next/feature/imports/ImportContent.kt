@@ -68,6 +68,7 @@ internal fun ImportContent(
     sourceImages: List<android.net.Uri> = emptyList(),
     /** 分享一张截图给外部 AI（FR-11.4）。 */
     onShareScreenshot: () -> Unit = {},
+    onPickFromGallery: () -> Unit = {},
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -97,6 +98,7 @@ internal fun ImportContent(
                 onCloudImport = onCloudImport,
                 cloudBusy = cloudBusy,
                 onShareScreenshot = onShareScreenshot,
+                onPickFromGallery = onPickFromGallery,
                 modifier = contentModifier,
             )
 

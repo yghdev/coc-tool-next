@@ -22,6 +22,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.cocwar.next.core.platform.capture.ScreenshotEntry
 import com.cocwar.next.feature.imports.cloud.CloudImportOverlays
 import com.cocwar.next.feature.imports.cloud.CloudImportUiState
 import com.cocwar.next.feature.imports.cloud.CloudImportViewModel
@@ -55,6 +58,12 @@ fun ImportScreen(
     val cloudState by cloudViewModel.state.collectAsStateWithLifecycle()
     val cloudSourceImages by cloudViewModel.sourceImages.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val gallery = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
+            .screenshotGallery()
+    }
+    var galleryEntries by remember { mutableStateOf(emptyList<ScreenshotEntry>()) }
+    var galleryDialogVisible by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -185,7 +194,30 @@ fun ImportScreen(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
             },
+            onPickFromGallery = {
+                scope.launch {
+                    galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
+                    galleryDialogVisible = true
+                }
+            },
         )
+
+        if (galleryDialogVisible) {
+            ScreenshotPickerDialog(
+                entries = galleryEntries,
+                maxSelection = MAX_CLOUD_IMAGES,
+                onConfirm = { fileNames ->
+                    galleryDialogVisible = false
+                    scope.launch {
+                        val uris = withContext(Dispatchers.IO) {
+                            gallery.urisOf(fileNames)
+                        }
+                        if (uris.isNotEmpty()) cloudViewModel.onImagesSelected(uris, state.type)
+                    }
+                },
+                onDismiss = { galleryDialogVisible = false },
+            )
+        }
 
         CloudImportOverlays(
             state = cloudState,
