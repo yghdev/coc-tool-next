@@ -228,4 +228,16 @@ class CloudCsvBuilderTest {
         assertTrue("含全角逗号名字必须能被现有解析器接受：${parsed.issues}", parsed.draft != null)
         assertEquals("小样，我就这样", parsed.draft!!.rows.single().rawName)
     }
+
+    @Test
+    fun `花名册名字含全角逗号时可被批量解析器还原`() {
+        val csv = CloudCsvBuilder.rosterCsv(
+            listOf(CloudRosterRow("小样，我就这样", Role.ELDER)),
+        )
+        assertEquals("名字,职位\n\"小样，我就这样\",长老\n", csv)
+        val parsed = RosterBatchParser.parse(csv)
+        assertEquals(listOf("小样，我就这样"), parsed.entries.map { it.name })
+        assertEquals(listOf(Role.ELDER), parsed.entries.map { it.role })
+        assertTrue(parsed.errors.isEmpty())
+    }
 }

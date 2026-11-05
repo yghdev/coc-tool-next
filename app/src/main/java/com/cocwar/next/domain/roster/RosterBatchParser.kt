@@ -29,6 +29,48 @@ object RosterBatchParser {
     /** 列分隔符：半角逗号是契约写法；全角逗号是中文输入法的常见脏输入。 */
     private val COLUMN_SEPARATOR = Regex("[,，]")
 
+    /**
+     * 按列切分，兼容 RFC 4180 引号：
+     * - 引号内的半角/全角逗号、引号不参与分列（名字可含逗号）；
+     * - 引号外仍兼容中文输入法的全角逗号；
+     * - 引号未闭合时回退到简单分隔，保持旧脏输入行为（不抛异常）。
+     */
+    private fun splitCells(line: String): List<String> {
+        if ('"' !in line) return line.split(COLUMN_SEPARATOR).map { it.trim() }
+        val cells = ArrayList<String>()
+        val current = StringBuilder()
+        var inQuotes = false
+        var index = 0
+        while (index < line.length) {
+            val ch = line[index]
+            when {
+                inQuotes -> {
+                    if (ch == '"') {
+                        if (index + 1 < line.length && line[index + 1] == '"') {
+                            current.append('"')
+                            index++
+                        } else {
+                            inQuotes = false
+                        }
+                    } else {
+                        current.append(ch)
+                    }
+                }
+                ch == '"' && current.isEmpty() -> inQuotes = true
+                ch == '"' -> current.append(ch)
+                ch == ',' || ch == '，' -> {
+                    cells += current.toString()
+                    current.clear()
+                }
+                else -> current.append(ch)
+            }
+            index++
+        }
+        if (inQuotes) return line.split(COLUMN_SEPARATOR).map { it.trim() }
+        cells += current.toString()
+        return cells.map { it.trim() }
+    }
+
     /** 名字列表头变体。 */
     private val NAME_HEADERS = setOf(
         "名字", "名称", "昵称", "姓名", "成员名", "玩家名", "玩家昵称",
@@ -55,7 +97,7 @@ object RosterBatchParser {
                 val line = rawLine.trim()
                 if (line.isEmpty() || isFence(line)) return@forEachIndexed
 
-                val cells = line.split(COLUMN_SEPARATOR).map { it.trim() }
+                val cells = splitCells(line)
                 if (isHeader(cells)) return@forEachIndexed
 
                 val name = cells.firstOrNull().orEmpty()

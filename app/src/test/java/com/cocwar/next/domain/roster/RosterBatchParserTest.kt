@@ -201,4 +201,13 @@ class RosterBatchParserTest {
         assertEquals(listOf(Role.MEMBER, Role.MEMBER), result.entries.map { it.role })
         assertTrue(result.warnings.isEmpty())
     }
+
+    @Test
+    fun `引号内中文逗号保留在名字中且职位正常`() {
+        val result = RosterBatchParser.parse("\"小样，我就这样\",长老\n\"A,B\",首领\n普通成员,成员")
+
+        assertEquals(listOf("小样，我就这样", "A,B", "普通成员"), result.entries.map { it.name })
+        assertEquals(listOf(Role.ELDER, Role.LEADER, Role.MEMBER), result.entries.map { it.role })
+        assertTrue(result.errors.isEmpty())
+    }
 }
