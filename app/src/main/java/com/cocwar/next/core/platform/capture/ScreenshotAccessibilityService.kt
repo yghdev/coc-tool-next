@@ -81,9 +81,11 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         val bitmap = Bitmap.wrapHardwareBuffer(buffer, colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
             ?: return false
         val dir = screenshotDirectory(this).apply { mkdirs() }
-        val file = File(dir, "shot_${System.currentTimeMillis()}.png")
+        // 用 JPEG 而不是 PNG：PNG 无损，纯色界面 290KB、色彩丰富的游戏画面能到 5MB+，
+        // 体积差 20 倍且无收益（OCR 与看图都不需要无损）。
+        val file = File(dir, "shot_${System.currentTimeMillis()}.jpg")
         FileOutputStream(file).use { output ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+            bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
         }
         bitmap.recycle()
         true
@@ -95,6 +97,9 @@ class ScreenshotAccessibilityService : AccessibilityService() {
             File(context.filesDir, DIRECTORY_NAME)
 
         const val DIRECTORY_NAME = "screenshots"
+
+        /** JPEG 质量：截图交给 OCR/看图，90 足够且体积约为 PNG 的 1/10。 */
+        private const val JPEG_QUALITY = 90
 
         /** 服务连接后由系统实例化；未开启无障碍时恒为 null。 */
         @Volatile

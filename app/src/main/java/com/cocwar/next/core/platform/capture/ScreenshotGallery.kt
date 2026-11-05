@@ -44,7 +44,7 @@ class AndroidScreenshotGallery @Inject constructor(
     override suspend fun list(): List<ScreenshotEntry> = withContext(Dispatchers.IO) {
         val dir = ScreenshotAccessibilityService.screenshotDirectory(context)
         dir.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".png", ignoreCase = true) }
+            ?.filter { it.isFile && SUPPORTED_EXTENSIONS.any { ext -> it.name.endsWith(ext, true) } }
             ?.map { file ->
                 ScreenshotEntry(
                     fileName = file.name,
@@ -61,6 +61,11 @@ class AndroidScreenshotGallery @Inject constructor(
             val dir = ScreenshotAccessibilityService.screenshotDirectory(context)
             runCatching { File(dir, fileName).takeIf { it.isFile }?.delete() }
         }
+    }
+
+    private companion object {
+        /** 老版本存 PNG，新版本存 JPEG；两种都要能看图。 */
+        val SUPPORTED_EXTENSIONS = listOf(".png", ".jpg", ".jpeg")
     }
 
     override fun absolutePath(fileName: String): String? {

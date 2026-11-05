@@ -21,4 +21,5 @@
     <string name="settings_capture_open_settings">打开系统无障碍设置</string>
     <string name="settings_capture_test">测试截屏（保存到应用目录）</string>
     <string name="settings_gallery_entry">截图图库</string>
+    <string name="capture_running">正在截屏…</string>
 </resources>

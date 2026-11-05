@@ -45,6 +45,8 @@ class FloatingBallService : Service() {
     private var downAt = 0L
     private var dragging = false
     private var longPressSent = false
+    private var hudView: View? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate() {
         super.onCreate()
@@ -60,6 +62,9 @@ class FloatingBallService : Service() {
     override fun onDestroy() {
         ball?.let { view -> runCatching { windowManager.removeView(view) } }
         ball = null
+        hudView?.let { runCatching { windowManager.removeView(it) } }
+        hudView = null
+        mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
         super.onDestroy()
     }
 
@@ -162,18 +167,69 @@ class FloatingBallService : Service() {
     }
 
     private fun captureScreenshot() {
-        ScreenshotAccessibilityService.instance?.capture { result ->
-            val text = if (result) {
-                getString(R.string.capture_result_ok)
-            } else {
-                getString(R.string.capture_result_failed)
+        val service = ScreenshotAccessibilityService.instance
+        if (service == null) {
+            showHud(getString(R.string.capture_service_disabled))
+            return
+        }
+        showHud(getString(R.string.capture_running))
+        service.capture { ok ->
+            showHud(
+                getString(
+                    if (ok) R.string.capture_result_ok else R.string.capture_result_failed,
+                ),
+            )
+        }
+    }
+
+    /**
+     * 在当前屏幕顶部短暂显示一行提示。
+     *
+     * 不用 Toast：应用在后台时（用户在游戏里）Toast 在 Android 12+ / 部分 ROM 会被抑制，
+     * 用户看不到「已截屏」。我们本来就有悬浮窗权限，用自己的 overlay 保证一定能看到。
+     */
+    private fun showHud(message: String) {
+        if (!Settings.canDrawOverlays(this)) return
+        mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
+        hudView?.let { runCatching { windowManager.removeView(it) } }
+
+        val density = resources.displayMetrics.density
+        val view = TextView(this).apply {
+            text = message
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(
+                (HUD_PADDING_DP * density).roundToInt(),
+                (HUD_PADDING_DP * density).roundToInt() / 2,
+                (HUD_PADDING_DP * density).roundToInt(),
+                (HUD_PADDING_DP * density).roundToInt() / 2,
+            )
+            background = GradientDrawable().apply {
+                cornerRadius = HUD_RADIUS_DP * density
+                setColor(0xE6202722.toInt())
             }
-            android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
-        } ?: android.widget.Toast.makeText(
-            this,
-            getString(R.string.capture_service_disabled),
-            android.widget.Toast.LENGTH_SHORT,
-        ).show()
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = (HUD_TOP_DP * density).roundToInt()
+        }
+        runCatching {
+            windowManager.addView(view, params)
+            hudView = view
+            mainHandler.postAtTime(
+                { hudView?.let { runCatching { windowManager.removeView(it) } }; hudView = null },
+                HUD_TOKEN,
+                android.os.SystemClock.uptimeMillis() + HUD_DURATION_MS,
+            )
+        }
     }
 
     private fun buildNotification(): Notification {
@@ -205,5 +261,11 @@ class FloatingBallService : Service() {
 
         /** 与应用主色一致（`Color.kt` 的 Primary #315C49）。 */
         const val OVERLAY_COLOR = 0xFF315C49.toInt()
+
+        const val HUD_PADDING_DP = 12
+        const val HUD_RADIUS_DP = 8f
+        const val HUD_TOP_DP = 96
+        const val HUD_DURATION_MS = 1_600L
+        const val HUD_TOKEN = "hud"
     }
 }
