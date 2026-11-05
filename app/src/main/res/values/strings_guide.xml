@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  使用说明页文案（PRD FR-12 / 12.2）。
+  正文来自 domain `GuideContent`，这里只放页面框架与设置入口的 UI 文案，避免正文重复维护。
+-->
+<resources>
+    <!-- 使用说明页 -->
+    <string name="guide_title">使用说明</string>
+
+    <!-- 设置页入口（放在「关于」区块上方；FR-12.1：全应用唯一入口） -->
+    <string name="settings_guide_section">帮助</string>
+    <string name="settings_guide_title">使用说明</string>
+    <string name="settings_guide_description">功能说明、字段释义与统计口径</string>
+</resources>
