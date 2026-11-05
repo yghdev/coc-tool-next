@@ -241,7 +241,8 @@ class BackupRepositoryImpl @Inject constructor(
             .toLongOrNull()
             ?: 0L
 
-    private companion object {
+    // 可见性为 internal：存储信息（M6 / FR-8.7）需要复用同一个备份目录常量，避免两处拼路径漂移。
+    internal companion object {
         /** meta.json 的生成端标识（PRD 7.3）。 */
         const val BACKUP_APP_ID: String = "coc-war-tool"
 

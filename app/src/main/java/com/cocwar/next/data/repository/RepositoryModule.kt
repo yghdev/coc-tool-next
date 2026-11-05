@@ -3,6 +3,7 @@ package com.cocwar.next.data.repository
 import com.cocwar.next.data.cloud.CloudConfigRepositoryImpl
 import com.cocwar.next.data.cloud.CloudOcrClientImpl
 import com.cocwar.next.data.cloud.CloudOcrServiceImpl
+import com.cocwar.next.data.storage.StorageInfoRepositoryImpl
 import com.cocwar.next.domain.backup.BackupRepository
 import com.cocwar.next.domain.cloud.CloudConfigRepository
 import com.cocwar.next.domain.cloud.CloudOcrClient
@@ -16,6 +17,7 @@ import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
+import com.cocwar.next.domain.storage.StorageInfoRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -109,4 +111,15 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCsvExportRepository(implementation: CsvExportRepositoryImpl): CsvExportRepository
+
+    // ---------------------------------------------------------------------
+    // M6 存储信息（PRD FR-8.7）：本地数据库 / 备份目录 / 截图图库占用，只读
+    // ---------------------------------------------------------------------
+
+    /** 存储信息只读实现（UI 只显示数字，不接触 File/数据库路径）。 */
+    @Binds
+    @Singleton
+    abstract fun bindStorageInfoRepository(
+        implementation: StorageInfoRepositoryImpl,
+    ): StorageInfoRepository
 }
