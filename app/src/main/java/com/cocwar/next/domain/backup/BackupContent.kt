@@ -126,6 +126,13 @@ data class BackupMeta(
  * （PRD FR-8.2「备份中未包含任何战报数据」）——该判断由 BackupReader 返回
  * EMPTY_EVENTS_CSV 保证，不在本模型重复约束。
  */
+/** 迁移时被整场跳过的战报（PRD 第 10 章：异常数据不阻断导入，但要如实告知）。 */
+data class SkippedEvent(
+    val eventKey: String,
+    val eventName: String?,
+    val reason: String,
+)
+
 data class BackupContent(
     val events: List<EventsCsvRow>,
     val members: List<MembersCsvRow>,
@@ -135,6 +142,8 @@ data class BackupContent(
     val formatVersionWarning: String? = null,
     /** 迁移时做过的规范化（轮次重排 / 排名重排），导入后展示给用户。 */
     val repairs: List<BackupRepair> = emptyList(),
+    /** 因数据异常被整场跳过的战报；非空时导入前必须让用户确认。 */
+    val skippedEvents: List<SkippedEvent> = emptyList(),
 ) {
     init {
         require(events.map { it.eventKey }.distinct().size == events.size) {

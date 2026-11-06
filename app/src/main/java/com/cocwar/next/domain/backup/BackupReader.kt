@@ -120,15 +120,37 @@ object BackupReader {
     private fun buildContent(entries: Map<String, ByteArray>): BackupParseOutcome {
         val warnings = mutableListOf<String>()
 
+        val meta = entries[BackupWriter.ENTRY_META]?.let { bytes ->
+            decodeUtf8(bytes)?.let(BackupMetaCodec::decodeOrNull)
+        }
+        // 只有历史/外来备份才启用「容错 + 整场跳过」：自家 v1 备份出现这些异常说明文件已损坏，
+        // 明确报错比悄悄少导入几场更安全（PRD 第 10 章只要求历史迁移兼容）。
+        val historicalFormat = (meta?.formatVersion ?: 1) > 1
+        val tolerant = historicalFormat
+
         val eventsBytes = entries[BackupWriter.ENTRY_EVENTS]
             ?: return failure(
                 BackupFailureReason.MISSING_EVENTS_CSV,
                 "备份中缺少 events.csv：这不是本工具的备份文件（PRD 7.1）",
             )
-        val eventsResult = decodeTable(eventsBytes, BackupWriter.ENTRY_EVENTS, warnings, BackupCsvCodec::decodeEvents)
+        val eventsResult = decodeTable(
+            eventsBytes,
+            BackupWriter.ENTRY_EVENTS,
+            warnings,
+            { text -> BackupCsvCodec.decodeEvents(text, tolerant = tolerant) },
+        )
             ?: return failure(BackupFailureReason.INVALID_CSV, "events.csv 不是合法的 UTF-8 文本")
         eventsResult.error?.let { message ->
             return failure(BackupFailureReason.INVALID_CSV, "events.csv 解析失败：$message")
+        }
+        val skipped = linkedMapOf<String, SkippedEvent>()
+        eventsResult.rowErrors.forEach { rowError ->
+            val key = rowError.eventKey
+            if (key != null) {
+                skipped[key] = SkippedEvent(key, null, "events.csv 该行无法解析：${rowError.message}")
+            } else {
+                warnings += "events.csv：${rowError.message}"
+            }
         }
         val events = eventsResult.rows
         if (events.isEmpty()) {
@@ -146,26 +168,34 @@ object BackupReader {
         }
 
         val membersResult = entries[BackupWriter.ENTRY_MEMBERS]?.let { bytes ->
-            decodeTable(bytes, BackupWriter.ENTRY_MEMBERS, warnings, BackupCsvCodec::decodeMembers)
+            decodeTable(bytes, BackupWriter.ENTRY_MEMBERS, warnings) { text ->
+                BackupCsvCodec.decodeMembers(text, tolerant = tolerant)
+            }
                 ?: return failure(BackupFailureReason.INVALID_CSV, "members.csv 不是合法的 UTF-8 文本")
         }
         membersResult?.error?.let { message ->
             return failure(BackupFailureReason.INVALID_CSV, "members.csv 解析失败：$message")
         }
+        membersResult?.rowErrors?.forEach { rowError ->
+            val key = rowError.eventKey ?: return@forEach
+            skipped.putIfAbsent(key, SkippedEvent(key, null, "该场成员行无法解析：${rowError.message}"))
+        }
         val members = membersResult?.rows.orEmpty()
 
         val rosterResult = entries[BackupWriter.ENTRY_ROSTER]?.let { bytes ->
-            decodeTable(bytes, BackupWriter.ENTRY_ROSTER, warnings, BackupCsvCodec::decodeRoster)
+            decodeTable(bytes, BackupWriter.ENTRY_ROSTER, warnings) { text ->
+                BackupCsvCodec.decodeRoster(text, tolerant = tolerant)
+            }
                 ?: return failure(BackupFailureReason.INVALID_CSV, "roster.csv 不是合法的 UTF-8 文本")
         }
         rosterResult?.error?.let { message ->
             return failure(BackupFailureReason.INVALID_CSV, "roster.csv 解析失败：$message")
         }
+        rosterResult?.rowErrors?.forEach { rowError ->
+            warnings += "roster.csv：${rowError.message}（该行已跳过）"
+        }
         val roster = rosterResult?.rows.orEmpty()
 
-        val meta = entries[BackupWriter.ENTRY_META]?.let { bytes ->
-            decodeUtf8(bytes)?.let(BackupMetaCodec::decodeOrNull)
-        }
         val formatVersionWarning = meta?.takeIf { it.formatVersion > CURRENT_BACKUP_FORMAT_VERSION }?.let { highVersion ->
             "该备份由更新版本生成（formatVersion=${highVersion.formatVersion} > 当前 $CURRENT_BACKUP_FORMAT_VERSION），" +
                 "可能有内容无法还原（PRD 7.3）"
@@ -180,7 +210,6 @@ object BackupReader {
         }
 
         // 历史数据规范化（PRD 第 10 章）：联赛轮次按创建时间重排、场内排名按行序重排。
-        val historicalFormat = (meta?.formatVersion ?: 1) > 1
         val normalized = BackupNormalizer.normalize(
             events = events,
             members = members,
@@ -189,18 +218,52 @@ object BackupReader {
         val finalEvents = normalized.events
         val finalMembers = normalized.members
 
-        validateMembers(finalEvents, finalMembers)?.let { message ->
-            return failure(BackupFailureReason.INVALID_CSV, message)
+        // 逐场校验：异常场次整场跳过（半场数据会污染参战率等口径），其余正常导入。
+        val eventProblems = collectEventProblems(
+            events = finalEvents,
+            members = finalMembers,
+            requireMembers = finalMembers.isNotEmpty(),
+        )
+        if (!historicalFormat) {
+            val unknownRefs = finalMembers.map { it.eventKey }.distinct() - finalEvents.map { it.eventKey }.toSet()
+            if (unknownRefs.isNotEmpty()) {
+                return failure(
+                    BackupFailureReason.INVALID_CSV,
+                    "members.csv 引用了不存在的事件ID：${unknownRefs.first()}（PRD 7.2）",
+                )
+            }
+        }
+        if (!historicalFormat && eventProblems.isNotEmpty()) {
+            val (firstKey, firstReason) = eventProblems.entries.first()
+            return failure(BackupFailureReason.INVALID_CSV, "事件 $firstKey：$firstReason")
+        }
+        eventProblems.forEach { (eventKey, reason) ->
+            skipped.putIfAbsent(eventKey, SkippedEvent(eventKey, null, reason))
+        }
+        val keptEvents = finalEvents.filterNot { it.eventKey in skipped }
+        val keptKeys = keptEvents.map { it.eventKey }.toSet()
+        val keptMembers = finalMembers.filter { it.eventKey in keptKeys }
+        if (keptEvents.isEmpty()) {
+            return failure(
+                BackupFailureReason.EMPTY_EVENTS_CSV,
+                "备份中 ${finalEvents.size} 场战报全部存在数据异常，没有可导入的内容",
+            )
+        }
+
+        val nameByKey = finalEvents.associate { it.eventKey to it.eventName }
+        val enrichedSkips = skipped.values.map { skip ->
+            if (skip.eventName != null) skip else skip.copy(eventName = nameByKey[skip.eventKey])
         }
 
         val content = try {
             BackupContent(
-                events = finalEvents,
-                members = finalMembers,
+                events = keptEvents,
+                members = keptMembers,
                 roster = roster,
                 meta = meta,
                 formatVersionWarning = formatVersionWarning,
                 repairs = normalized.repairs,
+                skippedEvents = enrichedSkips,
             )
         } catch (e: IllegalArgumentException) {
             return failure(BackupFailureReason.INVALID_CSV, "备份内容不合法：${e.message}")
@@ -221,28 +284,53 @@ object BackupReader {
         return result
     }
 
-    /** 跨行校验（PRD 7.2 / FR-1.3）；返回 null 表示通过。 */
-    private fun validateMembers(events: List<EventsCsvRow>, members: List<MembersCsvRow>): String? {
-        val eventTypes = events.associate { it.eventKey to it.type }
-        val rankKeys = HashSet<Pair<String, Int>>()
+    /**
+     * 逐场校验（PRD 7.2 / FR-1.3）：返回「事件key → 跳过原因」。
+     *
+     * 一场里只要有一处说不通就整场跳过：半场数据会让参战率、场均星数等口径失真。
+     */
+    private fun collectEventProblems(
+        events: List<EventsCsvRow>,
+        members: List<MembersCsvRow>,
+        requireMembers: Boolean,
+    ): Map<String, String> {
+        val problems = linkedMapOf<String, String>()
+        val typeByKey = events.associate { it.eventKey to it.type }
+        val seenRanks = HashSet<Pair<String, Int>>()
+        val membersByEvent = members.groupBy { it.eventKey }
+
         for (member in members) {
-            val type = eventTypes[member.eventKey]
-                ?: return "members.csv 引用了不存在的事件ID：${member.eventKey}（PRD 7.2）"
-            if (!rankKeys.add(member.eventKey to member.rank)) {
-                return "members.csv 同一场排名重复：事件 ${member.eventKey}，排名 ${member.rank}（PRD 7.2）"
+            val type = typeByKey[member.eventKey] ?: continue
+            if (!seenRanks.add(member.eventKey to member.rank)) {
+                problems.putIfAbsent(
+                    member.eventKey,
+                    "同一场内排名重复（排名 ${member.rank}）",
+                )
             }
-            when (type) {
+            val slotProblem = when (type) {
                 WarType.WAR -> if (member.attack1 == null || member.attack2 == null) {
-                    return "部落战成员必须有两个进攻槽位（空刀占位 0）：" +
-                        "事件 ${member.eventKey} 排名 ${member.rank}（PRD FR-1.3）"
+                    "部落战成员缺少进攻槽位（排名 ${member.rank}）"
+                } else {
+                    null
                 }
                 WarType.LEAGUE -> if (member.attack1 == null || member.attack2 != null) {
-                    return "联赛成员只能有一个进攻槽位：" +
-                        "事件 ${member.eventKey} 排名 ${member.rank}（PRD FR-1.3）"
+                    "联赛成员进攻槽位不符（排名 ${member.rank}）"
+                } else {
+                    null
+                }
+            }
+            slotProblem?.let { problems.putIfAbsent(member.eventKey, it) }
+        }
+        // members.csv 本身可以整份缺失（PRD 7.1 允许只导入 events），
+        // 只有「文件里有成员数据、却完全没有这一场」才算异常。
+        if (requireMembers) {
+            for (event in events) {
+                if (membersByEvent[event.eventKey].isNullOrEmpty()) {
+                    problems.putIfAbsent(event.eventKey, "该场没有任何成员数据")
                 }
             }
         }
-        return null
+        return problems
     }
 
     private fun decodeUtf8(bytes: ByteArray): String? = runCatching {

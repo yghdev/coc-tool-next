@@ -24,10 +24,20 @@ import com.cocwar.next.domain.model.WarType
  *
  * 任何一行不合格都返回 `error != null` 且 `rows` 为空——失败不返回半份数据。
  */
+/** 行级解析错误（容错模式下不中断整表，交给上层按「整场跳过」处理）。 */
+data class CsvRowError(
+    val rowNumber: Int,
+    /** 尽可能从该行第 1 列取的 事件ID；取不到为 null。 */
+    val eventKey: String?,
+    val message: String,
+)
+
 data class CsvDecodeResult<T>(
     val rows: List<T>,
     val warnings: List<String> = emptyList(),
     val error: String? = null,
+    /** 容错模式下被跳过的行（PRD 第 10 章历史迁移：不让一行坏数据堵死整份备份）。 */
+    val rowErrors: List<CsvRowError> = emptyList(),
 ) {
     init {
         require(error == null || rows.isEmpty()) { "解码失败时不得返回任何行（不产出半份数据）" }
@@ -72,14 +82,14 @@ object BackupCsvCodec {
     // 解码
     // ---------------------------------------------------------------------
 
-    fun decodeEvents(text: String): CsvDecodeResult<EventsCsvRow> =
-        decodeTable(text, EVENTS_HEADER, EVENTS_MIN_COLUMNS, { emptyList() }, ::parseEvent)
+    fun decodeEvents(text: String, tolerant: Boolean = false): CsvDecodeResult<EventsCsvRow> =
+        decodeTable(text, EVENTS_HEADER, EVENTS_MIN_COLUMNS, { emptyList() }, tolerant, ::parseEvent)
 
-    fun decodeMembers(text: String): CsvDecodeResult<MembersCsvRow> =
-        decodeTable(text, MEMBERS_HEADER, MEMBERS_MIN_COLUMNS, ::warningsForMembers, ::parseMember)
+    fun decodeMembers(text: String, tolerant: Boolean = false): CsvDecodeResult<MembersCsvRow> =
+        decodeTable(text, MEMBERS_HEADER, MEMBERS_MIN_COLUMNS, ::warningsForMembers, tolerant, ::parseMember)
 
-    fun decodeRoster(text: String): CsvDecodeResult<RosterCsvRow> =
-        decodeTable(text, ROSTER_HEADER, ROSTER_MIN_COLUMNS, ::warningsForRoster, ::parseRoster)
+    fun decodeRoster(text: String, tolerant: Boolean = false): CsvDecodeResult<RosterCsvRow> =
+        decodeTable(text, ROSTER_HEADER, ROSTER_MIN_COLUMNS, ::warningsForRoster, tolerant, ::parseRoster)
 
     // ---------------------------------------------------------------------
     // 三表字段（编码与 logicalHash 共用；PRD 7.2 列序 / 7.7 全部列）
@@ -135,6 +145,7 @@ object BackupCsvCodec {
         header: List<String>,
         minColumns: Int,
         warningsForColumns: (Int) -> List<String>,
+        tolerant: Boolean,
         parse: (cells: List<String>, dataRowNumber: Int) -> T,
     ): CsvDecodeResult<T> {
         val records = (
@@ -148,27 +159,40 @@ object BackupCsvCodec {
 
         val start = if (records.first().firstOrNull() == header.first()) 1 else 0
         val rows = ArrayList<T>(records.size)
+        val rowErrors = ArrayList<CsvRowError>()
         for (index in start until records.size) {
             val cells = records[index]
             val dataRowNumber = index - start + 1
             if (cells.size < minColumns) {
-                return CsvDecodeResult(
-                    emptyList(),
-                    emptyList(),
-                    "第 $dataRowNumber 行数据列数不足：${cells.size} < $minColumns（PRD 7.2）",
-                )
+                val message = "第 $dataRowNumber 行数据列数不足：${cells.size} < $minColumns（PRD 7.2）"
+                if (!tolerant) return CsvDecodeResult(emptyList(), emptyList(), message)
+                rowErrors += CsvRowError(dataRowNumber, cells.firstOrNull()?.takeIf { it.isNotBlank() }, message)
+                continue
             }
             val row = try {
                 parse(cells, dataRowNumber)
             } catch (e: CsvRowException) {
-                return CsvDecodeResult(emptyList(), emptyList(), e.message)
+                if (!tolerant) return CsvDecodeResult(emptyList(), emptyList(), e.message)
+                rowErrors += CsvRowError(
+                    dataRowNumber,
+                    cells.firstOrNull()?.takeIf { it.isNotBlank() },
+                    e.message.orEmpty(),
+                )
+                continue
             } catch (e: IllegalArgumentException) {
-                return CsvDecodeResult(emptyList(), emptyList(), "第 $dataRowNumber 行数据不合法：${e.message}")
+                val message = "第 $dataRowNumber 行数据不合法：${e.message}"
+                if (!tolerant) return CsvDecodeResult(emptyList(), emptyList(), message)
+                rowErrors += CsvRowError(
+                    dataRowNumber,
+                    cells.firstOrNull()?.takeIf { it.isNotBlank() },
+                    message,
+                )
+                continue
             }
             rows.add(row)
         }
         val warnings = if (start < records.size) warningsForColumns(records[start].size) else emptyList()
-        return CsvDecodeResult(rows, warnings, null)
+        return CsvDecodeResult(rows, warnings, null, rowErrors)
     }
 
     // ---------------------------------------------------------------------
