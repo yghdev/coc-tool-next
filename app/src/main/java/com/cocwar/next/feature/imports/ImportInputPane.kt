@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.domain.model.WarType
-import com.cocwar.next.feature.imports.cloud.CloudCaptureSection
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import androidx.compose.ui.platform.LocalConfiguration
@@ -50,7 +49,7 @@ internal fun ImportInputPane(
     cloudBusy: Boolean = false,
     /** 分享一张截图给外部 AI（PRD FR-11.4）；与云端识别是两条不同路径。 */
     onShareScreenshot: () -> Unit = {},
-    onPickFromGallery: () -> Unit = {},
+    onScreenshotImport: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -99,34 +98,25 @@ internal fun ImportInputPane(
             }
         }
 
-        // M4 云端通道：截图会上传到用户配置的服务商，按钮与提示文案都强调这一点。
-        CloudCaptureSection(onCloudImport = onCloudImport, cloudBusy = cloudBusy)
-
-        // 截图存在应用私有目录，系统相册选不到；这是进入识别链路的专用入口。
+        // 截图来源一共有三种（应用内图库 / 系统相册 / 分享给外部 AI），
+        // 但对用户是同一件事；合成一个入口，二级再选来源，避免三个并排按钮互相干扰。
         OutlinedButton(
-            onClick = onPickFromGallery,
+            onClick = onScreenshotImport,
+            enabled = !cloudBusy,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
         ) {
-            Text(text = stringResource(R.string.imports_pick_from_gallery))
+            Text(
+                text = if (cloudBusy) {
+                    stringResource(R.string.imports_screenshot_import_busy)
+                } else {
+                    stringResource(R.string.imports_screenshot_import)
+                },
+            )
         }
         Text(
-            text = stringResource(R.string.imports_pick_from_gallery_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        OutlinedButton(
-            onClick = onShareScreenshot,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-        ) {
-            Text(text = stringResource(R.string.imports_share_screenshot))
-        }
-        Text(
-            text = stringResource(R.string.imports_share_screenshot_hint),
+            text = stringResource(R.string.imports_screenshot_import_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

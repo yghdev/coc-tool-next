@@ -2,8 +2,6 @@ package com.cocwar.next.feature.imports.cloud
 
 import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,34 +26,6 @@ class CloudImportUiTest {
 
     @get:Rule
     val composeRule = createComposeRule()
-
-    @Test
-    fun `云端识别按钮可见且点击回调`() {
-        var clicked = 0
-        composeRule.setContent {
-            CocWarToolTheme(themeMode = ThemeMode.LIGHT) {
-                CloudCaptureSection(onCloudImport = { clicked++ }, cloudBusy = false)
-            }
-        }
-
-        composeRule.onNodeWithText("从截图识别（云端）").assertIsDisplayed().assertIsEnabled()
-        composeRule.onNodeWithText(
-            "把游戏截图交给云端 OCR 识别；需要先在设置里配置供应商与 API Key。",
-        ).assertIsDisplayed()
-        composeRule.onNodeWithText("从截图识别（云端）").performClick()
-        assertEquals(1, clicked)
-    }
-
-    @Test
-    fun `识别进行中按钮禁用`() {
-        composeRule.setContent {
-            CocWarToolTheme(themeMode = ThemeMode.DARK) {
-                CloudCaptureSection(onCloudImport = {}, cloudBusy = true)
-            }
-        }
-
-        composeRule.onNodeWithText("从截图识别（云端）").assertIsNotEnabled()
-    }
 
     @Test
     fun `隐私确认显示服务商模型与名单数并可确认`() {

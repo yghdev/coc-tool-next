@@ -31,6 +31,7 @@ import com.cocwar.next.feature.guide.GuideScreen
 import com.cocwar.next.feature.identity.IdentityScreen
 import com.cocwar.next.feature.imports.ImportScreen
 import com.cocwar.next.feature.roster.RosterScreen
+import com.cocwar.next.feature.settings.ScreenshotToolsScreen
 import com.cocwar.next.feature.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
@@ -82,7 +83,11 @@ data object DataManagementRoute
 @Serializable
 data object GuideRoute
 
-/** 设置 → 截图图库（PRD FR-11.5）。 */
+/** 设置 → 截图工具（悬浮球 / 无障碍截屏 / 图库入口）。 */
+@Serializable
+data object ScreenshotToolsRoute
+
+/** 设置 → 截图工具 → 截图图库（PRD FR-11.5）。 */
 @Serializable
 data object ScreenshotGalleryRoute
 
@@ -198,10 +203,16 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                 // 一级 tab「更多」：无返回箭头。
                 SettingsScreen(
                     onOpenGuide = { navController.navigate(GuideRoute) },
-                    onOpenGallery = { navController.navigate(ScreenshotGalleryRoute) },
+                    onOpenScreenshotTools = { navController.navigate(ScreenshotToolsRoute) },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
                     onOpenIdentity = { navController.navigate(IdentityRoute) },
                     onOpenCloudOcr = { navController.navigate(CloudOcrSettingsRoute) },
+                )
+            }
+            composable<ScreenshotToolsRoute> {
+                ScreenshotToolsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenGallery = { navController.navigate(ScreenshotGalleryRoute) },
                 )
             }
             composable<ScreenshotGalleryRoute> {

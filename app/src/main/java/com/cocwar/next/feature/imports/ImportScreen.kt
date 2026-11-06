@@ -64,6 +64,7 @@ fun ImportScreen(
     }
     var galleryEntries by remember { mutableStateOf(emptyList<ScreenshotEntry>()) }
     var galleryDialogVisible by remember { mutableStateOf(false) }
+    var sourceDialogVisible by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -196,23 +197,33 @@ fun ImportScreen(
             },
             cloudBusy = cloudState.isBusy,
             sourceImages = cloudSourceImages,
-            onShareScreenshot = {
-                sharePicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onCloudImport = {
-                cloudPicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onPickFromGallery = {
-                scope.launch {
-                    galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
-                    galleryDialogVisible = true
-                }
-            },
+            onScreenshotImport = { sourceDialogVisible = true },
         )
+
+        if (sourceDialogVisible) {
+            ScreenshotSourceDialog(
+                onPickFromGallery = {
+                    sourceDialogVisible = false
+                    scope.launch {
+                        galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
+                        galleryDialogVisible = true
+                    }
+                },
+                onPickFromAlbum = {
+                    sourceDialogVisible = false
+                    cloudPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                onShareToExternal = {
+                    sourceDialogVisible = false
+                    sharePicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                onDismiss = { sourceDialogVisible = false },
+            )
+        }
 
         if (galleryDialogVisible) {
             ScreenshotPickerDialog(

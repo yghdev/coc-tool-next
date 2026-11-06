@@ -137,8 +137,6 @@
     <string name="imports_source_image_next">下一张</string>
     <string name="imports_source_image_close">关闭</string>
     <string name="imports_source_image_failed">无法预览</string>
-    <string name="imports_share_screenshot">分享截图给外部 AI</string>
-    <string name="imports_share_screenshot_hint">选一张截图发给豆包等外部 AI，把识别结果贴回上面的 CSV 框；截图会上传到对方服务。</string>
     <string name="imports_share_failed">没能打开分享面板，请确认有可用的分享应用</string>
     <string name="imports_share_chooser_title">分享截图给外部 AI</string>
     <string name="imports_pick_from_gallery">从截图图库选择</string>
@@ -148,4 +146,15 @@
     <string name="imports_pick_from_gallery_confirm">用这 %1$d 张识别</string>
     <string name="imports_pick_from_gallery_cancel">取消</string>
     <string name="imports_cloud_done_timing">识别完成：%1$s 秒 · %2$d 张图</string>
+    <string name="imports_screenshot_import">用截图导入</string>
+    <string name="imports_screenshot_import_busy">正在识别…</string>
+    <string name="imports_screenshot_import_hint">从截图图库或相册选图交给云端识别；也可以把截图分享给外部 AI。</string>
+    <string name="imports_screenshot_source_title">选择截图来源</string>
+    <string name="imports_screenshot_source_gallery">从截图图库选择</string>
+    <string name="imports_screenshot_source_gallery_hint">滚动截屏保存在应用内部，系统相册看不到</string>
+    <string name="imports_screenshot_source_album">从系统相册选择</string>
+    <string name="imports_screenshot_source_album_hint">相册里已有的截图</string>
+    <string name="imports_screenshot_source_share">分享给外部 AI</string>
+    <string name="imports_screenshot_source_share_hint">用其他应用识别，不经过本应用上传</string>
+    <string name="imports_screenshot_source_cancel">取消</string>
 </resources>

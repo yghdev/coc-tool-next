@@ -16,8 +16,8 @@ android {
         // PRD 2.2：目标用户设备为 Android 11+。
         minSdk = 30
         targetSdk = 35
-        versionCode = 26
-        versionName = "0.10.1"
+        versionCode = 27
+        versionName = "0.10.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

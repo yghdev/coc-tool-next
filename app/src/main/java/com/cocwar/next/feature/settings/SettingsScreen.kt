@@ -53,7 +53,7 @@ fun SettingsScreen(
     onOpenIdentity: () -> Unit = {},
     onOpenCloudOcr: () -> Unit = {},
     onOpenGuide: () -> Unit = {},
-    onOpenGallery: () -> Unit = {},
+    onOpenScreenshotTools: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -66,7 +66,7 @@ fun SettingsScreen(
         onOpenIdentity = onOpenIdentity,
         onOpenCloudOcr = onOpenCloudOcr,
         onOpenGuide = onOpenGuide,
-        onOpenGallery = onOpenGallery,
+        onOpenScreenshotTools = onOpenScreenshotTools,
         modifier = modifier,
     )
 }
@@ -81,7 +81,7 @@ internal fun SettingsContent(
     onOpenIdentity: () -> Unit,
     onOpenCloudOcr: () -> Unit,
     onOpenGuide: () -> Unit,
-    onOpenGallery: () -> Unit = {},
+    onOpenScreenshotTools: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -127,8 +127,8 @@ internal fun SettingsContent(
             Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))
-            SectionHeader(text = stringResource(R.string.settings_screenshot_tool_section))
-            ScreenshotToolSection(onOpenGallery = onOpenGallery)
+            SectionHeader(text = stringResource(R.string.settings_tools_section))
+            ScreenshotToolsEntryRow(onOpenScreenshotTools = onOpenScreenshotTools)
             Spacer(modifier = Modifier.height(spacing.x6))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(spacing.x6))
@@ -165,6 +165,16 @@ private fun IdentityEntryRow(onOpenIdentity: () -> Unit) {
         title = stringResource(R.string.settings_identity_title),
         description = stringResource(R.string.settings_identity_description),
         onClick = onOpenIdentity,
+    )
+}
+
+/** 截图工具入口：悬浮球、无障碍截屏、图库都在独立页面里。 */
+@Composable
+private fun ScreenshotToolsEntryRow(onOpenScreenshotTools: () -> Unit) {
+    SettingsEntryRow(
+        title = stringResource(R.string.settings_screenshot_tools_title),
+        description = stringResource(R.string.settings_screenshot_tools_summary),
+        onClick = onOpenScreenshotTools,
     )
 }
 
