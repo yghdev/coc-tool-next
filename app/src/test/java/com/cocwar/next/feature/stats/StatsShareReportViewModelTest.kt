@@ -2,7 +2,6 @@ package com.cocwar.next.feature.stats
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import com.cocwar.next.domain.export.MonthlyReportFormatter
 import com.cocwar.next.domain.model.WarType
 import java.io.File
@@ -10,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -23,7 +21,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 
 /**
  * 统计页月度报告 ViewModel 测试（PRD FR-8.5）。
@@ -34,12 +31,8 @@ import org.junit.rules.TemporaryFolder
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsShareReportViewModelTest {
 
-    @get:Rule
-    val temporaryFolder = TemporaryFolder()
 
     private val mainDispatcher = UnconfinedTestDispatcher()
-    private lateinit var dataStoreScope: CoroutineScope
-    private lateinit var dataStore: DataStore<Preferences>
     private lateinit var warEventRepository: FakeStatsWarEventRepository
     private lateinit var memberRepository: FakeStatsMemberRepository
     private lateinit var rosterRepository: FakeStatsRosterRepository
@@ -47,9 +40,6 @@ class StatsShareReportViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(mainDispatcher)
-        dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-        val file = File(temporaryFolder.newFolder("stats-share-datastore"), "stats.preferences_pb")
-        dataStore = PreferenceDataStoreFactory.create(scope = dataStoreScope, produceFile = { file })
         warEventRepository = FakeStatsWarEventRepository()
         memberRepository = FakeStatsMemberRepository()
         rosterRepository = FakeStatsRosterRepository()
@@ -57,7 +47,6 @@ class StatsShareReportViewModelTest {
 
     @After
     fun tearDown() {
-        dataStoreScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -152,7 +141,7 @@ class StatsShareReportViewModelTest {
             memberRepository = memberRepository,
             rosterRepository = rosterRepository,
         )
-        val filterStore = StatsFilterStore(dataStore) { STATS_FIXED_NOW }
+        val filterStore = FakeStatsFilterGateway()
         return StatsViewModel(observeMonthlyStats = useCase, filterStore = filterStore)
     }
 }

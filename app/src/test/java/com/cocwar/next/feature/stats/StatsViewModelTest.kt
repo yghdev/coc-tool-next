@@ -1,18 +1,11 @@
 package com.cocwar.next.feature.stats
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarType
-import java.io.File
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -25,7 +18,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 
 /**
  * 统计页 ViewModel 测试（PRD FR-4.1 ~ FR-4.6）。
@@ -37,33 +29,24 @@ import org.junit.rules.TemporaryFolder
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModelTest {
 
-    @get:Rule
-    val temporaryFolder = TemporaryFolder()
 
     private val mainDispatcher = UnconfinedTestDispatcher()
-    private lateinit var dataStoreScope: CoroutineScope
-    private lateinit var dataStore: DataStore<Preferences>
     private lateinit var warEventRepository: FakeStatsWarEventRepository
     private lateinit var memberRepository: FakeStatsMemberRepository
     private lateinit var rosterRepository: FakeStatsRosterRepository
+    private lateinit var filterGateway: FakeStatsFilterGateway
 
     @Before
     fun setUp() {
         Dispatchers.setMain(mainDispatcher)
-        dataStoreScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-        val file = File(temporaryFolder.newFolder("stats-datastore"), "stats.preferences_pb")
-        dataStore = PreferenceDataStoreFactory.create(
-            scope = dataStoreScope,
-            produceFile = { file },
-        )
         warEventRepository = FakeStatsWarEventRepository()
         memberRepository = FakeStatsMemberRepository()
         rosterRepository = FakeStatsRosterRepository()
+        filterGateway = FakeStatsFilterGateway()
     }
 
     @After
     fun tearDown() {
-        dataStoreScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -94,15 +77,9 @@ class StatsViewModelTest {
                     state.filter == StatsFilter(WarType.LEAGUE, 2026, 3)
             }
 
-            // 键名是持久化契约：与列表页 list_filter_* 隔离（PRD FR-4.1）。
-            val preferences = dataStore.data.first { prefs ->
-                prefs[stringPreferencesKey("stats_filter_type")] == "league" &&
-                    prefs[intPreferencesKey("stats_filter_year")] == 2026 &&
-                    prefs[intPreferencesKey("stats_filter_month")] == 3
-            }
-            assertEquals("league", preferences[stringPreferencesKey("stats_filter_type")])
-            assertEquals(2026, preferences[intPreferencesKey("stats_filter_year")])
-            assertEquals(3, preferences[intPreferencesKey("stats_filter_month")])
+            // 「写进去了」在网关层断言；键名契约由 StatsFilterStoreTest 覆盖。
+            assertEquals(StatsFilter(WarType.LEAGUE, 2026, 3), filterGateway.current())
+            assertTrue("类型与月份各写一次", filterGateway.updateCount >= 2)
 
             val restarted = createViewModel()
             val restored = restarted.awaitState { it is StatsUiState.Content } as StatsUiState.Content
@@ -358,7 +335,7 @@ class StatsViewModelTest {
             memberRepository = memberRepository,
             rosterRepository = rosterRepository,
         )
-        val filterStore = StatsFilterStore(dataStore) { STATS_FIXED_NOW }
+        val filterStore = filterGateway
         return StatsViewModel(observeMonthlyStats = useCase, filterStore = filterStore)
     }
 

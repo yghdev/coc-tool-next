@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
  * 统计页 ViewModel（PRD FR-4.1 ~ FR-4.6）。
  *
  * 职责只有三件事：
- * 1. 维护筛选（类型 + 任意年月，持久化在 [StatsFilterStore]）；
+ * 1. 维护筛选（类型 + 任意年月，持久化在 [StatsFilterGateway]）；
  * 2. 按筛选收集 [ObserveMonthlyStatsUseCase] 的输出，得到 Loading / Content / Failed；
  * 3. 维护三视图 Tab 的选择（类型切换时重置为总览，FR-4.1）。
  *
@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     private val observeMonthlyStats: ObserveMonthlyStatsUseCase,
-    private val filterStore: StatsFilterStore,
+    private val filterStore: StatsFilterGateway,
 ) : ViewModel() {
 
     private val selectedTab = MutableStateFlow(StatsTab.OVERVIEW)

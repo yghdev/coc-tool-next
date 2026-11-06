@@ -37,10 +37,23 @@ data class StatsFilter(
  * 把 DataStore 读写收在这一个类里，ViewModel 不直接操作 preferences，
  * 也便于用临时文件 DataStore 做 JVM 单测。
  */
+/**
+ * 统计筛选的读写契约。
+ *
+ * 抽出接口是为了让 ViewModel 依赖抽象：测试用内存实现即可，
+ * 不必再在 JVM 测试里启动真实 DataStore（真实 IO 线程 + 虚拟时钟 = 竞态，
+ * 曾导致本模块测试在全量运行时偶发失败）。
+ */
+interface StatsFilterGateway {
+    fun defaultFilter(): StatsFilter
+    fun observeFilter(): Flow<StatsFilter>
+    suspend fun updateFilter(filter: StatsFilter)
+}
+
 @Singleton
 class StatsFilterStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-) {
+) : StatsFilterGateway {
 
     /**
      * 当前时间来源（epoch millis）。默认系统时钟；测试注入固定时钟后
@@ -56,7 +69,7 @@ class StatsFilterStore @Inject constructor(
     }
 
     /** 未设置过筛选键时的默认值：部落战 + 当前东八区自然月。 */
-    fun defaultFilter(): StatsFilter {
+    override fun defaultFilter(): StatsFilter {
         val currentMonth = MonthWindow.yearMonthOf(nowMillis())
         return StatsFilter(
             type = WarType.WAR,
@@ -66,7 +79,7 @@ class StatsFilterStore @Inject constructor(
     }
 
     /** 筛选流；未设置/存储值损坏时回落到默认值。 */
-    fun observeFilter(): Flow<StatsFilter> = dataStore.data
+    override fun observeFilter(): Flow<StatsFilter> = dataStore.data
         .map { preferences ->
             val default = defaultFilter()
             val type = preferences[FilterTypeKey]?.let(WarType::fromWire) ?: WarType.WAR
@@ -77,7 +90,7 @@ class StatsFilterStore @Inject constructor(
         .distinctUntilChanged()
 
     /** 持久化筛选；返回即代表写入完成。 */
-    suspend fun updateFilter(filter: StatsFilter) {
+    override suspend fun updateFilter(filter: StatsFilter) {
         dataStore.edit { preferences ->
             preferences[FilterTypeKey] = filter.type.wireValue
             preferences[FilterYearKey] = filter.year
