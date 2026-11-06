@@ -83,7 +83,15 @@ sealed interface CloudImportUiState {
 /** 识别结果：成功给出可直接交给现有 CSV 通道的文本。 */
 sealed interface CloudImportOutcome {
 
-    data class Success(val csv: String) : CloudImportOutcome
+    /**
+     * @param elapsedMs 服务端往返耗时（来自 OCR 客户端计时），用于向用户展示与排查慢请求
+     * @param imageCount 本次上传的图片张数
+     */
+    data class Success(
+        val csv: String,
+        val elapsedMs: Long = 0L,
+        val imageCount: Int = 0,
+    ) : CloudImportOutcome
 
     data class Failure(val error: CloudImportError) : CloudImportOutcome
 }

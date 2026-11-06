@@ -46,6 +46,10 @@ class CloudImportViewModel @Inject constructor(
     private val _state = MutableStateFlow<CloudImportUiState>(CloudImportUiState.Idle)
     val state: StateFlow<CloudImportUiState> = _state.asStateFlow()
 
+    /** 最近一次识别耗时，供界面提示（也便于用户判断模型快慢）。 */
+    private val _lastTiming = MutableStateFlow<CloudRecognizeTiming?>(null)
+    val lastTiming: StateFlow<CloudRecognizeTiming?> = _lastTiming.asStateFlow()
+
     private val _csv = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
     /** 识别成功后的 CSV 文本；界面调用 `ImportViewModel.onCsvTextChange + onParseClicked` 进入原预览。 */
@@ -137,6 +141,10 @@ class CloudImportViewModel @Inject constructor(
             when (outcome) {
                 is CloudImportOutcome.Success -> {
                     _state.value = CloudImportUiState.Idle
+                    _lastTiming.value = CloudRecognizeTiming(
+                        elapsedMs = outcome.elapsedMs,
+                        imageCount = outcome.imageCount,
+                    )
                     _csv.emit(outcome.csv)
                 }
 
@@ -169,3 +177,9 @@ class CloudImportViewModel @Inject constructor(
     private fun error(kind: CloudImportErrorKind): CloudImportUiState.Error =
         CloudImportUiState.Error(CloudImportError(kind))
 }
+
+/** 一次识别的时间与规模，用于结果提示。 */
+data class CloudRecognizeTiming(
+    val elapsedMs: Long,
+    val imageCount: Int,
+)

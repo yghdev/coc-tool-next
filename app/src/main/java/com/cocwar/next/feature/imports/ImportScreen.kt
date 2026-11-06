@@ -114,6 +114,18 @@ fun ImportScreen(
             // 成功即回到现有 CSV 通道：文本 + 解析，后续预览/身份/保存完全复用。
             viewModel.onCsvTextChange(csv)
             viewModel.onParseClicked()
+            // 把服务端耗时摆到界面上：慢的时候用户能立刻看出是模型还是网络的问题。
+            cloudViewModel.lastTiming.value?.let { timing ->
+                if (timing.elapsedMs > 0) {
+                    snackbarHostState.showSnackbar(
+                        context.getString(
+                            R.string.imports_cloud_done_timing,
+                            String.format(java.util.Locale.ROOT, "%.1f", timing.elapsedMs / 1000.0),
+                            timing.imageCount,
+                        ),
+                    )
+                }
+            }
         }
     }
 

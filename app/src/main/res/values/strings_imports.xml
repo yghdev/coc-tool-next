@@ -147,4 +147,5 @@
     <string name="imports_pick_from_gallery_empty">图库还没有截图：先在设置 → 截图工具开启悬浮球，在游戏里长按悬浮球截屏。</string>
     <string name="imports_pick_from_gallery_confirm">用这 %1$d 张识别</string>
     <string name="imports_pick_from_gallery_cancel">取消</string>
+    <string name="imports_cloud_done_timing">识别完成：%1$s 秒 · %2$d 张图</string>
 </resources>

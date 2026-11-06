@@ -108,7 +108,9 @@ class CloudScreenshotImporter @Inject constructor(
 
             // 解析器契约保证 Success 时 rows 非空（空数组按 Failure 返回）。
             is CloudParseResult.Success -> CloudImportOutcome.Success(
-                CloudCsvBuilder.warCsv(parsed.value, type),
+                csv = CloudCsvBuilder.warCsv(parsed.value, type),
+                elapsedMs = response.elapsedMs,
+                imageCount = images.size,
             )
         }
     }
