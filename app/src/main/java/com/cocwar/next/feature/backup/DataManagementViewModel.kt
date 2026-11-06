@@ -216,9 +216,28 @@ class DataManagementViewModel @Inject constructor(
                     BackupFailure(reason = outcome.reason, message = outcome.message),
                 )
 
-                is BackupParseOutcome.Success -> loadPreview(outcome)
+                is BackupParseOutcome.Success -> {
+                    // 有场次被整场跳过时，先停下来让用户确认（PRD 第 10 章）。
+                    if (outcome.content.skippedEvents.isEmpty()) {
+                        loadPreview(outcome)
+                    } else {
+                        _page.value = BackupPage.SkipConfirm(outcome)
+                    }
+                }
             }
         }
+    }
+
+    /** 用户确认「跳过异常场次，导入剩余」→ 进入既有的预览流程。 */
+    fun onConfirmSkipAnomalies() {
+        val current = _page.value as? BackupPage.SkipConfirm ?: return
+        viewModelScope.launch { loadPreview(current.outcome) }
+    }
+
+    /** 用户选择放弃本次导入（异常太多，不想导）。 */
+    fun onCancelSkipAnomalies() {
+        if (_page.value !is BackupPage.SkipConfirm) return
+        _page.value = BackupPage.Overview
     }
 
     private suspend fun loadPreview(outcome: BackupParseOutcome.Success) {

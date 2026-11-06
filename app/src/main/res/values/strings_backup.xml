@@ -105,4 +105,11 @@
     <string name="backup_storage_backup">备份文件</string>
     <string name="backup_storage_screenshot">截图图库</string>
     <string name="backup_storage_excluded_note">截图原图不在备份 ZIP 内（ZIP 只含数据库与花名册文本）</string>
+    <string name="backup_skip_title">备份中有数据异常</string>
+    <string name="backup_skip_summary">共 %1$d 场战报：%2$d 场正常可导入，%3$d 场数据异常将被跳过。</string>
+    <string name="backup_skip_detail_title">异常场次（整场跳过，避免半场数据让参战率算错）：</string>
+    <string name="backup_skip_item">· %1$s：%2$s</string>
+    <string name="backup_skip_more">…另有 %1$d 场异常已省略</string>
+    <string name="backup_skip_confirm">跳过异常，导入 %1$d 场</string>
+    <string name="backup_skip_cancel">取消，不导入</string>
 </resources>

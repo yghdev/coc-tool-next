@@ -5,6 +5,8 @@ import com.cocwar.next.domain.backup.BackupContent
 import com.cocwar.next.domain.backup.BackupFailureReason
 import com.cocwar.next.domain.backup.BackupImportPreview
 import com.cocwar.next.domain.backup.BackupImportResult
+import com.cocwar.next.domain.backup.BackupParseOutcome
+import com.cocwar.next.domain.backup.SkippedEvent
 import com.cocwar.next.domain.export.BackupReminder
 import com.cocwar.next.domain.storage.StorageInfo
 
@@ -35,6 +37,18 @@ sealed interface BackupPage {
 
     /** 概览：备份说明 + 最近导出 + 导出/导入入口。 */
     data object Overview : BackupPage
+
+    /**
+     * 备份中存在异常场次，导入前先让用户确认（PRD 第 10 章）。
+     *
+     * 为什么单独一个状态：等到预览页才发现场次对不上就晚了，
+     * 用户必须在**动数据之前**知道会少导入几场、为什么少。
+     */
+    data class SkipConfirm(val outcome: BackupParseOutcome.Success) : BackupPage {
+        val total: Int get() = outcome.content.events.size + outcome.content.skippedEvents.size
+        val kept: Int get() = outcome.content.events.size
+        val skipped: List<SkippedEvent> get() = outcome.content.skippedEvents
+    }
 
     /** 正在写 ZIP（SAF 输出流）。 */
     data object Exporting : BackupPage

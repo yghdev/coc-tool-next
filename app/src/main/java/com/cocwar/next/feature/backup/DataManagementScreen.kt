@@ -123,6 +123,8 @@ fun DataManagementScreen(
             onConfirmClearImport = viewModel::onConfirmClearImport,
             onDismissClearImport = viewModel::onDismissClearImport,
             onBackToOverview = viewModel::onBackToOverview,
+            onConfirmSkipAnomalies = viewModel::onConfirmSkipAnomalies,
+            onCancelSkipAnomalies = viewModel::onCancelSkipAnomalies,
             onExportCsv = {
                 csvExportLauncher.launch(
                     CsvExportFileNames.suggestedFileName(System.currentTimeMillis()),
@@ -145,6 +147,8 @@ internal data class DataManagementActions(
     val onConfirmClearImport: () -> Unit = {},
     val onDismissClearImport: () -> Unit = {},
     val onBackToOverview: () -> Unit = {},
+    val onConfirmSkipAnomalies: () -> Unit = {},
+    val onCancelSkipAnomalies: () -> Unit = {},
     val onExportCsv: () -> Unit = {},
 )
 
@@ -214,6 +218,12 @@ internal fun DataManagementContent(
             BackupPage.ImportParsing -> BackupLoadingPane(
                 text = stringResource(R.string.backup_import_reading),
                 modifier = contentModifier,
+            )
+
+            is BackupPage.SkipConfirm -> BackupSkipConfirmPane(
+                page = page,
+                onConfirm = actions.onConfirmSkipAnomalies,
+                onCancel = actions.onCancelSkipAnomalies,
             )
 
             is BackupPage.Preview -> BackupImportPreviewPane(
