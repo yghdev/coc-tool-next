@@ -65,12 +65,10 @@ class ScreenshotAccessibilityService : AccessibilityService() {
      * 滚动步长：滑「列表高度的 [SCROLL_RATIO]」，保证相邻两张有 20%~30% 重叠，
      * 这样即使步长有误差也不会漏行；重叠量由 [ScrollWindowDetector] 估算的列表高度决定。
      *
-     * @param onProgress (已截张数, 上限)
      * @return 已保存的截图文件（按截取顺序）；一帧都没截到时为空
      */
     suspend fun captureScroll(
         maxFrames: Int = MAX_SCROLL_FRAMES,
-        onProgress: (Int, Int) -> Unit = { _, _ -> },
     ): List<File> {
         val saved = ArrayList<File>(maxFrames)
         var previousSignature: List<IntArray>? = null
@@ -108,7 +106,6 @@ class ScreenshotAccessibilityService : AccessibilityService() {
             frame.recycle()
             if (file != null) saved += file
             previousSignature = signature
-            onProgress(saved.size, maxFrames)
             if (index == maxFrames - 1) break
             if (!swipeUp(ratio = scrollRatio)) break
             delay(SWIPE_SETTLE_MS)

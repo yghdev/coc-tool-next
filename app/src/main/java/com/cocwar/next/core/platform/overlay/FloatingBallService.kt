@@ -23,6 +23,7 @@ import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -187,13 +188,14 @@ class FloatingBallService : Service() {
             return
         }
         if (scrollJob?.isActive == true) return
-        showHud(getString(R.string.capture_scroll_start))
+        // takeScreenshot 会把悬浮球/HUD 一起截进去，先整体隐藏，截完再恢复。
+        clearHud()
+        setOverlayVisible(false)
         scrollJob = scope.launch {
-            val files = runCatching {
-                service.captureScroll { captured, total ->
-                    showHud(getString(R.string.capture_scroll_progress, captured, total))
-                }
-            }.getOrDefault(emptyList())
+            // 等一帧让 WindowManager 把浮层从合成结果里移除，否则首帧仍会带上悬浮球。
+            delay(OVERLAY_HIDE_SETTLE_MS)
+            val files = runCatching { service.captureScroll() }.getOrDefault(emptyList())
+            setOverlayVisible(true)
             showHud(
                 if (files.isEmpty()) {
                     getString(R.string.capture_result_failed)
@@ -204,6 +206,20 @@ class FloatingBallService : Service() {
         }
     }
 
+    /** 隐藏/恢复悬浮球与 HUD（截图期间不能出现在画面里）。 */
+    private fun setOverlayVisible(visible: Boolean) {
+        val visibility = if (visible) View.VISIBLE else View.GONE
+        ball?.visibility = visibility
+        hudView?.visibility = visibility
+    }
+
+    /** 移除当前 HUD；注意不要碰 scrollJob/scope，否则会取消正在执行的滚动截屏。 */
+    private fun clearHud() {
+        mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
+        hudView?.let { runCatching { windowManager.removeView(it) } }
+        hudView = null
+    }
+
     /**
      * 在当前屏幕顶部短暂显示一行提示。
      *
@@ -212,10 +228,8 @@ class FloatingBallService : Service() {
      */
     private fun showHud(message: String) {
         if (!Settings.canDrawOverlays(this)) return
-        mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
-        scrollJob?.cancel()
-        scope.cancel()
-        hudView?.let { runCatching { windowManager.removeView(it) } }
+        // 只清理上一条 HUD；不能碰 scrollJob/scope，否则会取消正在执行的滚动截屏。
+        clearHud()
 
         val density = resources.displayMetrics.density
         val view = TextView(this).apply {
@@ -291,5 +305,8 @@ class FloatingBallService : Service() {
         const val HUD_TOP_DP = 96
         const val HUD_DURATION_MS = 1_600L
         const val HUD_TOKEN = "hud"
+
+        /** 隐藏浮层后等一帧再截图，避免首帧仍带悬浮球。 */
+        const val OVERLAY_HIDE_SETTLE_MS = 120L
     }
 }
