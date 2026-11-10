@@ -29,8 +29,15 @@ data class CocWarSizes(
     val minTouchTarget: Dp = 48.dp,
     /** 标准按钮高度。 */
     val buttonHeight: Dp = 48.dp,
-    /** 顶部栏高度（含内容，不含状态栏）。 */
+    /** 底部导航内容区高度（不含系统手势区 insets）：22dp 图标 + 11sp 标签 + 底部留白。 */
+    val bottomBarHeight: Dp = 60.dp,
+    /** 顶部标题栏高度（M3 默认 64dp；收紧到 56dp，减少首屏顶部留白）。 */
     val topBarHeight: Dp = 56.dp,
+    /** 底部导航图标尺寸（比正文图标略小，给标签留空间）。 */
+    val navIconSize: Dp = 22.dp,
+    /** 列表行高度：单行 56 / 双行 72（spec 4.4）。 */
+    val rowSingleLine: Dp = 56.dp,
+    val rowTwoLine: Dp = 72.dp,
     /** 导航/主要图标。 */
     val iconLarge: Dp = 24.dp,
     /** 普通操作图标。 */

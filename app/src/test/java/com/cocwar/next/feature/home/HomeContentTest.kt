@@ -37,7 +37,6 @@ class HomeContentTest {
             CocWarToolTheme(themeMode = ThemeMode.LIGHT) {
                 HomeContent(
                     state = HomeUiState.Loaded(StoredDataSummary(0, 0, 0)),
-                    onOpenSettings = {},
                     onOpenImport = {},
                     onOpenStats = {},
                 )
@@ -45,7 +44,8 @@ class HomeContentTest {
         }
 
         composeRule.onNodeWithText("还没有战报").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("设置").assertIsDisplayed()
+        // 设置入口只保留在底部导航「更多」：首页不再有右上角设置图标（2026-11-08）。
+        composeRule.onNodeWithContentDescription("设置").assertDoesNotExist()
     }
 
     @Test
@@ -56,7 +56,6 @@ class HomeContentTest {
                     state = HomeUiState.Loaded(
                         StoredDataSummary(warEventCount = 12, memberCount = 41, rosterCount = 38),
                     ),
-                    onOpenSettings = {},
                     onOpenImport = {},
                     onOpenStats = {},
                 )

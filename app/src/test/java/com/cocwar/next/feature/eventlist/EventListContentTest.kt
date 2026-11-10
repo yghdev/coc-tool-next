@@ -92,7 +92,9 @@ class EventListContentTest {
         composeRule.onNodeWithText("2026年11月 · 联赛（已录 3 / 7 场）").assertIsDisplayed()
         composeRule.onNodeWithText("第 1 场").assertIsDisplayed()
         composeRule.onNodeWithText("成员 41 人").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("删除「第 1 场」").assertIsDisplayed()
+        // v2.0：行内不再常驻垃圾桶，删除改为左滑（本文件只测渲染），
+        // 可见的删除入口在详情页顶栏；这里断言行里没有删除图标语义节点。
+        composeRule.onNodeWithContentDescription("删除「第 1 场」").assertDoesNotExist()
     }
 
     @Test

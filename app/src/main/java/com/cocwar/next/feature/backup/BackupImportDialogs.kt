@@ -2,6 +2,7 @@ package com.cocwar.next.feature.backup
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +34,7 @@ internal fun ClearImportDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.backup_clear_title)) },
         text = {
-            Column {
+            Column(modifier = Modifier.imePadding()) {
                 Text(
                     text = stringResource(R.string.backup_clear_message, localEventCount),
                     style = MaterialTheme.typography.bodyMedium,

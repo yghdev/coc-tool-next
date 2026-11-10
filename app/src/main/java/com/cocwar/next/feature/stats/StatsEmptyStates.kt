@@ -2,7 +2,6 @@ package com.cocwar.next.feature.stats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +26,6 @@ import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
-import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.WarType
@@ -129,7 +127,6 @@ internal fun StatsPendingBanner(
     val spacing = LocalSpacing.current
     val shapes = LocalCocWarShapes.current
     val colors = LocalCocWarColors.current
-    val sizes = LocalCocWarSizes.current
     val configuration = LocalConfiguration.current
     Surface(
         modifier = Modifier
@@ -139,7 +136,7 @@ internal fun StatsPendingBanner(
                 end = pageHorizontalPadding(configuration.screenWidthDp),
                 top = spacing.x2,
             ),
-        shape = shapes.card,
+        shape = shapes.inset,
         color = colors.infoContainer,
         contentColor = colors.onInfoContainer,
     ) {

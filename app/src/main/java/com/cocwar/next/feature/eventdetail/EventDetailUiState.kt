@@ -82,6 +82,12 @@ sealed interface EventDetailUiEvent {
     ) : EventDetailUiEvent
 
     data object IdentityUndone : EventDetailUiEvent
+
+    /** 战报已删除：界面展示提示并返回列表（PRD FR-2.3 的详情入口）。 */
+    data object EventDeleted : EventDetailUiEvent
+
+    /** 删除失败：Snackbar 提示，留在详情页让用户重试。 */
+    data object EventDeleteFailed : EventDetailUiEvent
 }
 
 /**

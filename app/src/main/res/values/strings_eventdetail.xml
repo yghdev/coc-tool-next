@@ -19,6 +19,7 @@
     <string name="eventdetail_type_league">联赛</string>
     <string name="eventdetail_edit_date">修改日期</string>
     <string name="eventdetail_header_total_stars">总星数</string>
+    <string name="eventdetail_header_total_stars_caption">有效贡献</string>
     <string name="eventdetail_header_total_destruction">总摧毁率</string>
     <string name="eventdetail_header_member_count">成员数</string>
 
@@ -44,6 +45,7 @@
     <string name="eventdetail_column_rank">#</string>
     <string name="eventdetail_column_name">成员</string>
     <string name="eventdetail_column_stars">星数</string>
+    <string name="eventdetail_column_stars_caption">有效贡献</string>
     <string name="eventdetail_role_leader">首领</string>
     <string name="eventdetail_role_co_leader">副首领</string>
     <string name="eventdetail_role_elder">长老</string>
@@ -69,6 +71,13 @@
 
     <!-- 弹层通用 -->
     <string name="eventdetail_dialog_cancel">取消</string>
+    <string name="eventdetail_delete_action">删除战报</string>
+    <string name="eventdetail_delete_description">删除当前战报</string>
+    <string name="eventdetail_delete_dialog_title">删除战报</string>
+    <string name="eventdetail_delete_dialog_message">确定删除这场战报吗？删除后可在 5 秒内撤销，成员身份与统计会一并更新。</string>
+    <string name="eventdetail_delete_confirm">删除</string>
+    <string name="eventdetail_deleted_message">已删除战报</string>
+    <string name="eventdetail_delete_failed">删除失败，请重试</string>
     <string name="eventdetail_dialog_confirm">确定</string>
 
     <!-- 改战报名 -->

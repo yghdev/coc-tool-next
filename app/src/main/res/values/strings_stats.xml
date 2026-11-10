@@ -35,7 +35,7 @@
     <string name="stats_overview_avg_destruction">场均摧毁率</string>
     <string name="stats_overview_section_title">战报情况</string>
     <string name="stats_overview_section_subtitle">共 %1$d 场</string>
-    <string name="stats_overview_event_stars">总星数</string>
+    <string name="stats_overview_event_stars">总星数（有效贡献）</string>
     <string name="stats_overview_event_three_star">三星次数</string>
     <string name="stats_overview_event_used_attacks">使用进攻</string>
     <string name="stats_overview_event_star_unit">星</string>

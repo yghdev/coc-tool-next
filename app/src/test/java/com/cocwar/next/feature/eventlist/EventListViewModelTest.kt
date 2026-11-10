@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.WarEventRepository
 import java.io.File
@@ -26,6 +27,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /**
  * 战报列表 ViewModel 测试（PRD FR-2.1 / FR-2.2 / FR-2.3）。
@@ -33,8 +36,13 @@ import org.junit.rules.TemporaryFolder
  * 用 fake [WarEventRepository] 控制库内数据、用**临时文件 Preferences DataStore** 验证筛选持久化，
  * 不渲染 Compose、不 mock DataStore —— 测的是真实的读写路径。
  * 时钟固定为 2026-11-04 12:00（东八区），使「默认当前月」可复现。
+ *
+ * 跑在 Robolectric sdk=35 上：DataStore 按 `SDK_INT >= 26` 才用 NIO 原子移动，
+ * 纯 JVM 单测里 SDK_INT=0 会走 legacy `renameTo`，既不是真机路径，Windows 上还会失败。
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class EventListViewModelTest {
 
     @get:Rule
@@ -239,6 +247,7 @@ class EventListViewModelTest {
 
     @Test
     fun `league group reports recorded rounds from one to seven`() = runTest(mainDispatcher) {
+
         val repository = FakeWarEventRepository()
         val viewModel = createViewModel(repository)
         viewModel.awaitState { !it.isLoading }

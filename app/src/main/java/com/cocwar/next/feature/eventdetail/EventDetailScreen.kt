@@ -2,28 +2,30 @@ package com.cocwar.next.feature.eventdetail
 
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
@@ -34,7 +36,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.EmptyState
+import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.SecondaryButton
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.WarType
@@ -45,6 +50,9 @@ import com.cocwar.next.domain.rule.naming.WarNameFormatter
  *
  * 只做展示与交互；统计、职位覆盖、空刀名单、待确认数都由 [EventDetailViewModel]
  * 走 domain 纯函数算好。导航由 `app/` 层注入，本文件不创建路由。
+ *
+ * v2.0 版面：微灰白页面底上一列白卡（头部 → 单场统计 → 成员表 → 空刀公示），
+ * 卡片最多一层，卡内只用行 + 1px 分隔线；加载 / 空态复用公共 `LoadingState` / `EmptyState`。
  *
  * @param eventId 路由传入的战报 id。
  * @param onNavigateBack 返回上一页。
@@ -99,6 +107,18 @@ fun EventDetailScreen(
                     snackbarHostState.showSnackbar(
                         context.getString(R.string.eventdetail_snackbar_identity_undone),
                     )
+
+                EventDetailUiEvent.EventDeleted -> {
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.eventdetail_deleted_message),
+                    )
+                    onNavigateBack()
+                }
+
+                EventDetailUiEvent.EventDeleteFailed ->
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.eventdetail_delete_failed),
+                    )
             }
         }
     }
@@ -112,6 +132,7 @@ fun EventDetailScreen(
         onOpenMemberActions = { row -> dialog = EventDetailDialog.MemberActions(row) },
         onEditAttack = { row, slot -> dialog = EventDetailDialog.EditAttack(row, slot) },
         onExportCsv = viewModel::exportCsv,
+        onRequestDelete = { dialog = EventDetailDialog.DeleteEvent },
         modifier = modifier,
     )
 
@@ -124,6 +145,7 @@ fun EventDetailScreen(
         onRenameMember = viewModel::renameWarMember,
         onCorrectIdentity = viewModel::correctIdentity,
         onUpdateAttack = viewModel::updateAttack,
+        onDeleteEvent = viewModel::deleteEvent,
     )
 }
 
@@ -139,6 +161,7 @@ internal fun EventDetailContent(
     onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
     modifier: Modifier = Modifier,
     onExportCsv: () -> Unit = {},
+    onRequestDelete: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -150,16 +173,35 @@ internal fun EventDetailContent(
                 },
                 onNavigateBack = onNavigateBack,
                 backContentDescription = stringResource(R.string.eventdetail_back),
+                actions = {
+                    // 左滑删除之外的可见入口（无障碍红线：手势不能是唯一路径）。
+                    IconButton(onClick = onRequestDelete) {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = stringResource(R.string.eventdetail_delete_action),
+                            tint = LocalCocWarColors.current.error,
+                        )
+                    }
+                },
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
         when (state) {
-            EventDetailUiState.Loading -> LoadingState(contentPadding)
-            EventDetailUiState.NotFound -> NotFoundState(
-                contentPadding = contentPadding,
-                onNavigateBack = onNavigateBack,
-            )
+            EventDetailUiState.Loading -> EventDetailStateContainer(contentPadding) {
+                LoadingState(message = stringResource(R.string.eventdetail_loading))
+            }
+
+            EventDetailUiState.NotFound -> EventDetailStateContainer(contentPadding) {
+                // 不存在时用中性空态（PRD 空态原则：不出现「加载失败」）。
+                EmptyState(
+                    title = stringResource(R.string.eventdetail_not_found),
+                    description = stringResource(R.string.eventdetail_not_found_hint),
+                    actionLabel = stringResource(R.string.eventdetail_back),
+                    onAction = onNavigateBack,
+                )
+            }
+
             is EventDetailUiState.Content -> EventDetailBody(
                 content = state,
                 contentPadding = contentPadding,
@@ -183,15 +225,18 @@ private fun EventDetailBody(
     onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
     onExportCsv: () -> Unit,
 ) {
+    val spacing = LocalSpacing.current
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding),
         contentPadding = PaddingValues(
-            horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
-            vertical = LocalSpacing.current.x4,
+            start = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+            end = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+            top = spacing.x4,
+            bottom = spacing.x7,
         ),
-        verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x4),
+        verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
         item(key = "header") {
             EventHeaderCard(
@@ -217,28 +262,40 @@ private fun EventDetailBody(
         if (content.pendingCount > 0) {
             item(key = "pending") { PendingBanner(pendingCount = content.pendingCount) }
         }
-        item(key = "member-header") { EventMemberTableHeader() }
-        if (content.rows.isEmpty()) {
-            item(key = "members-empty") {
-                Text(
-                    text = stringResource(R.string.eventdetail_members_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        items(content.rows, key = { it.warMember.id }) { row ->
-            EventMemberTableRow(
-                row = row,
-                onOpenMemberActions = { onOpenMemberActions(row) },
-                onEditAttack = { slot -> onEditAttack(row, slot) },
+        item(key = "members") {
+            EventMemberTable(
+                rows = content.rows,
+                onOpenMemberActions = onOpenMemberActions,
+                onEditAttack = onEditAttack,
             )
         }
-        item(key = "empty-attackers") { EmptyAttackersSection(emptyAttackers = content.emptyAttackers) }
+        item(key = "empty-attackers") {
+            EmptyAttackersSection(emptyAttackers = content.emptyAttackers)
+        }
     }
 }
 
-/** 头部（FR-3.1）：类型徽标、可改的战报名与日期、总星数 / 总摧毁率 / 成员数。 */
+/** 加载 / 空态容器：内容区居中，边距与正文一致（320dp 不溢出）。 */
+@Composable
+private fun EventDetailStateContainer(
+    contentPadding: PaddingValues,
+    content: @Composable () -> Unit,
+) {
+    val spacing = LocalSpacing.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(
+                horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                vertical = spacing.x6,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
 /** 标题：标准笔名显示「第 N 场」，联赛补上轮次；自定义名原样显示（PRD FR-2.1 / 附录 A）。 */
 @Composable
 private fun EventDetailUiState.Content.title(): String =

@@ -197,6 +197,101 @@ class DesignTokenTest {
         }
     }
 
+    // ---- v2.0 中性白主题新增门槛（UI-DESIGN-SPEC v2.0 §2.2 / §11） ----------
+
+    @Test
+    fun `light tertiary text stays readable on all three surfaces`() {
+        // 第三档灰只用于辅助信息，但仍是 12sp 正文级字号，必须 ≥ 4.5:1。
+        listOf(
+            LightCocWarColorScheme.background to "background",
+            LightCocWarColorScheme.surface to "surface",
+            LightCocWarColors.surfaceSecondary to "surfaceSecondary",
+        ).forEach { (background, name) ->
+            assertContrastAtLeast(
+                foreground = LightCocWarColors.textTertiary,
+                background = background,
+                minRatio = WCAG_AA_BODY,
+                label = "light textTertiary/$name",
+            )
+        }
+    }
+
+    @Test
+    fun `dark tertiary text stays readable on all three surfaces`() {
+        listOf(
+            DarkCocWarColorScheme.background to "background",
+            DarkCocWarColorScheme.surface to "surface",
+            DarkCocWarColors.surfaceSecondary to "surfaceSecondary",
+        ).forEach { (background, name) ->
+            assertContrastAtLeast(
+                foreground = DarkCocWarColors.textTertiary,
+                background = background,
+                minRatio = WCAG_AA_BODY,
+                label = "dark textTertiary/$name",
+            )
+        }
+    }
+
+    @Test
+    fun `light accent stays readable as text on cards`() {
+        assertContrastAtLeast(
+            foreground = LightCocWarColors.accent,
+            background = LightCocWarColorScheme.surface,
+            minRatio = WCAG_AA_BODY,
+            label = "light accent/surface（链接、选中态文字）",
+        )
+    }
+
+    @Test
+    fun `dark accent stays readable as text on cards`() {
+        assertContrastAtLeast(
+            foreground = DarkCocWarColors.accent,
+            background = DarkCocWarColorScheme.surface,
+            minRatio = WCAG_AA_BODY,
+            label = "dark accent/surface",
+        )
+    }
+
+    @Test
+    fun `star figure is visible against card surface in both themes`() {
+        // 星数是图形而非正文，按 WCAG 非正文 3.0 判定。
+        assertContrastAtLeast(
+            foreground = LightCocWarColors.star,
+            background = LightCocWarColorScheme.surface,
+            minRatio = WCAG_AA_NON_TEXT,
+            label = "light star/surface",
+        )
+        assertContrastAtLeast(
+            foreground = DarkCocWarColors.star,
+            background = DarkCocWarColorScheme.surface,
+            minRatio = WCAG_AA_NON_TEXT,
+            label = "dark star/surface",
+        )
+    }
+
+    @Test
+    fun `card surface separates from page background in both themes`() {
+        // 面差 < 1.1 时用户看不出「白卡」与「页面底」的分组（v2.0 分组规则）。
+        val light = contrastRatio(LightCocWarColorScheme.surface, LightCocWarColorScheme.background)
+        val dark = contrastRatio(DarkCocWarColorScheme.surface, DarkCocWarColorScheme.background)
+        assertTrue("浅色 surface/background 面差 %.3f < 1.10".format(light), light >= 1.10)
+        assertTrue("深色 surface/background 面差 %.3f < 1.10".format(dark), dark >= 1.10)
+    }
+
+    @Test
+    fun `inset container separates from card surface in both themes`() {
+        val light = contrastRatio(
+            LightCocWarColors.surfaceSecondary,
+            LightCocWarColorScheme.surface,
+        )
+        val dark = contrastRatio(
+            DarkCocWarColors.surfaceSecondary,
+            DarkCocWarColorScheme.surface,
+        )
+        assertTrue("浅色 surfaceSecondary/surface 面差 %.3f < 1.03".format(light), light >= 1.03)
+        assertTrue("深色 surfaceSecondary/surface 面差 %.3f < 1.03".format(dark), dark >= 1.03)
+    }
+
     // ---- 私有工具：WCAG 相对亮度 / 对比度 -----------------------------------
 
     private fun assertContrastAtLeast(

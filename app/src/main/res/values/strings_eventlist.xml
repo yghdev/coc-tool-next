@@ -27,6 +27,7 @@
     <string name="eventlist_row_separator"> · </string>
     <string name="eventlist_delete">删除战报</string>
     <string name="eventlist_delete_description">删除「%1$s」</string>
+    <string name="eventlist_swipe_delete_hint">左滑删除</string>
 
     <!-- 删除确认与 5 秒撤销（PRD FR-2.3） -->
     <string name="eventlist_delete_dialog_title">删除战报</string>
@@ -50,4 +51,7 @@
     <string name="eventlist_empty_action_import">去导入</string>
     <string name="eventlist_empty_action_switch_month">切换月份</string>
     <string name="eventlist_empty_action_switch_type">切换到%1$s</string>
+
+    <!-- 列表行右侧结果（v2.0：星数用等宽数字右对齐，单位独立成标签） -->
+    <string name="eventlist_row_stars_unit">星</string>
 </resources>

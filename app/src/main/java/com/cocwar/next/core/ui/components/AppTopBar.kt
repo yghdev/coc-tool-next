@@ -13,13 +13,15 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 
 /**
  * 统一页面标题栏（UI-DESIGN-SPEC 6.3 / 8）。
  *
  * - 左侧为返回（可选）或页面标题；
  * - 右侧只放当前页面相关操作，不堆搜索/设置/更多；
- * - 不使用大面积装饰背景，颜色取主题 surface/onSurface。
+ * - 不使用大面积装饰背景，颜色取主题 surface/onSurface；高度走 [CocWarSizes.topBarHeight]
+ *   （56dp，比 M3 默认 64dp 紧凑，减少首屏顶部留白）。
  *
  * @param title 页面标题
  * @param onNavigateBack 非空时显示返回按钮（遵循系统返回行为由调用方处理）
@@ -59,6 +61,7 @@ fun AppTopBar(
             }
         },
         actions = actions,
+        expandedHeight = LocalCocWarSizes.current.topBarHeight,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,

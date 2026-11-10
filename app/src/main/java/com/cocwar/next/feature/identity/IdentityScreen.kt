@@ -4,8 +4,13 @@ import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -15,11 +20,16 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +43,10 @@ import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
+import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
+import androidx.compose.ui.unit.Dp
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 
 /**
@@ -100,7 +113,13 @@ fun IdentityScreen(
     )
 }
 
-/** 无状态内容层：便于浅/深色、空态、确认弹层的 Compose 渲染测试。 */
+/**
+ * 无状态内容层：便于浅/深色、空态、确认弹层的 Compose 渲染测试。
+ *
+ * 搜索是页面内的第二种形态（[IdentitySearchPage]）：只有「全部成员」tab 的顶栏
+ * 才出现搜索图标，进入后隐藏 TabRow 与标题、顶栏换成可输入框；退出即清空关键字。
+ * 不新增导航路由，app 层导航图无感知。
+ */
 @Composable
 internal fun IdentityContent(
     state: IdentityUiState,
@@ -108,35 +127,81 @@ internal fun IdentityContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
 ) {
+    val content = state as? IdentityUiState.Content
+    var searchMode by rememberSaveable { mutableStateOf(false) }
+    // 搜索只属于「全部成员」：数据未就绪或切到其它 tab 时自动退回普通形态。
+    val searching = if (searchMode && content?.tab == IdentityTab.MEMBERS) content else null
+    val exitSearch: () -> Unit = {
+        searchMode = false
+        // 退出即清空关键字，下次进入不带旧词。
+        actions.onMemberSearchChange("")
+    }
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            // 搜索输入聚焦时整页顶起，避免软键盘盖住结果列表（全页只加一处）。
+            .imePadding(),
         topBar = {
-            AppTopBar(
-                title = stringResource(R.string.identity_title),
-                onNavigateBack = actions.onNavigateBack,
-                backContentDescription = stringResource(R.string.identity_back),
-            )
+            if (searching != null) {
+                IdentitySearchBar(
+                    query = searching.memberSearch,
+                    onQueryChange = actions.onMemberSearchChange,
+                    onExit = exitSearch,
+                )
+            } else {
+                AppTopBar(
+                    title = stringResource(R.string.identity_title),
+                    onNavigateBack = actions.onNavigateBack,
+                    backContentDescription = stringResource(R.string.identity_back),
+                    actions = {
+                        // 只有「全部成员」有可搜内容；其它 tab 显示搜索入口会误导。
+                        if (content?.tab == IdentityTab.MEMBERS) {
+                            IconButton(onClick = { searchMode = true }) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = stringResource(R.string.identity_search_action),
+                                )
+                            }
+                        }
+                    },
+                )
+            }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
-        when (state) {
-            IdentityUiState.Loading -> IdentityStateContainer(contentPadding) {
-                LoadingState(message = stringResource(R.string.identity_loading))
-            }
-
-            is IdentityUiState.Failed -> IdentityStateContainer(contentPadding) {
-                ErrorState(
-                    message = stringResource(R.string.identity_error_message),
-                    retryLabel = stringResource(R.string.identity_retry),
-                    onRetry = actions.onRetry,
+        if (searching != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding),
+            ) {
+                IdentitySearchPage(
+                    content = searching,
+                    actions = actions,
+                    onExit = exitSearch,
                 )
             }
+        } else {
+            when (state) {
+                IdentityUiState.Loading -> IdentityStateContainer(contentPadding) {
+                    LoadingState(message = stringResource(R.string.identity_loading))
+                }
 
-            is IdentityUiState.Content -> IdentityTabs(
-                content = state,
-                actions = actions,
-                contentPadding = contentPadding,
-            )
+                is IdentityUiState.Failed -> IdentityStateContainer(contentPadding) {
+                    ErrorState(
+                        message = stringResource(R.string.identity_error_message),
+                        retryLabel = stringResource(R.string.identity_retry),
+                        onRetry = actions.onRetry,
+                    )
+                }
+
+                is IdentityUiState.Content -> IdentityTabs(
+                    content = state,
+                    actions = actions,
+                    contentPadding = contentPadding,
+                )
+            }
         }
     }
 
@@ -173,14 +238,25 @@ private fun IdentityTabs(
             .fillMaxSize()
             .padding(contentPadding),
     ) {
+        val colors = LocalCocWarColors.current
         TabRow(
             selectedTabIndex = content.tab.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = colors.accent,
+            divider = { SectionDivider() },
+            indicator = { tabPositions ->
+                TabRowDefaults.SecondaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(tabPositions[content.tab.ordinal]),
+                    color = colors.accent,
+                )
+            },
         ) {
             IdentityTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == content.tab,
                     onClick = { actions.onSelectTab(tab) },
+                    selectedContentColor = colors.accent,
+                    unselectedContentColor = colors.textSecondary,
                     text = {
                         Text(
                             text = stringResource(tab.labelRes()),
@@ -205,12 +281,16 @@ private fun IdentityTabs(
     }
 }
 
-/** tab 内容统一左右边距（页面边距随屏宽变化，spec 4.1）。 */
+/** 页面左右边距（随屏宽变化，spec 4.1）；底部操作条与列表共用。 */
+@Composable
+internal fun identityHorizontalPadding(): Dp =
+    pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
+
+/** tab 内容统一边距（页面边距随屏宽变化，spec 4.1）。 */
 @Composable
 internal fun identityContentPadding(): PaddingValues {
     val spacing = LocalSpacing.current
-    val horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
-    return PaddingValues(horizontal = horizontal, vertical = spacing.x4)
+    return PaddingValues(horizontal = identityHorizontalPadding(), vertical = spacing.x3)
 }
 
 private fun IdentityTab.labelRes(): Int = when (this) {

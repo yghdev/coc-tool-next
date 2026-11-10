@@ -246,12 +246,18 @@ class RosterViewModel @Inject constructor(
     // ---- 移出与撤销（FR-6.4） -------------------------------------------
 
     fun requestRemove(row: RosterMember) {
+        requestRemoveById(row.member.id, row.member.canonicalName, row.entry.role)
+    }
+
+    /** 成员详情弹层的可见移出入口：不带 `RosterMember` 对象，用 id/名/职位重建确认态。 */
+    fun requestRemoveById(memberId: Long, memberName: String, role: Role) {
         transient.update {
             it.copy(
+                memberDetail = null,
                 removeConfirm = RosterRemoveConfirmState(
-                    memberId = row.member.id,
-                    memberName = row.member.canonicalName,
-                    role = row.entry.role,
+                    memberId = memberId,
+                    memberName = memberName,
+                    role = role,
                 ),
             )
         }

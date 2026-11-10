@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,41 +19,36 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.StatItem
 import com.cocwar.next.core.ui.theme.CocWarNumericStyles
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
-import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.rule.stats.SeasonHeroStats
 
 /**
- * 赛季 Hero（PRD FR-5.2）。
+ * 赛季 Hero（PRD FR-5.2）——全页唯一视觉焦点。
  *
  * 左侧是星数完成环（实际总星数 ÷ 理论最大星数），右侧是三项文字指标：
  * - 满场率：分母是**已录像场次数**，不是固定 7（PRD 6.6）；
  * - 总星数：Σ 各场 `clanTotalStars`（有效贡献，不是逐刀原始星数）；
  * - 已录场次：`N / 7`，不足 7 场如实显示，不补空场次。
  *
- * 环是 feature 内部 Canvas：颜色/尺寸/线宽全部来自主题与尺寸 Token，不写死色值或 dp。
+ * 环是 feature 内部 Canvas：颜色/尺寸/线宽全部来自主题与尺寸 Token
+ * （轨道 = 次级面、进度 = v2.0 唯一强调色 accent），不写死色值或 dp。
+ * 卡片只有一层 [SectionCard]，与 round/member 列表的白卡并列，不嵌套。
  */
 @Composable
 internal fun SeasonHeroCard(
     hero: SeasonHeroStats,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
-    val sizes = LocalCocWarSizes.current
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = LocalCocWarShapes.current.card,
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(sizes.borderWidth, colors.border),
-    ) {
+    SectionCard(modifier = modifier) {
         Row(
-            modifier = Modifier.padding(spacing.x4),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.x4),
         ) {
@@ -91,7 +84,7 @@ internal fun SeasonHeroCard(
  * 星数完成环。
  *
  * 环直径与线宽从尺寸 Token 派生（直径 = 状态图标尺寸 × 2、线宽 = 进度线宽 Token），
- * 不引入新的 dp 魔法值；如需独立的环尺寸 Token，应由主题层统一补充。
+ * 不引入新的 dp 魔法值；中心百分比用等宽数字（Title Large 的强调级），是 Hero 的焦点数字。
  */
 @Composable
 private fun StarCompletionRing(
@@ -102,8 +95,8 @@ private fun StarCompletionRing(
     val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
-    val trackColor = colors.border
-    val progressColor = MaterialTheme.colorScheme.primary
+    val trackColor = colors.surfaceSecondary
+    val progressColor = colors.accent
     val diameter = sizes.stateIconSize * RING_DIAMETER_TOKEN_FACTOR
     val strokeWidth = sizes.buttonProgressStroke
 
@@ -143,11 +136,14 @@ private fun StarCompletionRing(
                 text = percentText,
                 style = CocWarNumericStyles.headline,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false,
             )
             Text(
                 text = stringResource(R.string.season_hero_star_completion),
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+                color = colors.textTertiary,
+                maxLines = 1,
             )
         }
     }

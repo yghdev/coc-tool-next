@@ -1,10 +1,13 @@
 package com.cocwar.next.feature.identity
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.ui.theme.CocWarToolTheme
+import com.cocwar.next.domain.model.Member
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +67,14 @@ class IdentityContentTest {
         composeRule.onNodeWithText("成员身份").assertIsDisplayed()
     }
 
+    @Test
+    fun `全部成员 tab 正文不再常驻搜索框`() {
+        setContent(contentState(tab = IdentityTab.MEMBERS, members = IdentityFixture.members))
+
+        composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        composeRule.onNodeWithText("Alice").assertExists()
+    }
+
     private fun setContent(state: IdentityUiState, darkTheme: Boolean = false) {
         composeRule.setContent {
             CocWarToolTheme(darkTheme = darkTheme) {
@@ -72,14 +83,17 @@ class IdentityContentTest {
         }
     }
 
-    private fun contentState(): IdentityUiState.Content = IdentityUiState.Content(
-        tab = IdentityTab.PENDING,
+    private fun contentState(
+        tab: IdentityTab = IdentityTab.PENDING,
+        members: List<Member> = emptyList(),
+    ): IdentityUiState.Content = IdentityUiState.Content(
+        tab = tab,
         pending = emptyList(),
         selectedPendingIds = emptySet(),
         suggestions = emptyList(),
         operations = emptyList(),
-        members = emptyList(),
-        allMembers = emptyList(),
+        members = members,
+        allMembers = members,
         rosterMemberIds = emptySet(),
         memberSearch = "",
         dialog = null,

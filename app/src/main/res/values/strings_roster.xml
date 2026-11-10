@@ -4,8 +4,13 @@
     <string name="roster_title">花名册</string>
     <string name="roster_subtitle">在册 %1$d / 50 人</string>
     <string name="roster_add">添加成员</string>
-    <string name="roster_filter_hint">按名字筛选</string>
     <string name="roster_filter_clear">清除筛选</string>
+
+    <!-- 搜索页（FR-6.1）：顶栏搜索按钮进入，退出即清空关键字 -->
+    <string name="roster_search_action">搜索成员</string>
+    <string name="roster_search_hint">输入名字搜索</string>
+    <string name="roster_search_clear">清除搜索</string>
+    <string name="roster_search_close">退出搜索</string>
 
     <!-- 职位（PRD 附录 A：只用「职位」） -->
     <string name="roster_role_leader">首领</string>
@@ -23,6 +28,8 @@
 
     <!-- 移出与撤销（FR-6.4） -->
     <string name="roster_remove_description">移出「%1$s」</string>
+    <string name="roster_detail_remove_action">移出花名册</string>
+    <string name="roster_swipe_remove_hint">左滑移出</string>
     <string name="roster_remove_title">移出花名册</string>
     <string name="roster_remove_message">将把「%1$s」移出花名册（职位：%2$s）。历史战报与成员身份会保留，可在 5 秒内撤销。</string>
     <string name="roster_remove_confirm">移出</string>

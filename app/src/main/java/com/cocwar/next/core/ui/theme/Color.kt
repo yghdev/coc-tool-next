@@ -8,81 +8,127 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /*
- * 原始色板（UI-DESIGN-SPEC 2.2，Paper-like Minimalism）。
+ * 原始色板（UI-DESIGN-SPEC v2.0，Neutral White）。
+ *
  * 这里是唯一允许出现十六进制色值的地方；页面与组件只能通过 MaterialTheme.colorScheme
  * 或 LocalCocWarColors 取值，禁止重复硬编码。
+ *
+ * 设计取向（v2.0 换掉 v1.0 的绿色手账风）：
+ * - 页面底 = 微灰白（不是纯白，避免大面积刺眼），内容承载 = 纯白卡；
+ * - 主色 = 墨黑（filled 主操作），唯一强调色 = 蓝（选中/链接/进度）；
+ * - 层级靠「白卡 + 1px 淡线 + 间距」，不靠色调堆叠。
+ *
+ * 全部文字/语义色对比度均已按 WCAG 2.x 实算并通过 DesignTokenTest：
+ * - 正文（textPrimary/textSecondary/textTertiary）在三层底（background / surface /
+ *   surfaceSecondary）上均 ≥ 4.5:1；
+ * - 白卡片与页面底的面差 1.11:1（≥ 1.1，肉眼可感知分组）。
  */
 
 private object LightPalette {
-    val background = Color(0xFFF7F6F1)
-    val surface = Color(0xFFFFFFFF)
-    val surfaceSecondary = Color(0xFFF0EFE8)
-    val primary = Color(0xFF315C49)
-    val primaryContainer = Color(0xFFE3ECE5)
-    val primaryDark = Color(0xFF234536)
-    val textPrimary = Color(0xFF252A26)
-    val textSecondary = Color(0xFF66705F)
-    val textTertiary = Color(0xFF9A9E96)
-    val border = Color(0xFFE7E6DE)
-    val success = Color(0xFF43845D)
-    val warning = Color(0xFFB77A32)
-    val error = Color(0xFFB94B45)
-    val info = Color(0xFF527C9A)
+    /** 页面底：微灰白，面差与纯白 1.11:1。 */
+    val background = Color(0xFFF2F3F5)
 
-    val successContainer = Color(0xFFE4EFE7)
-    val warningContainer = Color(0xFFF6EBDD)
-    val errorContainer = Color(0xFFF7E5E3)
-    val infoContainer = Color(0xFFE4EDF3)
-    val onSuccessContainer = Color(0xFF1F3D2B)
-    val onWarningContainer = Color(0xFF4A2F12)
-    val onErrorContainer = Color(0xFF5B211E)
-    val onInfoContainer = Color(0xFF1F3444)
-    val star = Color(0xFFB08239)
-    val starEmpty = Color(0xFFCFCBBE)
+    /** 内容承载：纯白卡片 / 列表。 */
+    val surface = Color(0xFFFFFFFF)
+
+    /** 次级面：内嵌输入、标签底、图表底。 */
+    val surfaceSecondary = Color(0xFFEDEFF2)
+
+    /** 浮层（Dialog / Sheet / Menu）用白 + 阴影，不用色调差。 */
+    val surfaceElevated = Color(0xFFFFFFFF)
+
+    /** 主色 = 墨黑（filled 主操作）。 */
+    val primary = Color(0xFF0F1419)
+    val primaryContainer = Color(0xFFEEF0F3)
+    val primaryDark = Color(0xFF05070A)
+
+    val textPrimary = Color(0xFF0F1419)
+    val textSecondary = Color(0xFF536471)
+    val textTertiary = Color(0xFF5F6D7E)
+    val border = Color(0xFFE4E7EC)
+
+    /** 唯一强调色（选中态 / 链接 / 进度）。 */
+    val accent = Color(0xFF2563EB)
+    val accentContainer = Color(0xFFE8F0FE)
+    val onAccentContainer = Color(0xFF175CD3)
+
+    val success = Color(0xFF067647)
+    val warning = Color(0xFFB54708)
+    val error = Color(0xFFB42318)
+    val info = Color(0xFF175CD3)
+
+    val successContainer = Color(0xFFE7F6EC)
+    val warningContainer = Color(0xFFFDF3E7)
+    val errorContainer = Color(0xFFFDECEA)
+    val infoContainer = Color(0xFFEAF2FE)
+    val onSuccessContainer = Color(0xFF05603A)
+    val onWarningContainer = Color(0xFF93370D)
+    val onErrorContainer = Color(0xFF912018)
+    val onInfoContainer = Color(0xFF194185)
+
+    /** 星数：琥珀色只在图形层使用（对白 3.42:1，满足非正文 3:1）。 */
+    val star = Color(0xFFC27B0F)
+    val starEmpty = Color(0xFFD9DDE3)
 }
 
 private object DarkPalette {
-    val background = Color(0xFF171C19)
-    val surface = Color(0xFF202722)
-    val surfaceSecondary = Color(0xFF29332C)
-    val primary = Color(0xFF91B59C)
-    val primaryContainer = Color(0xFF304638)
-    val primaryDark = Color(0xFF6F957C)
-    val textPrimary = Color(0xFFE8EDE8)
-    val textSecondary = Color(0xFFA6B0A7)
-    val textTertiary = Color(0xFF7C887E)
-    val border = Color(0xFF354039)
-    val success = Color(0xFF82B88F)
-    val warning = Color(0xFFD6A565)
-    val error = Color(0xFFE28A82)
-    val info = Color(0xFF8EADC4)
+    val background = Color(0xFF0C0E11)
+    val surface = Color(0xFF171A1F)
+    val surfaceSecondary = Color(0xFF1F2429)
+    val surfaceElevated = Color(0xFF1B1F25)
 
-    val successContainer = Color(0xFF2B4233)
-    val warningContainer = Color(0xFF44341F)
-    val errorContainer = Color(0xFF4C2421)
-    val infoContainer = Color(0xFF273945)
-    val onSuccessContainer = Color(0xFFCDE6D6)
-    val onWarningContainer = Color(0xFFF2DFC2)
-    val onErrorContainer = Color(0xFFF6D6D2)
-    val onInfoContainer = Color(0xFFD7E5EF)
-    val star = Color(0xFFD8B273)
-    val starEmpty = Color(0xFF4A554D)
+    /** 深色下主色反相为近白（白底黑字 ↔ 黑底白字），与浅色对称。 */
+    val primary = Color(0xFFE7E9EA)
+    val primaryContainer = Color(0xFF22272F)
+    val primaryDark = Color(0xFFFFFFFF)
+
+    val textPrimary = Color(0xFFE7E9EA)
+    val textSecondary = Color(0xFF9BA1A6)
+    val textTertiary = Color(0xFF8B949E)
+    val border = Color(0xFF2A2F37)
+
+    val accent = Color(0xFF60A5FA)
+    val accentContainer = Color(0xFF0D2438)
+    val onAccentContainer = Color(0xFF84CAFF)
+
+    val success = Color(0xFF75E0A7)
+    val warning = Color(0xFFFEC84B)
+    val error = Color(0xFFFDA29B)
+    val info = Color(0xFF84CAFF)
+
+    val successContainer = Color(0xFF0F2A1D)
+    val warningContainer = Color(0xFF2B2210)
+    val errorContainer = Color(0xFF2E1613)
+    val infoContainer = Color(0xFF0D2438)
+    val onSuccessContainer = Color(0xFF75E0A7)
+    val onWarningContainer = Color(0xFFFEC84B)
+    val onErrorContainer = Color(0xFFFDA29B)
+    val onInfoContainer = Color(0xFF84CAFF)
+
+    val star = Color(0xFFF5B850)
+    val starEmpty = Color(0xFF3A4048)
 }
 
 /**
- * 扩展语义色（UI-DESIGN-SPEC 2.2）。
+ * 扩展语义色（UI-DESIGN-SPEC v2.0 §2.2）。
  *
- * Material 3 的 ColorScheme 没有 success / warning / info / star / border 等语义槽，
+ * Material 3 的 ColorScheme 没有 success / warning / info / star / border / accent 等语义槽，
  * 由本类型补齐，并通过 [LocalCocWarColors] 提供给组件，避免在组件里写死色值。
  */
 @Immutable
 data class CocWarColors(
     val surfaceSecondary: Color,
+    /** 浮层底色：浅色为白 + 阴影，深色为一档抬升的中性面。 */
+    val surfaceElevated: Color,
     val textPrimary: Color,
     val textSecondary: Color,
     val textTertiary: Color,
     val border: Color,
     val primaryDark: Color,
+    /** 唯一强调色：选中态、链接、进度、焦点。 */
+    val accent: Color,
+    val accentContainer: Color,
+    val onAccentContainer: Color,
     val success: Color,
     val onSuccessContainer: Color,
     val successContainer: Color,
@@ -102,11 +148,15 @@ data class CocWarColors(
 val LightCocWarColors: CocWarColors = with(LightPalette) {
     CocWarColors(
         surfaceSecondary = surfaceSecondary,
+        surfaceElevated = surfaceElevated,
         textPrimary = textPrimary,
         textSecondary = textSecondary,
         textTertiary = textTertiary,
         border = border,
         primaryDark = primaryDark,
+        accent = accent,
+        accentContainer = accentContainer,
+        onAccentContainer = onAccentContainer,
         success = success,
         onSuccessContainer = onSuccessContainer,
         successContainer = successContainer,
@@ -127,11 +177,15 @@ val LightCocWarColors: CocWarColors = with(LightPalette) {
 val DarkCocWarColors: CocWarColors = with(DarkPalette) {
     CocWarColors(
         surfaceSecondary = surfaceSecondary,
+        surfaceElevated = surfaceElevated,
         textPrimary = textPrimary,
         textSecondary = textSecondary,
         textTertiary = textTertiary,
         border = border,
         primaryDark = primaryDark,
+        accent = accent,
+        accentContainer = accentContainer,
+        onAccentContainer = onAccentContainer,
         success = success,
         onSuccessContainer = onSuccessContainer,
         successContainer = successContainer,
@@ -149,36 +203,35 @@ val DarkCocWarColors: CocWarColors = with(DarkPalette) {
     )
 }
 
-/** Material 3 角色映射：现有业务页面只使用这些标准角色即可获得统一外观。 */
+/** Material 3 角色映射：业务页面只使用这些标准角色即可获得统一外观。 */
 val LightCocWarColorScheme: ColorScheme = lightColorScheme(
     primary = LightPalette.primary,
     onPrimary = LightPalette.surface,
     primaryContainer = LightPalette.primaryContainer,
-    onPrimaryContainer = LightPalette.primaryDark,
-    secondary = Color(0xFF5B7265),
+    onPrimaryContainer = LightPalette.textPrimary,
+    secondary = LightPalette.accent,
     onSecondary = LightPalette.surface,
-    secondaryContainer = LightPalette.primaryContainer,
-    onSecondaryContainer = LightPalette.textPrimary,
-    tertiary = LightPalette.info,
+    secondaryContainer = LightPalette.accentContainer,
+    onSecondaryContainer = LightPalette.onAccentContainer,
+    tertiary = LightPalette.warning,
     onTertiary = LightPalette.surface,
-    tertiaryContainer = LightPalette.infoContainer,
-    onTertiaryContainer = LightPalette.onInfoContainer,
+    tertiaryContainer = LightPalette.warningContainer,
+    onTertiaryContainer = LightPalette.onWarningContainer,
     background = LightPalette.background,
     onBackground = LightPalette.textPrimary,
     surface = LightPalette.surface,
     onSurface = LightPalette.textPrimary,
     surfaceVariant = LightPalette.surfaceSecondary,
     onSurfaceVariant = LightPalette.textSecondary,
-    // M3 的容器层级（底部导航 / 弹层 / 卡片）必须跟着纸感主题走，
-    // 不定义就会退回 M3 默认紫色，整块 UI 跑出规范色板（spec 2.2）。
-    surfaceContainerLowest = LightPalette.surface,
-    surfaceContainerLow = LightPalette.background,
-    surfaceContainer = LightPalette.surfaceSecondary,
-    surfaceContainerHigh = LightPalette.surfaceSecondary,
-    surfaceContainerHighest = LightPalette.surfaceSecondary,
-    surfaceTint = LightPalette.primary,
+    // 五档容器：浅色浮层统一用「白 + 阴影」，档位只保证 M3 组件不回落到默认紫。
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAFBFC),
+    surfaceContainer = Color(0xFFF7F8FA),
+    surfaceContainerHigh = LightPalette.surfaceElevated,
+    surfaceContainerHighest = LightPalette.surfaceElevated,
+    surfaceTint = Color(0xFFFFFFFF),
     outline = LightPalette.border,
-    outlineVariant = Color(0xFFEFEEE8),
+    outlineVariant = LightPalette.surfaceSecondary,
     error = LightPalette.error,
     onError = LightPalette.surface,
     errorContainer = LightPalette.errorContainer,
@@ -186,44 +239,45 @@ val LightCocWarColorScheme: ColorScheme = lightColorScheme(
     inverseSurface = LightPalette.textPrimary,
     inverseOnSurface = LightPalette.surface,
     inversePrimary = DarkPalette.primary,
-    scrim = Color.Black,
+    scrim = Color(0xFF000000),
 )
 
 val DarkCocWarColorScheme: ColorScheme = darkColorScheme(
     primary = DarkPalette.primary,
     onPrimary = DarkPalette.background,
     primaryContainer = DarkPalette.primaryContainer,
-    onPrimaryContainer = DarkPalette.onSuccessContainer,
-    secondary = DarkPalette.textSecondary,
-    onSecondary = DarkPalette.background,
-    secondaryContainer = DarkPalette.border,
-    onSecondaryContainer = DarkPalette.textPrimary,
-    tertiary = DarkPalette.info,
-    onTertiary = DarkPalette.background,
-    tertiaryContainer = DarkPalette.infoContainer,
-    onTertiaryContainer = DarkPalette.onInfoContainer,
+    onPrimaryContainer = DarkPalette.textPrimary,
+    secondary = DarkPalette.accent,
+    onSecondary = Color(0xFF06182E),
+    secondaryContainer = DarkPalette.accentContainer,
+    onSecondaryContainer = DarkPalette.onAccentContainer,
+    tertiary = DarkPalette.warning,
+    onTertiary = Color(0xFF2B2210),
+    tertiaryContainer = DarkPalette.warningContainer,
+    onTertiaryContainer = DarkPalette.onWarningContainer,
     background = DarkPalette.background,
     onBackground = DarkPalette.textPrimary,
     surface = DarkPalette.surface,
     onSurface = DarkPalette.textPrimary,
     surfaceVariant = DarkPalette.surfaceSecondary,
     onSurfaceVariant = DarkPalette.textSecondary,
+    // 深色阴影不可见，浮层层级改由五档中性面表达（每档 ≥1.05 面差）。
     surfaceContainerLowest = DarkPalette.background,
-    surfaceContainerLow = DarkPalette.surface,
-    surfaceContainer = DarkPalette.surface,
-    surfaceContainerHigh = DarkPalette.surfaceSecondary,
-    surfaceContainerHighest = DarkPalette.surfaceSecondary,
-    surfaceTint = DarkPalette.primary,
+    surfaceContainerLow = Color(0xFF12151A),
+    surfaceContainer = Color(0xFF16191E),
+    surfaceContainerHigh = DarkPalette.surfaceElevated,
+    surfaceContainerHighest = DarkPalette.primaryContainer,
+    surfaceTint = DarkPalette.surface,
     outline = DarkPalette.border,
-    outlineVariant = Color(0xFF2C352F),
+    outlineVariant = DarkPalette.primaryContainer,
     error = DarkPalette.error,
-    onError = DarkPalette.background,
+    onError = DarkPalette.errorContainer,
     errorContainer = DarkPalette.errorContainer,
     onErrorContainer = DarkPalette.onErrorContainer,
     inverseSurface = DarkPalette.textPrimary,
     inverseOnSurface = DarkPalette.background,
     inversePrimary = LightPalette.primary,
-    scrim = Color.Black,
+    scrim = Color(0xFF000000),
 )
 
 val LocalCocWarColors = staticCompositionLocalOf { LightCocWarColors }

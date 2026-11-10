@@ -49,7 +49,7 @@ fun ConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        containerColor = scheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = scheme.onSurface,
         textContentColor = colors.textSecondary,
         title = {

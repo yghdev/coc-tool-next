@@ -64,7 +64,7 @@ fun MonthPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         title = {
             Text(
                 text = title,

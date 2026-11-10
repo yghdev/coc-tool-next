@@ -1,11 +1,12 @@
 package com.cocwar.next.feature.backup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -14,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.LoadingState
+import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.format.DateTimeFormat
-import com.cocwar.next.core.ui.theme.LocalCocWarShapes
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.backup.BackupEventSummary
 import com.cocwar.next.domain.backup.BackupFailureReason
@@ -66,25 +69,19 @@ internal fun backupUserMessageText(message: BackupUserMessage): String = when (m
 /** 进度页（导出中 / 读取中 / 导入中）：只显示真实进度，不做假数据。 */
 @Composable
 internal fun BackupLoadingPane(text: String, modifier: Modifier = Modifier) {
-    val spacing = LocalSpacing.current
-    Column(
+    Box(
         modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = spacing.x4),
-        )
+        LoadingState(message = text)
     }
 }
 
 /**
- * 失败卡片：错误色容器 + 标题 + 结论 + 可选详情。
+ * 失败卡片：白卡 + 错误色头部（UI-DESIGN-SPEC v2.0 §4.4 / §9「Error」）。
  *
- * 写入失败时必须明确「本地数据未改变」（PRD FR-8.2 / 8.3：失败整体回滚）。
+ * 写入失败时必须明确「本地数据未改变」（PRD FR-8.2 / 8.3：失败整体回滚）；
+ * 卡片本体仍是页面级白卡，只有头部条用 `errorContainer`，不做整卡红底。
  */
 @Composable
 internal fun BackupFailureCard(
@@ -93,28 +90,32 @@ internal fun BackupFailureCard(
     detail: String?,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
-    val shapes = LocalCocWarShapes.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = shapes.card,
+    SectionCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x3)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = spacing.x1),
-            )
-            detail?.takeIf { it.isNotBlank() }?.let {
-                Text(
-                    text = stringResource(R.string.backup_failure_detail, it),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = spacing.x1),
-                )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = colors.errorContainer,
+            contentColor = colors.onErrorContainer,
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x3),
+                verticalArrangement = Arrangement.spacedBy(spacing.x1),
+            ) {
+                Text(text = title, style = MaterialTheme.typography.titleSmall)
+                Text(text = body, style = MaterialTheme.typography.bodySmall)
             }
+        }
+        detail?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = stringResource(R.string.backup_failure_detail, it),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x3),
+            )
         }
     }
 }

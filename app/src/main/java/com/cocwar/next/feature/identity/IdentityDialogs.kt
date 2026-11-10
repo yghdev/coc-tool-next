@@ -97,7 +97,7 @@ private fun IdentityMemberPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         title = {
             Text(

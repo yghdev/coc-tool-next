@@ -1,34 +1,26 @@
 package com.cocwar.next.feature.identity
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
-import com.cocwar.next.core.ui.components.SecondaryButton
-import com.cocwar.next.core.ui.theme.LocalCocWarColors
-import com.cocwar.next.core.ui.theme.LocalCocWarShapes
-import com.cocwar.next.core.ui.theme.LocalCocWarSizes
-import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.components.StatusChip
+import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.domain.identity.MergeSuggestion
 import java.util.Locale
 
 /**
  * 合并建议 tab（PRD FR-6.10）：
- * 只列出「名字相似且从未同场」的身份对；点合并后仍要走 FR-6.7 的完整校验与确认。
+ * 只列出「名字相似且从未同场」的身份对；点行进入 FR-6.7 的完整校验与确认。
+ *
+ * v2.0 结构：无卡行 + 1px 分隔线，行内只有「身份对 + 相似度」，动作靠整行点击。
  */
 @Composable
 internal fun IdentitySuggestionTab(
@@ -45,20 +37,21 @@ internal fun IdentitySuggestionTab(
         return
     }
 
-    val spacing = LocalSpacing.current
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = identityContentPadding(),
-        verticalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
-        items(
+        itemsIndexed(
             items = content.suggestions,
-            key = { "${it.first.id}-${it.second.id}" },
-        ) { suggestion ->
-            MergeSuggestionRow(
-                suggestion = suggestion,
-                onMerge = { actions.onOpenSuggestionMerge(suggestion) },
-            )
+            key = { _, suggestion -> "${suggestion.first.id}-${suggestion.second.id}" },
+        ) { index, suggestion ->
+            Column {
+                if (index > 0) SectionDivider()
+                MergeSuggestionRow(
+                    suggestion = suggestion,
+                    onMerge = { actions.onOpenSuggestionMerge(suggestion) },
+                )
+            }
         }
     }
 }
@@ -68,52 +61,26 @@ private fun MergeSuggestionRow(
     suggestion: MergeSuggestion,
     onMerge: () -> Unit,
 ) {
-    val colors = LocalCocWarColors.current
-    val shapes = LocalCocWarShapes.current
-    val sizes = LocalCocWarSizes.current
-    val spacing = LocalSpacing.current
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = shapes.card,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(sizes.borderWidth, colors.border),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(spacing.x3),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(spacing.x1),
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.identity_suggestion_pair,
-                        suggestion.first.canonicalName,
-                        suggestion.second.canonicalName,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(
-                        R.string.identity_suggestion_similarity,
-                        formatSimilarity(suggestion.similarity),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            SecondaryButton(
-                text = stringResource(R.string.identity_suggestion_action_merge),
-                onClick = onMerge,
+    IdentityListRow(
+        icon = Icons.Outlined.Person,
+        title = stringResource(
+            R.string.identity_suggestion_pair,
+            suggestion.first.canonicalName,
+            suggestion.second.canonicalName,
+        ),
+        secondary = stringResource(
+            R.string.identity_suggestion_similarity,
+            formatSimilarity(suggestion.similarity),
+        ),
+        onClick = onMerge,
+        showChevron = true,
+        trailing = {
+            StatusChip(
+                label = stringResource(R.string.identity_chip_suggested_merge),
+                tone = StatusTone.Info,
             )
-        }
-    }
+        },
+    )
 }
 
 private fun formatSimilarity(similarity: Double): String =

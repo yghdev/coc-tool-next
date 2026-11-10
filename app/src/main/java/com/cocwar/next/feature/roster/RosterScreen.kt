@@ -3,24 +3,18 @@ package com.cocwar.next.feature.roster
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
@@ -28,6 +22,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,8 +38,7 @@ import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.EmptyState
 import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
-import com.cocwar.next.core.ui.theme.LocalCocWarColors
-import com.cocwar.next.core.ui.theme.LocalCocWarShapes
+import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.Role
@@ -115,6 +111,7 @@ fun RosterScreen(
             onCloudPrivacyCancel = cloudViewModel::onPrivacyCancelled,
             onCloudErrorDismiss = cloudViewModel::onErrorDismissed,
             onOpenCloudSettings = onOpenCloudSettings,
+            onRequestRemoveFromDetail = viewModel::requestRemoveById,
         ),
         modifier = modifier,
     )
@@ -148,9 +145,16 @@ internal data class RosterActions(
     val onCloudPrivacyCancel: () -> Unit = {},
     val onCloudErrorDismiss: () -> Unit = {},
     val onOpenCloudSettings: () -> Unit = {},
+    /** 成员详情弹层里的可见移出入口（左滑之外的替代路径）。 */
+    val onRequestRemoveFromDetail: (Long, String, Role) -> Unit = { _, _, _ -> },
 )
 
-/** 无状态内容层：Loading / Failed / Content，弹层由 Content 派生状态驱动。 */
+/**
+ * 无状态内容层：Loading / Failed / Content，弹层由 Content 派生状态驱动。
+ *
+ * 搜索是页面内的第二种形态（[RosterSearchPage]）：顶栏搜索图标进入，关闭图标 /
+ * 系统返回键退出并清空关键字——不新增导航路由（app 层导航图无感知）。
+ */
 @Composable
 internal fun RosterContent(
     state: RosterUiState,
@@ -159,28 +163,58 @@ internal fun RosterContent(
     cloudState: CloudRosterImportUiState = CloudRosterImportUiState.Idle,
 ) {
     val content = state as? RosterUiState.Content
+    var searchMode by rememberSaveable { mutableStateOf(false) }
+    // 列表尚未加载完成时不允许停留在搜索形态（此时顶栏搜索图标也点不到）。
+    val searchActive = searchMode && content != null
+    val exitSearch: () -> Unit = {
+        searchMode = false
+        // 退出即清空关键字，下次进入不带旧词（FR-6.1）。
+        actions.onFilterChange("")
+    }
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            // 搜索页输入框聚焦时整页顶起，避免软键盘盖住结果列表（P1-1 全页只加一处）。
+            .imePadding(),
         topBar = {
-            AppTopBar(
-                title = stringResource(R.string.roster_title),
-                onNavigateBack = actions.onNavigateBack,
-                backContentDescription = stringResource(R.string.roster_back),
-                actions = {
-                    IconButton(onClick = actions.onOpenBatchUpdate) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = stringResource(R.string.roster_batch_title),
-                        )
-                    }
-                    IconButton(onClick = actions.onOpenAdd) {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
-                            contentDescription = stringResource(R.string.roster_add),
-                        )
-                    }
-                },
-            )
+            if (searchActive) {
+                RosterSearchBar(
+                    query = content?.filterQuery.orEmpty(),
+                    onQueryChange = actions.onFilterChange,
+                    onExit = exitSearch,
+                )
+            } else {
+                AppTopBar(
+                    title = stringResource(R.string.roster_title),
+                    onNavigateBack = actions.onNavigateBack,
+                    backContentDescription = stringResource(R.string.roster_back),
+                    actions = {
+                        // 顺序：搜索（最靠标题）→ 批量更新 → 新增。
+                        IconButton(
+                            onClick = { searchMode = true },
+                            enabled = content?.roster?.isNotEmpty() == true,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = stringResource(R.string.roster_search_action),
+                            )
+                        }
+                        IconButton(onClick = actions.onOpenBatchUpdate) {
+                            Icon(
+                                imageVector = Icons.Outlined.Edit,
+                                contentDescription = stringResource(R.string.roster_batch_title),
+                            )
+                        }
+                        IconButton(onClick = actions.onOpenAdd) {
+                            Icon(
+                                imageVector = Icons.Outlined.Add,
+                                contentDescription = stringResource(R.string.roster_add),
+                            )
+                        }
+                    },
+                )
+            }
         },
         snackbarHost = {
             content?.snackbar?.let { snackbar ->
@@ -196,50 +230,55 @@ internal fun RosterContent(
                 .fillMaxSize()
                 .padding(contentPadding),
         ) {
-            when (state) {
-                RosterUiState.Loading -> RosterCentered {
-                    LoadingState(message = stringResource(R.string.roster_detail_loading))
-                }
+            if (searchActive) {
+                RosterSearchPage(
+                    rosterCount = content?.roster?.size ?: 0,
+                    members = content?.visible.orEmpty(),
+                    onQueryChange = actions.onFilterChange,
+                    onExit = exitSearch,
+                    onOpenDetail = actions.onOpenMemberDetail,
+                    onOpenRolePicker = actions.onOpenRolePicker,
+                    onRequestRemove = actions.onRequestRemove,
+                )
+            } else {
+                when (state) {
+                    RosterUiState.Loading -> RosterCentered {
+                        LoadingState(message = stringResource(R.string.roster_detail_loading))
+                    }
 
-                RosterUiState.Failed -> RosterCentered {
-                    ErrorState(
-                        title = stringResource(R.string.roster_failed_title),
-                        message = stringResource(R.string.roster_failed_message),
-                        retryLabel = stringResource(R.string.roster_retry),
-                        onRetry = actions.onRetry,
-                    )
-                }
-
-                is RosterUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
-                    RosterHeader(
-                        count = state.roster.size,
-                        query = state.filterQuery,
-                        onQueryChange = actions.onFilterChange,
-                    )
-                    HorizontalDivider(color = LocalCocWarColors.current.border)
-                    when {
-                        state.roster.isEmpty() -> RosterEmptyState(
-                            title = stringResource(R.string.roster_empty_title),
-                            description = stringResource(R.string.roster_empty_description),
-                            actionLabel = stringResource(R.string.roster_add),
-                            onAction = actions.onOpenAdd,
-                            icon = Icons.Outlined.Person,
+                    RosterUiState.Failed -> RosterCentered {
+                        ErrorState(
+                            title = stringResource(R.string.roster_failed_title),
+                            message = stringResource(R.string.roster_failed_message),
+                            retryLabel = stringResource(R.string.roster_retry),
+                            onRetry = actions.onRetry,
                         )
+                    }
 
-                        state.visible.isEmpty() -> RosterEmptyState(
-                            title = stringResource(R.string.roster_filter_empty_title),
-                            description = stringResource(R.string.roster_filter_empty_description),
-                            actionLabel = stringResource(R.string.roster_filter_clear),
-                            onAction = { actions.onFilterChange("") },
-                            icon = Icons.Outlined.Search,
-                        )
+                    // 常驻搜索框已移除：搜索是顶栏入口 + 独立搜索形态（见 RosterSearchPage）。
+                    is RosterUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
+                        SectionDivider()
+                        when {
+                            state.roster.isEmpty() -> RosterEmptyState(
+                                title = stringResource(R.string.roster_empty_title),
+                                description = stringResource(R.string.roster_empty_description),
+                                actionLabel = stringResource(R.string.roster_add),
+                                onAction = actions.onOpenAdd,
+                                icon = Icons.Outlined.Person,
+                            )
 
-                        else -> RosterList(
-                            members = state.visible,
-                            onOpenDetail = actions.onOpenMemberDetail,
-                            onOpenRolePicker = actions.onOpenRolePicker,
-                            onRequestRemove = actions.onRequestRemove,
-                        )
+                            state.visible.isEmpty() -> RosterFilterEmptyState(
+                                onClear = { actions.onFilterChange("") },
+                            )
+
+                            else -> RosterGroupedList(
+                                rosterCount = state.roster.size,
+                                members = state.visible,
+                                onOpenDetail = actions.onOpenMemberDetail,
+                                onOpenRolePicker = actions.onOpenRolePicker,
+                                onRequestRemove = actions.onRequestRemove,
+                            )
+                        }
                     }
                 }
             }
@@ -248,60 +287,6 @@ internal fun RosterContent(
 
     content?.let { loaded ->
         RosterDialogHost(content = loaded, actions = actions, cloudState = cloudState)
-    }
-}
-
-/** 顶部：副标题「在册 N / 50 人」+ 筛选框（FR-6.1）。 */
-@Composable
-private fun RosterHeader(
-    count: Int,
-    query: String,
-    onQueryChange: (String) -> Unit,
-) {
-    val spacing = LocalSpacing.current
-    val shapes = LocalCocWarShapes.current
-    val configuration = LocalConfiguration.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = pageHorizontalPadding(configuration.screenWidthDp),
-                end = pageHorizontalPadding(configuration.screenWidthDp),
-                top = spacing.x2,
-                bottom = spacing.x3,
-            ),
-        verticalArrangement = Arrangement.spacedBy(spacing.x2),
-    ) {
-        Text(
-            text = stringResource(R.string.roster_subtitle, count),
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalCocWarColors.current.textSecondary,
-        )
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(text = stringResource(R.string.roster_filter_hint)) },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = null,
-                )
-            },
-            trailingIcon = {
-                if (query.isNotBlank()) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Clear,
-                            contentDescription = stringResource(R.string.roster_filter_clear),
-                        )
-                    }
-                }
-            },
-            singleLine = true,
-            shape = shapes.input,
-            textStyle = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 
@@ -323,6 +308,18 @@ private fun RosterEmptyState(
             onAction = onAction,
         )
     }
+}
+
+/** 搜索/筛选无结果空态：清空关键字回到全量列表（FR-6.1）。 */
+@Composable
+internal fun RosterFilterEmptyState(onClear: () -> Unit) {
+    RosterEmptyState(
+        title = stringResource(R.string.roster_filter_empty_title),
+        description = stringResource(R.string.roster_filter_empty_description),
+        actionLabel = stringResource(R.string.roster_filter_clear),
+        onAction = onClear,
+        icon = Icons.Outlined.Search,
+    )
 }
 
 @Composable

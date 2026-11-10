@@ -1,22 +1,19 @@
 package com.cocwar.next.feature.imports
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -25,12 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 
 /**
  * 无状态内容层：便于 Compose 渲染测试（只需喂一个 [ImportUiState]）。
@@ -86,47 +86,61 @@ internal fun ImportContent(
     ) { contentPadding ->
         val contentModifier = Modifier
             .fillMaxSize()
+            // 键盘弹出时把内容顶起（P1-1）：Scaffold 级唯一落点，不在子组件重复叠加。
+            .imePadding()
             .padding(contentPadding)
-        when (state) {
-            is ImportUiState.Editing -> ImportInputPane(
+        Column(modifier = contentModifier) {
+            // 四个流程页共用同一条步骤指示，位置固定在内容区顶部（顶栏之下）。
+            ImportStepTrail(
                 state = state,
-                onTypeSelected = onTypeSelected,
-                onCsvTextChange = onCsvTextChange,
-                onParseClicked = onParseClicked,
-                onPasteClipboard = onPasteClipboard,
-                onChooseFile = onChooseFile,
-                onCloudImport = onCloudImport,
-                cloudBusy = cloudBusy,
-                onShareScreenshot = onShareScreenshot,
-                onScreenshotImport = onScreenshotImport,
-                modifier = contentModifier,
+                modifier = Modifier.padding(
+                    horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                    vertical = LocalSpacing.current.x2,
+                ),
             )
+            Box(modifier = Modifier.weight(1f)) {
+                when (state) {
+                    is ImportUiState.Editing -> ImportInputPane(
+                        state = state,
+                        onTypeSelected = onTypeSelected,
+                        onCsvTextChange = onCsvTextChange,
+                        onParseClicked = onParseClicked,
+                        onPasteClipboard = onPasteClipboard,
+                        onChooseFile = onChooseFile,
+                        onCloudImport = onCloudImport,
+                        cloudBusy = cloudBusy,
+                        onShareScreenshot = onShareScreenshot,
+                        onScreenshotImport = onScreenshotImport,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is ImportUiState.Parsing -> ImportParsingPane(modifier = contentModifier)
+                    is ImportUiState.Parsing -> ImportParsingPane(modifier = Modifier.fillMaxSize())
 
-            is ImportUiState.Preview -> ImportPreviewPane(
-                type = state.type,
-                data = state.data,
-                saving = false,
-                sourceImages = sourceImages,
-                onTypeSelected = onTypeSelected,
-                onSave = onSave,
-                onBackToInput = onBackToInput,
-                onEditIdentity = { rank -> editingRank = rank },
-                modifier = contentModifier,
-            )
+                    is ImportUiState.Preview -> ImportPreviewPane(
+                        type = state.type,
+                        data = state.data,
+                        saving = false,
+                        sourceImages = sourceImages,
+                        onTypeSelected = onTypeSelected,
+                        onSave = onSave,
+                        onBackToInput = onBackToInput,
+                        onEditIdentity = { rank -> editingRank = rank },
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is ImportUiState.Saving -> ImportPreviewPane(
-                type = state.type,
-                data = state.data,
-                saving = true,
-                sourceImages = sourceImages,
-                onTypeSelected = onTypeSelected,
-                onSave = onSave,
-                onBackToInput = onBackToInput,
-                onEditIdentity = { rank -> editingRank = rank },
-                modifier = contentModifier,
-            )
+                    is ImportUiState.Saving -> ImportPreviewPane(
+                        type = state.type,
+                        data = state.data,
+                        saving = true,
+                        sourceImages = sourceImages,
+                        onTypeSelected = onTypeSelected,
+                        onSave = onSave,
+                        onBackToInput = onBackToInput,
+                        onEditIdentity = { rank -> editingRank = rank },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
         }
 
         val preview = state as? ImportUiState.Preview

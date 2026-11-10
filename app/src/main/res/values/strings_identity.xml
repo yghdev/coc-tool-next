@@ -64,14 +64,22 @@
     <string name="identity_merge_confirm">确认合并</string>
 
     <!-- 全部成员 -->
-    <string name="identity_member_search_label">搜索成员</string>
-    <string name="identity_member_empty">没有匹配的成员</string>
-    <string name="identity_member_empty_description">换个关键词再试，或清空搜索查看全部成员。</string>
+    <string name="identity_member_list_empty_title">还没有成员身份</string>
+    <string name="identity_member_list_empty_description">导入第一场战报后，参战成员会自动出现在这里。</string>
     <string name="identity_member_in_roster">在册</string>
     <string name="identity_member_departed">已离队</string>
     <string name="identity_member_action_rename">改名</string>
     <string name="identity_member_action_merge">合并到…</string>
     <string name="identity_member_war_records">参战 %1$d 场</string>
+
+    <!-- 搜索页：顶栏搜索图标进入，同一路由内的搜索态（app 层导航图无感知） -->
+    <string name="identity_search_action">搜索成员</string>
+    <string name="identity_search_hint">输入名字搜索</string>
+    <string name="identity_search_clear">清除搜索</string>
+    <string name="identity_search_close">退出搜索</string>
+    <string name="identity_member_search_empty_title">没有匹配的成员</string>
+    <string name="identity_member_search_empty_description">换个关键词再试，或清除搜索查看全部成员。</string>
+    <string name="identity_member_search_empty_clear">清除</string>
 
     <!-- 合并建议 -->
     <string name="identity_suggestions_empty_title">暂无合并建议</string>

@@ -1,6 +1,7 @@
 package com.cocwar.next.feature.imports
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,32 +11,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
-import com.cocwar.next.domain.model.WarType
-import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.components.LoadingState
+import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.SecondaryButton
+import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
-import androidx.compose.ui.platform.LocalConfiguration
+import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
+import com.cocwar.next.domain.model.WarType
 
 /**
- * 通道输入态（PRD FR-1.1）：多行文本 / 读剪贴板 / 选择 CSV 文件 + 赛事类型。
+ * 通道输入态（PRD FR-1.1）：赛事类型 / 多行文本 / 读剪贴板 / 选择 CSV 文件 / 截图入口。
  *
- * 文案与状态全部来自 [ImportUiState.Editing]；按钮回调由外层接线（剪贴板与 SAF
- * 需要 Activity 环境，因此不放在内容层）。
+ * v2.0 结构：三张白卡（类型 / 文本 / 截图），卡之间 12dp，主操作固定在内容流末尾；
+ * 卡内不再套卡，横向操作按钮并排放在同一张卡里。
  */
 @Composable
 internal fun ImportInputPane(
@@ -52,110 +54,94 @@ internal fun ImportInputPane(
     onScreenshotImport: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
-                vertical = LocalSpacing.current.x3,
+                vertical = spacing.x3,
             ),
-        verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3),
+        verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
-        SectionTitle(text = stringResource(R.string.imports_type_title))
-        ImportTypeSelector(selected = state.type, onTypeSelected = onTypeSelected)
+        SectionCard(title = stringResource(R.string.imports_type_title)) {
+            ImportTypeSelector(selected = state.type, onTypeSelected = onTypeSelected)
+        }
 
-        OutlinedTextField(
-            value = state.csvText,
-            onValueChange = onCsvTextChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 160.dp),
-            label = { Text(text = stringResource(R.string.imports_input_title)) },
-            placeholder = { Text(text = stringResource(R.string.imports_input_hint)) },
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-            minLines = 6,
-            maxLines = 14,
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
-            OutlinedButton(
-                onClick = onPasteClipboard,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
+        SectionCard(title = stringResource(R.string.imports_input_title)) {
+            OutlinedTextField(
+                value = state.csvText,
+                onValueChange = onCsvTextChange,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(text = stringResource(R.string.imports_input_hint)) },
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                ),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                minLines = MIN_INPUT_LINES,
+                maxLines = MAX_INPUT_LINES,
+            )
+            Row(
+                modifier = Modifier.padding(top = spacing.x2),
+                horizontalArrangement = Arrangement.spacedBy(spacing.x2),
             ) {
-                Text(text = stringResource(R.string.imports_paste_clipboard))
-            }
-            OutlinedButton(
-                onClick = onChooseFile,
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-            ) {
-                Text(text = stringResource(R.string.imports_choose_file))
+                SecondaryButton(
+                    text = stringResource(R.string.imports_paste_clipboard),
+                    onClick = onPasteClipboard,
+                    modifier = Modifier.weight(1f),
+                )
+                SecondaryButton(
+                    text = stringResource(R.string.imports_choose_file),
+                    onClick = onChooseFile,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
 
         // 截图来源一共有三种（应用内图库 / 系统相册 / 分享给外部 AI），
         // 但对用户是同一件事；合成一个入口，二级再选来源，避免三个并排按钮互相干扰。
-        OutlinedButton(
-            onClick = onScreenshotImport,
-            enabled = !cloudBusy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-        ) {
-            Text(
+        SectionCard(title = stringResource(R.string.imports_section_screenshot)) {
+            SecondaryButton(
                 text = if (cloudBusy) {
                     stringResource(R.string.imports_screenshot_import_busy)
                 } else {
                     stringResource(R.string.imports_screenshot_import)
                 },
+                onClick = onScreenshotImport,
+                enabled = !cloudBusy,
+                fillMaxWidth = true,
+            )
+            Text(
+                text = stringResource(R.string.imports_screenshot_import_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalCocWarColors.current.textSecondary,
+                modifier = Modifier.padding(top = spacing.x2),
             )
         }
-        Text(
-            text = stringResource(R.string.imports_screenshot_import_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
 
         state.notice?.let { notice ->
-            Text(
-                text = importNoticeMessage(notice),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            ImportSuccessStrip(message = importNoticeMessage(notice))
         }
 
         state.failure?.let { failure -> ImportFailureCard(failure = failure) }
 
-        Button(
+        PrimaryButton(
+            text = stringResource(R.string.imports_parse),
             onClick = onParseClicked,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-        ) {
-            Text(text = stringResource(R.string.imports_parse))
-        }
+            fillMaxWidth = true,
+        )
     }
 }
 
 /** 解析中的占位态：只显示进度，不做假数据。 */
 @Composable
 internal fun ImportParsingPane(modifier: Modifier = Modifier) {
-    Column(
+    Box(
         modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
-        Text(
-            text = stringResource(R.string.imports_parsing),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = LocalSpacing.current.x4),
-        )
+        LoadingState(message = stringResource(R.string.imports_parsing))
     }
 }
 
@@ -182,12 +168,8 @@ internal fun ImportTypeSelector(
     }
 }
 
-@Composable
-internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
-}
+/** CSV 文本框默认可见行数（多行粘贴，无需先滚动）。 */
+private const val MIN_INPUT_LINES = 6
+
+/** CSV 文本框最大行数（超过内部滚动，不抢占整页）。 */
+private const val MAX_INPUT_LINES = 14

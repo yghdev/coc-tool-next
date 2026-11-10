@@ -93,6 +93,17 @@ class EventDetailViewModel @Inject constructor(
             initialValue = EventDetailUiState.Loading,
         )
 
+    /** 删除整场战报（PRD FR-2.3）：先记录 id，再在事务里删库，完成后发一次性事件让界面返回。 */
+    fun deleteEvent() {
+        val id = eventId.value ?: return
+        viewModelScope.launch {
+            val deleted = runCatching { warEventRepository.deleteEvent(id) }.isSuccess
+            uiEvents.trySend(
+                if (deleted) EventDetailUiEvent.EventDeleted else EventDetailUiEvent.EventDeleteFailed,
+            )
+        }
+    }
+
     /** 绑定要展示的战报；重复调用同一 id 不会重订阅（StateFlow 去重）。 */
     fun load(id: String) {
         eventId.value = id

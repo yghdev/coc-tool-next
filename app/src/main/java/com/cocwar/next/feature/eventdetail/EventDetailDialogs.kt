@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
@@ -47,6 +49,9 @@ internal sealed interface EventDetailDialog {
     data class RawName(val row: EventMemberRow) : EventDetailDialog
 
     data class EditAttack(val row: EventMemberRow, val slot: EventAttackSlot) : EventDetailDialog
+
+    /** 删除整场战报（不可逆白名单）：详情页顶栏的可见删除入口。 */
+    data object DeleteEvent : EventDetailDialog
 }
 
 /** 弹层宿主：根据 [dialog] 渲染对应 Material 3 弹层，并回传用户操作。 */
@@ -60,11 +65,25 @@ internal fun EventDetailDialogHost(
     onRenameMember: (Long, String) -> Unit,
     onCorrectIdentity: (Long, Long) -> Unit,
     onUpdateAttack: (Long, Int, Int?) -> Unit,
+    onDeleteEvent: () -> Unit,
 ) {
     val current = dialog ?: return
     val screenContent = content ?: return
 
     when (current) {
+        EventDetailDialog.DeleteEvent -> ConfirmDialog(
+            title = stringResource(R.string.eventdetail_delete_dialog_title),
+            message = stringResource(R.string.eventdetail_delete_dialog_message),
+            confirmLabel = stringResource(R.string.eventdetail_delete_confirm),
+            dismissLabel = stringResource(R.string.eventdetail_dialog_cancel),
+            onConfirm = {
+                onOpenDialog(null)
+                onDeleteEvent()
+            },
+            onDismiss = { onOpenDialog(null) },
+            destructive = true,
+        )
+
         EventDetailDialog.RenameEvent -> RenameEventDialog(
             initialName = screenContent.event.name,
             onDismiss = { onOpenDialog(null) },
@@ -158,7 +177,9 @@ private fun RenameEventDialog(
                 } else {
                     { Text(stringResource(R.string.eventdetail_dialog_rename_event_hint)) }
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding(),
             )
         },
         confirmButton = {

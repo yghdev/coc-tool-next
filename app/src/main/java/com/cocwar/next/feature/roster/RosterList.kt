@@ -1,25 +1,34 @@
 package com.cocwar.next.feature.roster
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -29,8 +38,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
@@ -40,8 +53,16 @@ import com.cocwar.next.domain.model.RosterMember
 /**
  * 花名册列表（PRD FR-6.1）。
  *
+ * v2.0 形态（UI-DESIGN-SPEC 4.1.1）：**一张白卡内的行 + 1px 分隔线**，最后一行不画线。
  * 排序由 domain `RosterOrdering.sorted` 决定（职位等级 → sortOrder → memberId），本组件不重排。
- * 行内交互：点行看成员详情；点职位标签改职位；行尾移出（确认后执行并支持撤销）。
+ *
+ * 50 人上限（PRD FR-6.2）下整卡一次成组：不用 LazyColumn（白卡视觉需要整体圆角描边，
+ * 且嵌套滚动会与左滑手势冲突），50 行全量组合的重组成本可接受。
+ * 真正的风险是**多行同时滑开**——用 `swipingMemberId` 锁保证同一时刻只有一行可滑
+ * （一行开始滑动时其它行 `enableDismissFromEndToStart = false`），复位时序因此收敛。
+ *
+ * 行内交互：点行看成员详情；点职位标签改职位；**左滑（EndToStart）移出**。
+ * 行内不再常驻垃圾桶图标——移出的可见入口在「成员详情」弹层（手势不是唯一路径）。
  */
 @Composable
 internal fun RosterList(
@@ -51,71 +72,156 @@ internal fun RosterList(
     onRequestRemove: (RosterMember) -> Unit,
 ) {
     val spacing = LocalSpacing.current
-    val configuration = LocalConfiguration.current
-    val horizontalPadding = pageHorizontalPadding(configuration.screenWidthDp)
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = horizontalPadding,
-            end = horizontalPadding,
-            top = spacing.x2,
-            bottom = spacing.x7,
-        ),
-        verticalArrangement = Arrangement.spacedBy(spacing.x2),
-    ) {
-        items(items = members, key = { it.member.id }) { row ->
-            RosterRow(
+    // 一次只允许一行滑开：记下当前正在滑的成员 id，其它行把手势关掉。
+    var swipingMemberId by remember { mutableStateOf<Long?>(null) }
+    SectionCard(contentPadding = PaddingValues()) {
+        members.forEachIndexed { index, row ->
+            SwipeToRemoveRow(
                 row = row,
+                swipingEnabled = swipingMemberId == null || swipingMemberId == row.member.id,
+                onSwipeStart = { swipingMemberId = row.member.id },
+                onSwipeEnd = { if (swipingMemberId == row.member.id) swipingMemberId = null },
                 onOpenDetail = { onOpenDetail(row) },
                 onOpenRolePicker = { onOpenRolePicker(row) },
                 onRequestRemove = { onRequestRemove(row) },
             )
+            if (index != members.lastIndex) {
+                SectionDivider(modifier = Modifier.padding(horizontal = spacing.x4))
+            }
         }
     }
 }
 
+/**
+ * 左滑移出行（M3 `SwipeToDismissBox`）。
+ *
+ * - 只开放 EndToStart，从右往左；阈值到达后不直接删，而是回调页面弹移出确认框。
+ * - `confirmValueChange` 拦住锚点，`LaunchedEffect` 里复位行并回调，取消后不留残影。
+ * - 背景只在滑动时露出危险色 + 删除图标 + 文字，平时完全不可见。
+ */
+@Composable
+private fun SwipeToRemoveRow(
+    row: RosterMember,
+    swipingEnabled: Boolean,
+    onSwipeStart: () -> Unit,
+    onSwipeEnd: () -> Unit,
+    onOpenDetail: () -> Unit,
+    onOpenRolePicker: () -> Unit,
+    onRequestRemove: () -> Unit,
+) {
+    val colors = LocalCocWarColors.current
+    val sizes = LocalCocWarSizes.current
+    val spacing = LocalSpacing.current
+    var pendingConfirm by remember(row.member.id) { mutableStateOf(false) }
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                pendingConfirm = true
+                onSwipeStart()
+                false
+            } else {
+                if (value == SwipeToDismissBoxValue.Settled) onSwipeEnd()
+                true
+            }
+        },
+    )
+
+    LaunchedEffect(pendingConfirm) {
+        if (!pendingConfirm) return@LaunchedEffect
+        onRequestRemove()
+        // reset() 是 suspend 动画，被新手势打断会抛 CancellationException（LA-06）；
+        // 必须用 finally 保证状态清理与滑动锁释放，否则滑动功能永久卡死。
+        try {
+            dismissState.reset()
+        } finally {
+            pendingConfirm = false
+            onSwipeEnd()
+        }
+    }
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = swipingEnabled,
+        backgroundContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.errorContainer)
+                    .padding(horizontal = spacing.x4),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = colors.error,
+                    modifier = Modifier.size(sizes.iconMedium),
+                )
+                Text(
+                    text = stringResource(R.string.roster_swipe_remove_hint),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onErrorContainer,
+                )
+            }
+        },
+    ) {
+        RosterRow(
+            row = row,
+            onOpenDetail = onOpenDetail,
+            onOpenRolePicker = onOpenRolePicker,
+        )
+    }
+}
+
+/**
+ * 成员行：名称 + 职位标签（可点改职位），行尾 chevron 指示可进详情。
+ *
+ * 行高 `rowTwoLine`（72dp）；**没有常驻移出按钮**（见 [SwipeToRemoveRow]）。
+ * chevron 是纯装饰（读屏语义由行点击承担）。
+ */
 @Composable
 private fun RosterRow(
     row: RosterMember,
     onOpenDetail: () -> Unit,
     onOpenRolePicker: () -> Unit,
-    onRequestRemove: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     val memberName = row.member.canonicalName
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = sizes.rowTwoLine)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onOpenDetail)
-            .padding(horizontal = spacing.x3, vertical = spacing.x2),
+            .padding(start = spacing.x4, end = spacing.x4, top = spacing.x2, bottom = spacing.x2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
+        ) {
             Text(
                 text = memberName,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = colors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.size(spacing.x1))
             RoleChip(
                 role = row.entry.role,
                 memberName = memberName,
                 onClick = onOpenRolePicker,
             )
         }
-        IconButton(
-            onClick = onRequestRemove,
-            modifier = Modifier.size(sizes.minTouchTarget),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Delete,
-                contentDescription = stringResource(R.string.roster_remove_description, memberName),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(sizes.iconMedium),
+            tint = colors.textTertiary,
+        )
     }
 }
 
@@ -156,4 +262,37 @@ internal fun roleTone(role: Role): StatusTone = when (role) {
     Role.CO_LEADER -> StatusTone.Info
     Role.ELDER -> StatusTone.Selected
     Role.MEMBER -> StatusTone.Neutral
+}
+
+/**
+ * 分组列表：分组头「在册 N / 50 人」+ 白卡内的成员行（PRD FR-6.1）。
+ *
+ * 移出后成员不再留在花名册里（历史保留在战报），因此页面只有「在册」一个分组；
+ * 分组头同时承担在册人数，避免页头再单独占一行。
+ */
+@Composable
+internal fun RosterGroupedList(
+    rosterCount: Int,
+    members: List<RosterMember>,
+    onOpenDetail: (RosterMember) -> Unit,
+    onOpenRolePicker: (RosterMember) -> Unit,
+    onRequestRemove: (RosterMember) -> Unit,
+) {
+    val spacing = LocalSpacing.current
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = horizontalPadding, vertical = spacing.x3),
+        verticalArrangement = Arrangement.spacedBy(spacing.x2),
+    ) {
+        SectionHeader(title = stringResource(R.string.roster_subtitle, rosterCount))
+        RosterList(
+            members = members,
+            onOpenDetail = onOpenDetail,
+            onOpenRolePicker = onOpenRolePicker,
+            onRequestRemove = onRequestRemove,
+        )
+    }
 }

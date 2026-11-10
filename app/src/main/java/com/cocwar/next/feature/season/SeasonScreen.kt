@@ -1,14 +1,12 @@
 package com.cocwar.next.feature.season
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +22,8 @@ import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.EmptyState
 import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
+import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
@@ -35,8 +35,10 @@ import com.cocwar.next.domain.rule.stats.SeasonStatsData
  * 范围 = 某年某月的全部联赛场次（1~7 场，可能不足 7 场）；归档月份由调用方传入，
  * 页面不做任何「赛季窗口 / 开始日」推算，也不补空场次。
  *
- * 本页只消费 [com.cocwar.next.domain.rule.stats.SeasonStatsData]；
- * 导航由 `app/` 层注入，本文件不创建路由。
+ * v2.0 版面：Hero 白卡（唯一视觉焦点）→ 「场次总览」区块标题 + 白卡 + 无卡行 + 1px 分隔线
+ * → 「成员出战轮换」同上。卡片最多一层，空/加载/错误三态复用公共组件。
+ *
+ * 本页只消费 [SeasonStatsData]；导航由 `app/` 层注入，本文件不创建路由。
  *
  * @param year 目标年份
  * @param month 目标月份（1..12）
@@ -126,7 +128,10 @@ private fun SeasonStateContainer(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
-            .padding(horizontal = spacing.x6, vertical = spacing.x4),
+            .padding(
+                horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                vertical = spacing.x6,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -146,27 +151,41 @@ private fun SeasonBody(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding),
-        contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = spacing.x4),
+        contentPadding = PaddingValues(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = spacing.x4,
+            bottom = spacing.x7,
+        ),
+        verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
         item(key = "hero") { SeasonHeroCard(hero = data.hero) }
-        item(key = "gap-after-hero") { Spacer(modifier = Modifier.height(spacing.x5)) }
-
-        item(key = "rounds-header") { SectionHeader(title = stringResource(R.string.season_rounds_title)) }
-        items(items = data.rounds, key = { it.eventId }) { round ->
-            SeasonRoundRow(
-                round = round,
-                onClick = { onOpenEventDetail(round.eventId) },
-            )
-            HorizontalDivider()
+        item(key = "rounds") {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+                SectionHeader(title = stringResource(R.string.season_rounds_title))
+                SectionCard {
+                    if (data.rounds.isEmpty()) return@SectionCard
+                    data.rounds.forEachIndexed { index, round ->
+                        SeasonRoundRow(
+                            round = round,
+                            onClick = { onOpenEventDetail(round.eventId) },
+                        )
+                        if (index != data.rounds.lastIndex) SectionDivider()
+                    }
+                }
+            }
         }
-
-        item(key = "gap-before-members") { Spacer(modifier = Modifier.height(spacing.x5)) }
-        item(key = "members-header") {
-            SectionHeader(title = stringResource(R.string.season_members_title))
-        }
-        items(items = data.members, key = { it.memberId }) { member ->
-            SeasonMemberRow(member = member)
-            HorizontalDivider()
+        item(key = "members") {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+                SectionHeader(title = stringResource(R.string.season_members_title))
+                SectionCard {
+                    if (data.members.isEmpty()) return@SectionCard
+                    data.members.forEachIndexed { index, member ->
+                        SeasonMemberRow(member = member)
+                        if (index != data.members.lastIndex) SectionDivider()
+                    }
+                }
+            }
         }
     }
 }

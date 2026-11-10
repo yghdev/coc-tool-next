@@ -1,27 +1,33 @@
 package com.cocwar.next.feature.eventlist
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -29,12 +35,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.components.StatusChip
+import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.format.DateTimeFormat
-import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.CocWarNumericStyles
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
+import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.WarType
@@ -43,6 +54,12 @@ import com.cocwar.next.domain.rule.naming.WarNameFormatter
 /**
  * 当前筛选的列表（PRD FR-2.1 / FR-5.1）：
  * 联赛先按月分组头（可点击进入赛季视图），再由 `createdAt` 倒序的行组成。
+ *
+ * v2.0 列表形态（UI-DESIGN-SPEC 4.1.1）：**无卡行 + 1px 分隔线**，最后一行不画线。
+ *
+ * 删除入口（v2.0 设备复核后按用户决定调整）：行内**不再常驻垃圾桶图标**，改为
+ * **EndToStart 左滑**；滑过阈值即回调页面弹确认框。手势只是加速器——
+ * **详情页顶栏另有可见的「删除战报」入口**，满足「手势不能是唯一入口」的无障碍红线。
  */
 @Composable
 internal fun EventListRows(
@@ -52,6 +69,7 @@ internal fun EventListRows(
     onRequestDelete: (EventListItem) -> Unit,
     onOpenSeason: (year: Int, month: Int) -> Unit,
 ) {
+    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = LocalSpacing.current.x2),
@@ -64,13 +82,98 @@ internal fun EventListRows(
                 )
             }
         }
-        items(items = items, key = { item -> item.event.id }) { item ->
-            EventListRow(
-                item = item,
-                onClick = { onOpenDetail(item.event.id) },
-                onDelete = { onRequestDelete(item) },
-            )
+        itemsIndexed(
+            items = items,
+            key = { _, item -> item.event.id },
+        ) { index, item ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SwipeToDeleteRow(
+                    item = item,
+                    horizontalPadding = horizontalPadding,
+                    onClick = { onOpenDetail(item.event.id) },
+                    onRequestDelete = { onRequestDelete(item) },
+                )
+                if (index != items.lastIndex) {
+                    SectionDivider(modifier = Modifier.padding(horizontal = horizontalPadding))
+                }
+            }
         }
+    }
+}
+
+/**
+ * 左滑删除行（M3 `SwipeToDismissBox`）。
+ *
+ * - 只开放 EndToStart（从右往左），StartToEnd 关闭，避免与「点行进详情」抢方向。
+ * - 阈值到达后**不直接删**：`confirmValueChange` 拦住锚点并置 `pendingConfirm`，
+ *   由 `LaunchedEffect` 回调页面弹 `ConfirmDialog`，同时把行复位（取消后不会停在滑开状态）。
+ * - 背景只在滑动过程中露出危险色 + 删除图标，平时完全不可见，列表因此变干净。
+ */
+@Composable
+private fun SwipeToDeleteRow(
+    item: EventListItem,
+    horizontalPadding: Dp,
+    onClick: () -> Unit,
+    onRequestDelete: () -> Unit,
+) {
+    val colors = LocalCocWarColors.current
+    val sizes = LocalCocWarSizes.current
+    val spacing = LocalSpacing.current
+    var pendingConfirm by remember(item.event.id) { mutableStateOf(false) }
+    val dismissState = rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.EndToStart) {
+                pendingConfirm = true
+                false
+            } else {
+                true
+            }
+        },
+    )
+
+    LaunchedEffect(pendingConfirm) {
+        if (!pendingConfirm) return@LaunchedEffect
+        onRequestDelete()
+        // reset() 被新手势打断会抛 CancellationException（LA-06）；finally 保证行能复位。
+        try {
+            dismissState.reset()
+        } finally {
+            pendingConfirm = false
+        }
+    }
+
+    SwipeToDismissBox(
+        state = dismissState,
+        enableDismissFromStartToEnd = false,
+        enableDismissFromEndToStart = true,
+        backgroundContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.errorContainer)
+                    .padding(horizontal = horizontalPadding + spacing.x4),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = colors.error,
+                    modifier = Modifier.size(sizes.iconMedium),
+                )
+                Text(
+                    text = stringResource(R.string.eventlist_swipe_delete_hint),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onErrorContainer,
+                )
+            }
+        },
+    ) {
+        EventListRow(
+            item = item,
+            onClick = onClick,
+            horizontalPadding = horizontalPadding,
+        )
     }
 }
 
@@ -78,6 +181,7 @@ internal fun EventListRows(
  * 联赛按月分组头：`YYYY年M月 · 联赛（已录 N / 7 场）`，点击进入该月赛季视图（PRD FR-5.1）。
  *
  * 触控区域 ≥48dp，语义角色为 Button；读屏描述包含「YYYY年M月」与「赛季」，不只靠视觉暗示。
+ * 视觉上用唯一的强调色（蓝）表达「可跳转」，不用填充底色块。
  */
 @Composable
 private fun EventListLeagueHeader(
@@ -86,94 +190,106 @@ private fun EventListLeagueHeader(
 ) {
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
     val monthLabel = DateTimeFormat.formatMonth(group.year, group.month)
     val openDescription = stringResource(R.string.eventlist_league_group_open, monthLabel)
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = horizontalPadding, vertical = spacing.x2)
             .heightIn(min = sizes.minTouchTarget)
             .clickable(role = Role.Button, onClick = onOpenSeason)
-            .semantics { contentDescription = openDescription },
-        shape = MaterialTheme.shapes.small,
+            .semantics { contentDescription = openDescription }
+            .padding(horizontal = horizontalPadding, vertical = spacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = spacing.x3, vertical = spacing.x2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(
-                    R.string.eventlist_league_group_header,
-                    monthLabel,
-                    group.recordedCount,
-                ),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-            )
-        }
+        Text(
+            text = stringResource(
+                R.string.eventlist_league_group_header,
+                monthLabel,
+                group.recordedCount,
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(sizes.iconMedium),
+            tint = colors.accent,
+        )
     }
 }
 
 /**
- * 列表行：战报名（标准名转「第 X 场」）、类型徽标、日期、总星数、成员数、示例角标，
- * 行尾删除按钮（触控区 48dp，PRD 8.7）。
+ * 列表行（v2.0）：左侧战报名 + 类型/示例标签，下方日期与规模；右侧结果星数（等宽数字右对齐）。
+ *
+ * 行高 `rowTwoLine`（72dp）；**没有常驻删除按钮**——删除由左滑（本行）或详情页顶栏触发。
+ * 行尾留白由 `horizontalPadding` 收口，视觉上比原先的垃圾桶更干净。
  */
 @Composable
 private fun EventListRow(
     item: EventListItem,
     onClick: () -> Unit,
-    onDelete: () -> Unit,
+    horizontalPadding: Dp,
 ) {
     val event = item.event
     val displayName = WarNameFormatter.displayName(event.name)
-    val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 72.dp)
+            .heightIn(min = sizes.rowTwoLine)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
             .padding(
                 start = horizontalPadding,
-                end = LocalSpacing.current.x1,
-                top = LocalSpacing.current.x2,
-                bottom = LocalSpacing.current.x2,
+                end = horizontalPadding,
+                top = spacing.x2,
+                bottom = spacing.x2,
             ),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
                 Text(
                     text = displayName,
                     style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                Spacer(modifier = Modifier.width(LocalSpacing.current.x2))
                 EventListTypeBadge(type = event.type)
                 if (event.isSample) {
-                    Spacer(modifier = Modifier.width(LocalSpacing.current.x1))
-                    EventListSampleBadge()
+                    StatusChip(
+                        label = stringResource(R.string.eventlist_badge_sample),
+                        tone = StatusTone.Warning,
+                    )
                 }
             }
-            Spacer(modifier = Modifier.size(LocalSpacing.current.x1))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.x1),
+            ) {
                 Text(
                     text = DateTimeFormat.formatDate(event.createdAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                EventListRowSeparator()
-                Text(
-                    text = stringResource(R.string.eventlist_row_stars, event.clanTotalStars),
-                    style = CocWarNumericStyles.body,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textTertiary,
+                    maxLines = 1,
                 )
                 EventListRowSeparator()
                 Text(
@@ -181,19 +297,36 @@ private fun EventListRow(
                         stringResource(R.string.eventlist_row_members, count)
                     } ?: stringResource(R.string.eventlist_row_members_unknown),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textTertiary,
+                    maxLines = 1,
                 )
             }
         }
-        IconButton(
-            onClick = onDelete,
-            modifier = Modifier.size(LocalCocWarSizes.current.minTouchTarget),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Delete,
-                contentDescription = stringResource(R.string.eventlist_delete_description, displayName),
-            )
-        }
+        EventListStarsResult(stars = event.clanTotalStars)
+    }
+}
+
+/**
+ * 右侧结果：本场总星数（有效贡献，PRD 4.7）用等宽数字右对齐，单位单独成标签。
+ *
+ * 数值是列表里的第二视觉层级，不抢战报名，也不占用左侧信息位。
+ */
+@Composable
+private fun EventListStarsResult(stars: Int) {
+    val colors = LocalCocWarColors.current
+    Column(horizontalAlignment = Alignment.End) {
+        Text(
+            text = stars.toString(),
+            style = CocWarNumericStyles.title,
+            color = colors.textPrimary,
+            textAlign = TextAlign.End,
+        )
+        Text(
+            text = stringResource(R.string.eventlist_row_stars_unit),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            textAlign = TextAlign.End,
+        )
     }
 }
 
@@ -202,10 +335,11 @@ private fun EventListRowSeparator() {
     Text(
         text = stringResource(R.string.eventlist_row_separator),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = LocalCocWarColors.current.textTertiary,
     )
 }
 
+/** 类型标签：胶囊 tag，中性语气；类型已由筛选条选中态表达，这里只做行内识别标记。 */
 @Composable
 private fun EventListTypeBadge(type: WarType) {
     val label = stringResource(
@@ -214,30 +348,5 @@ private fun EventListTypeBadge(type: WarType) {
             WarType.LEAGUE -> R.string.eventlist_type_league
         },
     )
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.extraSmall,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-    }
-}
-
-@Composable
-private fun EventListSampleBadge() {
-    Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = MaterialTheme.shapes.extraSmall,
-    ) {
-        Text(
-            text = stringResource(R.string.eventlist_badge_sample),
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-    }
+    StatusChip(label = label, tone = StatusTone.Neutral)
 }

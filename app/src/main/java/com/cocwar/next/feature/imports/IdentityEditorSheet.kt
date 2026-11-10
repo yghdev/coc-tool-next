@@ -1,5 +1,6 @@
 package com.cocwar.next.feature.imports
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -31,13 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.components.StatusChip
+import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.Role
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
-import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 
 /**
  * 身份编辑弹层（PRD FR-1.5 三种处理 / FR-1.10 可见与可纠正）。
@@ -69,7 +71,7 @@ internal fun IdentityEditorSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = LocalSpacing.current.x5, end = LocalSpacing.current.x5, bottom = LocalSpacing.current.x6),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3),
         ) {
             Text(
                 text = stringResource(R.string.imports_identity_sheet_title, row.rawName),
@@ -195,67 +197,79 @@ private fun RosterPicker(
         )
         return
     }
-    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
-        items(items = filtered, key = { it.memberId }) { candidate ->
+    LazyColumn(modifier = Modifier.heightIn(max = LocalCocWarSizes.current.rowTwoLine * PICKER_MAX_ROWS.toFloat())) {
+        itemsIndexed(items = filtered, key = { _, candidate -> candidate.memberId }) { index, candidate ->
             CandidateRow(
                 candidate = candidate,
                 takenByOtherRow = candidate.memberId in takenMemberIds,
                 onSelect = { onSelect(candidate.memberId) },
             )
+            if (index != filtered.lastIndex) {
+                SectionDivider()
+            }
         }
     }
 }
 
+/**
+ * 候选行：无卡行 + 1px 分隔线（UISpec 4.1.1）。
+ *
+ * 三段信息：名字（主）/ 职位或「已离队」（次）/ 被其他行占用时的状态标签。
+ * 被占用时整行禁用，只降文字档位，不用整行底色表达不可用。
+ */
 @Composable
 private fun CandidateRow(
     candidate: MemberCandidateProfile,
     takenByOtherRow: Boolean,
     onSelect: () -> Unit,
 ) {
-    val enabled = !takenByOtherRow
-    Surface(
-        onClick = { if (enabled) onSelect() },
-        enabled = enabled,
+    val colors = LocalCocWarColors.current
+    val spacing = LocalSpacing.current
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-        shape = LocalCocWarShapes.current.input,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (enabled) 0.35f else 0.15f),
+            .heightIn(min = LocalCocWarSizes.current.rowSingleLine)
+            .clickable(enabled = !takenByOtherRow, onClick = onSelect)
+            .padding(vertical = spacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = LocalSpacing.current.x2),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = candidate.canonicalName,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (takenByOtherRow) colors.textTertiary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val detail = candidateDetail(candidate)
+            if (detail != null) {
                 Text(
-                    text = candidate.canonicalName,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
                 )
-                val detail = candidateDetail(candidate, takenByOtherRow)
-                if (detail != null) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
+        }
+        if (takenByOtherRow) {
+            StatusChip(
+                label = stringResource(R.string.imports_identity_used_by_other),
+                tone = StatusTone.Neutral,
+            )
         }
     }
 }
 
 @Composable
-private fun candidateDetail(candidate: MemberCandidateProfile, takenByOtherRow: Boolean): String? {
+private fun candidateDetail(candidate: MemberCandidateProfile): String? {
     val parts = mutableListOf<String>()
     if (candidate.inRoster) {
         roleLabel(candidate.role)?.let { parts += it }
     } else {
         parts += stringResource(R.string.imports_identity_left_roster)
-    }
-    if (takenByOtherRow) {
-        parts += stringResource(R.string.imports_identity_used_by_other)
     }
     return parts.joinToString(separator = " · ").ifEmpty { null }
 }
@@ -321,3 +335,6 @@ private const val MODE_MENU = 0
 private const val MODE_ROSTER = 1
 private const val MODE_NEW_NAME = 2
 private const val MAX_CANDIDATES = 50
+
+/** 候选列表最多显示几行（超出内部滚动，不把弹层顶到全屏）。 */
+private const val PICKER_MAX_ROWS = 5

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -48,7 +49,7 @@ internal fun IdentityRenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = colors.textPrimary,
         title = {
@@ -58,7 +59,10 @@ internal fun IdentityRenameDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+            Column(
+                modifier = Modifier.imePadding(),
+                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
                 if (dialog.impact == null) {
                     Text(
                         text = stringResource(R.string.identity_rename_loading_impact),
@@ -164,7 +168,7 @@ internal fun IdentityMergeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = colors.textPrimary,
         title = {
@@ -174,7 +178,10 @@ internal fun IdentityMergeDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+            Column(
+                modifier = Modifier.imePadding(),
+                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
                 if (impact == null) {
                     Text(
                         text = stringResource(R.string.identity_merge_loading_impact),

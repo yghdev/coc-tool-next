@@ -115,6 +115,10 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                         onSelect = { destination ->
                             navController.navigateToTab(destination)
                         },
+                        // 中心动作：进入导入页；不改变一级 tab 选中态，导入页本身也不显示底栏。
+                        onImport = {
+                            navController.navigate(ImportRoute) { launchSingleTop = true }
+                        },
                     )
                 }
             },
@@ -126,7 +130,6 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             ) {
             composable<HomeRoute> {
                 HomeScreen(
-                    onOpenSettings = { navController.navigate(SettingsRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenStats = { navController.navigate(StatsRoute) },
                 )
@@ -134,7 +137,6 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             composable<EventListRoute> {
                 // 一级 tab：无返回箭头，靠底部导航切换（spec 6.2 / 6.3）。
                 EventListScreen(
-                    onOpenSettings = { navController.navigate(SettingsRoute) },
                     onOpenImport = { navController.navigate(ImportRoute) },
                     onOpenDetail = { eventId ->
                         navController.navigate(EventDetailRoute(eventId))

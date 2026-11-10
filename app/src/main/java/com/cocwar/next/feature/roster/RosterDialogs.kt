@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -46,7 +47,7 @@ internal fun RosterAddMembersDialog(
     val shapes = LocalCocWarShapes.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         title = {
             Text(
                 text = stringResource(R.string.roster_add_title),
@@ -55,7 +56,10 @@ internal fun RosterAddMembersDialog(
         },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    // Dialog 是独立窗口，页面级 imePadding 传不进来（LA-02）。
+                    .imePadding()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(spacing.x3),
             ) {
                 OutlinedTextField(
@@ -154,7 +158,7 @@ internal fun RosterRolePickerDialog(
     val colors = LocalCocWarColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         title = {
             Text(
                 text = stringResource(R.string.roster_role_picker_title, state.memberName),
@@ -229,10 +233,11 @@ internal fun RosterRemoveConfirmDialog(
 internal fun RosterMemberDetailDialog(
     state: RosterMemberDetailState,
     onDismiss: () -> Unit,
+    onRequestRemove: (memberId: Long, memberName: String, role: Role) -> Unit = { _, _, _ -> },
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = LocalCocWarColors.current.surfaceElevated,
         title = {
             Text(
                 text = stringResource(R.string.roster_detail_title, state.memberName),
@@ -256,8 +261,32 @@ internal fun RosterMemberDetailDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.roster_close))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 左滑移出之外的可见入口（无障碍红线：手势不能是唯一路径）。
+                val ready = state as? RosterMemberDetailState.Ready
+                if (ready != null) {
+                    TextButton(
+                        onClick = {
+                            onDismiss()
+                            onRequestRemove(
+                                ready.detail.member.id,
+                                ready.detail.member.canonicalName,
+                                ready.detail.rosterEntry?.role ?: Role.MEMBER,
+                            )
+                        },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.roster_detail_remove_action),
+                            color = LocalCocWarColors.current.error,
+                        )
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = stringResource(R.string.roster_close))
+                }
             }
         },
     )

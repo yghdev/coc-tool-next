@@ -24,8 +24,9 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
 /**
  * 统计页 Hero 的比率环（PRD FR-4.2「场数 + 进攻率环」）。
  *
- * 只作为 feature 内部视觉组件：颜色/尺寸全部取主题 Token（环轨道用扩展 border 色、
- * 进度用主色、直径由按钮高度 Token 推导），不引入任何硬编码色值或字号。
+ * 只作为 feature 内部视觉组件：颜色/尺寸全部取主题 Token（环轨道用次级面、进度用
+ * v2.0 唯一强调色 `accent`（蓝 = 进度语义）、直径由按钮高度 Token 推导），
+ * 不引入任何硬编码色值或字号。
  * 读屏语义由调用方传入完整描述（例如「进攻率 62.5%」），图表信息不只靠颜色。
  */
 @Composable
@@ -41,8 +42,8 @@ internal fun StatsRateRing(
     val ringDiameter = sizes.buttonHeight * 2
     val strokeWidth = spacing.x2
     val safeRate = rate.coerceIn(0.0, 1.0)
-    val trackColor = colors.border
-    val progressColor = MaterialTheme.colorScheme.primary
+    val trackColor = colors.surfaceSecondary
+    val progressColor = colors.accent
     val valueColor = MaterialTheme.colorScheme.onSurface
 
     Box(

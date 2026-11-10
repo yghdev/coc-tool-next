@@ -38,7 +38,11 @@ internal fun RosterDialogHost(
         )
     }
     content.memberDetail?.let { detail ->
-        RosterMemberDetailDialog(state = detail, onDismiss = actions.onDismissMemberDetail)
+        RosterMemberDetailDialog(
+            state = detail,
+            onDismiss = actions.onDismissMemberDetail,
+            onRequestRemove = actions.onRequestRemoveFromDetail,
+        )
     }
     content.batchUpdate?.let { batch ->
         RosterBatchUpdateDialog(

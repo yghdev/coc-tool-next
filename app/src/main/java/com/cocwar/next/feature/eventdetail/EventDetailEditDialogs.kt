@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -54,7 +55,7 @@ internal fun CorrectIdentityDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.eventdetail_dialog_correct_identity_title)) },
         text = {
-            Column {
+            Column(modifier = Modifier.imePadding()) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -161,7 +162,7 @@ internal fun EditAttackDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.eventdetail_dialog_edit_attack_title_order, order)) },
         text = {
-            Column {
+            Column(modifier = Modifier.imePadding()) {
                 OutlinedTextField(
                     value = destructionText,
                     onValueChange = { value ->

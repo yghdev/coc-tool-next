@@ -2,7 +2,6 @@ package com.cocwar.next.feature.cloudsettings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -12,12 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.cocwar.next.R
-import com.cocwar.next.core.ui.components.SectionHeader
+import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 
 /**
- * 思考强度 + 高级参数区。
+ * 思考强度 + 高级参数区（两张分组卡，卡内不套卡）。
  *
  * 思考强度规则（任务 b 方案）：
  * - 模型声明了 effortLevels ⇒ 只展示声明值 + 「自定义」；
@@ -31,93 +30,75 @@ internal fun CloudAdvancedSection(
     actions: CloudSettingsActions,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
-    val validation = editor.validation
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
-        EffortSection(
-            draft = draft,
-            options = editor.effortOptions,
-            actions = actions,
-        )
-        SectionHeader(title = stringResource(R.string.cloud_section_advanced))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
-        ) {
-            CloudFormField(
-                value = draft.maxTokens,
-                onValueChange = actions.onMaxTokensChange,
-                label = stringResource(R.string.cloud_field_max_tokens),
-                placeholder = stringResource(R.string.cloud_max_tokens_hint),
-                supportingText = if (validation.maxTokensError) {
-                    stringResource(R.string.cloud_error_max_tokens)
-                } else {
-                    null
-                },
-                isError = validation.maxTokensError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-            CloudFormField(
-                value = draft.temperature,
-                onValueChange = actions.onTemperatureChange,
-                label = stringResource(R.string.cloud_field_temperature),
-                supportingText = if (validation.temperatureError) {
-                    stringResource(R.string.cloud_error_temperature)
-                } else {
-                    null
-                },
-                isError = validation.temperatureError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.weight(1f),
+        SectionCard {
+            EffortSection(
+                draft = draft,
+                options = editor.effortOptions,
+                actions = actions,
             )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
-        ) {
-            CloudFormField(
-                value = draft.imageMaxSide,
-                onValueChange = actions.onImageMaxSideChange,
-                label = stringResource(R.string.cloud_field_image_max_side),
-                supportingText = if (validation.imageMaxSideError) {
-                    stringResource(R.string.cloud_error_image_side)
-                } else {
-                    null
-                },
-                isError = validation.imageMaxSideError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-            CloudFormField(
-                value = draft.imageQuality,
-                onValueChange = actions.onImageQualityChange,
-                label = stringResource(R.string.cloud_field_image_quality),
-                supportingText = if (validation.imageQualityError) {
-                    stringResource(R.string.cloud_error_image_quality)
-                } else {
-                    null
-                },
-                isError = validation.imageQualityError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (editor.error != null) {
-            Text(
-                text = editor.error.localizedMessage(),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.error,
-            )
+        SectionCard(title = stringResource(R.string.cloud_section_advanced)) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.x4)) {
+                CloudFormField(
+                    value = draft.maxTokens,
+                    onValueChange = actions.onMaxTokensChange,
+                    label = stringResource(R.string.cloud_field_max_tokens),
+                    placeholder = stringResource(R.string.cloud_max_tokens_hint),
+                    isError = editor.validation.maxTokensError,
+                    supportingText = if (editor.validation.maxTokensError) {
+                        stringResource(R.string.cloud_error_max_tokens)
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                CloudFormField(
+                    value = draft.temperature,
+                    onValueChange = actions.onTemperatureChange,
+                    label = stringResource(R.string.cloud_field_temperature),
+                    isError = editor.validation.temperatureError,
+                    supportingText = if (editor.validation.temperatureError) {
+                        stringResource(R.string.cloud_error_temperature)
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                CloudFormField(
+                    value = draft.imageMaxSide,
+                    onValueChange = actions.onImageMaxSideChange,
+                    label = stringResource(R.string.cloud_field_image_max_side),
+                    isError = editor.validation.imageMaxSideError,
+                    supportingText = if (editor.validation.imageMaxSideError) {
+                        stringResource(R.string.cloud_error_image_side)
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                CloudFormField(
+                    value = draft.imageQuality,
+                    onValueChange = actions.onImageQualityChange,
+                    label = stringResource(R.string.cloud_field_image_quality),
+                    isError = editor.validation.imageQualityError,
+                    supportingText = if (editor.validation.imageQualityError) {
+                        stringResource(R.string.cloud_error_image_quality)
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
         }
     }
 }
 
+/** 思考强度：一个下拉 + 可选的自定义输入 + 未声明时的兜底说明。 */
 @Composable
 private fun EffortSection(
     draft: ProfileDraft,
@@ -125,21 +106,27 @@ private fun EffortSection(
     actions: CloudSettingsActions,
 ) {
     val colors = LocalCocWarColors.current
+    val spacing = LocalSpacing.current
 
     when (options) {
-        EffortOptions.HiddenUnsupported -> {
+        EffortOptions.HiddenUnsupported -> Column(
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
+        ) {
             Text(
                 text = stringResource(R.string.cloud_section_effort),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textSecondary,
             )
             Text(
                 text = stringResource(R.string.cloud_effort_anthropic_unsupported),
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
+                color = colors.textTertiary,
             )
         }
 
-        is EffortOptions.Available -> {
+        is EffortOptions.Available -> Column(
+            verticalArrangement = Arrangement.spacedBy(spacing.x3),
+        ) {
             val defaultLabel = stringResource(R.string.cloud_effort_default)
             val customLabel = stringResource(R.string.cloud_effort_custom)
             val labels = listOf(defaultLabel) + options.levels + listOf(customLabel)
@@ -164,7 +151,7 @@ private fun EffortSection(
                 Text(
                     text = stringResource(R.string.cloud_effort_fallback_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
+                    color = colors.textTertiary,
                 )
             }
             if (draft.useCustomEffort) {

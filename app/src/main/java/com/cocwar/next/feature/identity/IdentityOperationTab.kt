@@ -1,31 +1,27 @@
 package com.cocwar.next.feature.identity
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.format.DateTimeFormat
-import com.cocwar.next.core.ui.theme.LocalCocWarColors
-import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.domain.identity.IdentityOperation
 import com.cocwar.next.domain.identity.IdentityOperationType
 
-/** 操作记录 tab（PRD FR-6.10）：只读历史，便于回查改名/合并/批量纠正。 */
+/**
+ * 操作记录 tab（PRD FR-6.10）：只读历史，便于回查改名/合并/批量纠正。
+ *
+ * v2.0 结构：无卡行 + 1px 分隔线，行内「身份对 + 时间/影响面 + 类型 chip」。
+ */
 @Composable
 internal fun IdentityOperationTab(
     content: IdentityUiState.Content,
@@ -44,52 +40,34 @@ internal fun IdentityOperationTab(
         modifier = modifier.fillMaxSize(),
         contentPadding = identityContentPadding(),
     ) {
-        items(items = content.operations, key = { it.id }) { operation ->
-            OperationRow(operation = operation)
-            HorizontalDivider()
+        itemsIndexed(
+            items = content.operations,
+            key = { _, operation -> operation.id },
+        ) { index, operation ->
+            Column {
+                if (index > 0) SectionDivider()
+                OperationRow(operation = operation)
+            }
         }
     }
 }
 
 @Composable
 private fun OperationRow(operation: IdentityOperation) {
-    val colors = LocalCocWarColors.current
-    val spacing = LocalSpacing.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = spacing.x2),
-        verticalArrangement = Arrangement.spacedBy(spacing.x1),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    IdentityListRow(
+        icon = Icons.Outlined.DateRange,
+        title = stringResource(
+            R.string.identity_operation_pair,
+            operation.sourceName,
+            operation.targetName,
+        ),
+        secondary = DateTimeFormat.formatDateTime(operation.createdAt) +
+            stringResource(R.string.identity_row_separator) +
+            stringResource(R.string.identity_operation_affected, operation.affectedWarRecords),
+        trailing = {
             StatusChip(label = operation.type.label(), tone = StatusTone.Neutral)
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = DateTimeFormat.formatDateTime(operation.createdAt),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
-        }
-        Text(
-            text = stringResource(
-                R.string.identity_operation_pair,
-                operation.sourceName,
-                operation.targetName,
-            ),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
-            text = stringResource(
-                R.string.identity_operation_affected,
-                operation.affectedWarRecords,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.textSecondary,
-        )
-    }
+        },
+    )
 }
 
 @Composable

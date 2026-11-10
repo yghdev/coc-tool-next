@@ -3,10 +3,10 @@ package com.cocwar.next.feature.backup
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,7 +17,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -32,6 +32,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.BuildConfig
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 
 /**
  * 数据管理页（PRD FR-8.1 / 8.2 / 8.3 / 8.8）。
@@ -201,55 +203,68 @@ internal fun DataManagementContent(
         val contentModifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
-        when (val page = uiState.page) {
-            BackupPage.Overview -> DataManagementOverviewPane(
-                state = uiState,
-                onExport = actions.onExport,
-                onImport = actions.onImport,
-                onExportCsv = actions.onExportCsv,
-                modifier = contentModifier,
+        Column(modifier = contentModifier) {
+            // 流程页共用一条步骤指示；概览页是入口，本身不占步骤。
+            BackupStepTrail(
+                page = uiState.page,
+                modifier = Modifier.padding(
+                    horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                    vertical = LocalSpacing.current.x2,
+                ),
             )
+            Box(modifier = Modifier.weight(1f)) {
+                when (val page = uiState.page) {
+                    BackupPage.Overview -> DataManagementOverviewPane(
+                        state = uiState,
+                        onExport = actions.onExport,
+                        onImport = actions.onImport,
+                        onExportCsv = actions.onExportCsv,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            BackupPage.Exporting -> BackupLoadingPane(
-                text = stringResource(R.string.backup_exporting),
-                modifier = contentModifier,
-            )
+                    BackupPage.Exporting -> BackupLoadingPane(
+                        text = stringResource(R.string.backup_exporting),
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            BackupPage.ImportParsing -> BackupLoadingPane(
-                text = stringResource(R.string.backup_import_reading),
-                modifier = contentModifier,
-            )
+                    BackupPage.ImportParsing -> BackupLoadingPane(
+                        text = stringResource(R.string.backup_import_reading),
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is BackupPage.SkipConfirm -> BackupSkipConfirmPane(
-                page = page,
-                onConfirm = actions.onConfirmSkipAnomalies,
-                onCancel = actions.onCancelSkipAnomalies,
-            )
+                    is BackupPage.SkipConfirm -> BackupSkipConfirmPane(
+                        page = page,
+                        onConfirm = actions.onConfirmSkipAnomalies,
+                        onCancel = actions.onCancelSkipAnomalies,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is BackupPage.Preview -> BackupImportPreviewPane(
-                page = page,
-                onToggleAdopt = actions.onToggleAdopt,
-                onConfirmImport = actions.onConfirmImport,
-                onCancel = actions.onBackToOverview,
-                modifier = contentModifier,
-            )
+                    is BackupPage.Preview -> BackupImportPreviewPane(
+                        page = page,
+                        onToggleAdopt = actions.onToggleAdopt,
+                        onConfirmImport = actions.onConfirmImport,
+                        onCancel = actions.onBackToOverview,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            BackupPage.Importing -> BackupLoadingPane(
-                text = stringResource(R.string.backup_importing),
-                modifier = contentModifier,
-            )
+                    BackupPage.Importing -> BackupLoadingPane(
+                        text = stringResource(R.string.backup_importing),
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is BackupPage.Result -> BackupResultPane(
-                result = page.result,
-                onDone = actions.onBackToOverview,
-                modifier = contentModifier,
-            )
+                    is BackupPage.Result -> BackupResultPane(
+                        result = page.result,
+                        onDone = actions.onBackToOverview,
+                        modifier = Modifier.fillMaxSize(),
+                    )
 
-            is BackupPage.Failure -> BackupFailurePane(
-                failure = page.failure,
-                onBack = actions.onBackToOverview,
-                modifier = contentModifier,
-            )
+                    is BackupPage.Failure -> BackupFailurePane(
+                        failure = page.failure,
+                        onBack = actions.onBackToOverview,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
         }
     }
 

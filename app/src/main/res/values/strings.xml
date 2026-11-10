@@ -15,10 +15,23 @@
     <string name="home_action_import">导入战报</string>
     <string name="home_action_stats">统计</string>
 
+    <!-- 通用筛选（2026-11-08：筛选从常驻条改为顶栏按钮 + 底部弹层） -->
+    <string name="filter_action">筛选</string>
+    <string name="filter_open_description">打开筛选条件</string>
+    <string name="filter_sheet_title">筛选条件</string>
+    <string name="filter_type_label">类型</string>
+    <string name="filter_month_label">月份</string>
+    <string name="filter_reset">重置</string>
+    <string name="filter_done">完成</string>
+    <string name="filter_clear">清除筛选</string>
+    <string name="filter_summary">%1$s · %2$s</string>
+
     <!-- 通用导航 -->
     <string name="nav_settings">设置</string>
     <string name="nav_home">首页</string>
-    <string name="nav_wars">战争</string>
+    <string name="nav_wars">战报</string>
+    <string name="nav_import">导入</string>
+    <string name="nav_import_description">导入战报</string>
     <string name="nav_members">成员</string>
     <string name="nav_more">更多</string>
     <string name="nav_back">返回</string>
@@ -37,4 +50,37 @@
     <string name="settings_version_label">版本</string>
     <string name="home_action_launch_game">启动游戏</string>
     <string name="home_launch_game_failed">没能启动《部落冲突》，可能未安装或被系统限制</string>
+
+    <!-- 导入流程步骤指示（v2.0：选择 → 识别 → 校验 → 保存） -->
+    <string name="imports_step_select">选择</string>
+    <string name="imports_step_recognize">识别</string>
+    <string name="imports_step_verify">校验</string>
+    <string name="imports_step_save">保存</string>
+    <string name="imports_section_screenshot">截图导入</string>
+    <string name="imports_chip_unclear">看不清</string>
+    <string name="imports_chip_league_full">联赛已满</string>
+    <string name="imports_chip_warnings">需注意</string>
+
+    <!-- 备份流程步骤指示（v2.0：读取 → 校验 → 冲突 → 写入） -->
+    <string name="backup_step_export">导出</string>
+    <string name="backup_step_read">读取</string>
+    <string name="backup_step_verify">校验</string>
+    <string name="backup_step_conflict">冲突</string>
+    <string name="backup_step_write">写入</string>
+    <string name="backup_step_done">完成</string>
+    <string name="backup_chip_conflict">冲突</string>
+    <string name="backup_chip_version">版本提示</string>
+    <string name="backup_chip_reminder">待备份</string>
+    <string name="backup_chip_warning">需注意</string>
+    <string name="backup_chip_skipped">有异常</string>
+    <string name="backup_section_transfer">导出与导入</string>
+
+    <!-- 设置型分组列表（v2.0：cloudsettings / identity 的分组行） -->
+    <string name="cloud_section_credentials">凭证与连接</string>
+    <string name="identity_member_more_actions">更多操作</string>
+    <string name="identity_row_separator"> · </string>
+    <string name="identity_chip_suggested_merge">建议合并</string>
+
+    <!-- 首页 v2.0（快捷入口区） -->
+    <string name="home_quick_actions_title">快捷入口</string>
 </resources>

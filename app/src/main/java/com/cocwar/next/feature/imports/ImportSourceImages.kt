@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,7 +35,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.R
@@ -70,7 +70,7 @@ internal fun SourceImageStrip(
             contentPadding = PaddingValues(vertical = spacing.x2),
             horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
-            itemsIndexed(items = uris, key = { index, _ -> index }) { index, uri ->
+            itemsIndexed(items = uris, key = { _, uri -> uri.toString() }) { index, uri ->
                 SourceImageThumbnail(
                     uri = uri,
                     label = stringResource(R.string.imports_source_image_label, index + 1),
@@ -160,8 +160,12 @@ internal fun SourceImageViewer(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        // Dialog 是独立窗口，页面级 Scaffold 的 insets 传不进来（LA-01）：
+        // 全屏预览必须自己避让状态栏与手势条，否则关闭按钮落进状态栏、翻页按钮被 Home Bar 压住。
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding(),
             color = MaterialTheme.colorScheme.background,
         ) {
             Column(modifier = Modifier.fillMaxSize()) {

@@ -1,23 +1,16 @@
 package com.cocwar.next.feature.eventdetail
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,120 +22,118 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.StarRating
+import com.cocwar.next.core.ui.components.StatusChip
+import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.theme.CocWarNumericStyles
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
-import com.cocwar.next.R
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.rule.stats.OpponentRelation
-import com.cocwar.next.domain.rule.stats.SingleEventStats
 
 /**
- * 统计卡片：`SingleEventStats` 全字段（PRD FR-3.2 / 6.3）。
+ * 成员表（PRD FR-3.3 / 6.5）。
  *
- * 百分比统一走 [EventDetailFormat]，分母为 0 时 domain 已返回 0，界面不会出现 NaN。
+ * v2.0 结构：**一张页面级白卡 + 无卡行 + 1px 分隔线**（最后一行不画），
+ * 行高：成员行 [LocalCocWarSizes.rowTwoLine]（姓名 + 职位两行），
+ * 进攻槽位行 [LocalCocWarSizes.rowSingleLine]（每格仍满足 48dp 触控高度）。
+ *
+ * 320dp 约束：姓名 `maxLines = 1` + Ellipsis；星数、序号走「固定最小列宽 + 右对齐」，
+ * 名称列用 `weight(1f)` 吸收剩余宽度，因此窄屏只会截断姓名，不会横向溢出。
  */
 @Composable
-internal fun EventDetailStatsCard(
-    stats: SingleEventStats,
+internal fun EventMemberTable(
+    rows: List<EventMemberRow>,
+    onOpenMemberActions: (EventMemberRow) -> Unit,
+    onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val items = listOf(
-        stringResource(R.string.eventdetail_stat_members) to stats.memberCount.toString(),
-        stringResource(R.string.eventdetail_stat_attacked) to stats.attackedMemberCount.toString(),
-        stringResource(R.string.eventdetail_stat_empty) to stats.emptyAttackMemberCount.toString(),
-        stringResource(R.string.eventdetail_stat_used_attacks) to stats.usedAttackCount.toString(),
-        stringResource(R.string.eventdetail_stat_three_star) to stats.threeStarCount.toString(),
-        stringResource(R.string.eventdetail_stat_three_star_rate) to
-            EventDetailFormat.formatRatio(stats.threeStarRate),
-        stringResource(R.string.eventdetail_stat_avg_destruction) to
-            EventDetailFormat.formatPercent(stats.averageDestruction),
-        stringResource(R.string.eventdetail_stat_participation_rate) to
-            EventDetailFormat.formatRatio(stats.participationRate),
-        stringResource(R.string.eventdetail_stat_member_stars) to stats.memberStarsSum.toString(),
-    )
-
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(LocalSpacing.current.x4)) {
+    val colors = LocalCocWarColors.current
+    SectionCard(
+        modifier = modifier,
+        title = stringResource(R.string.eventdetail_members_title),
+    ) {
+        if (rows.isEmpty()) {
             Text(
-                text = stringResource(R.string.eventdetail_stats_title),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(R.string.eventdetail_members_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textTertiary,
             )
-            Spacer(modifier = Modifier.height(LocalSpacing.current.x3))
-            items.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    pair.forEach { (label, value) ->
-                        StatCell(
-                            label = label,
-                            value = value,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (pair.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-            }
+            return@SectionCard
         }
-    }
-}
-
-@Composable
-private fun StatCell(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        EventMemberTableHeader()
+        SectionDivider()
+        rows.forEachIndexed { index, row ->
+            EventMemberTableRow(
+                row = row,
+                onOpenMemberActions = { onOpenMemberActions(row) },
+                onEditAttack = { slot -> onEditAttack(row, slot) },
+            )
+            if (index != rows.lastIndex) SectionDivider()
+        }
     }
 }
 
 /** 成员表列头（PRD 6.5：行序 = rank 升序，不再重排）。 */
 @Composable
 internal fun EventMemberTableHeader(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = spacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x2),
+    ) {
         Text(
-            text = stringResource(R.string.eventdetail_members_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = stringResource(R.string.eventdetail_column_rank),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = RANK_COLUMN_MIN_WIDTH),
         )
-        Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = LocalSpacing.current.x1),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.eventdetail_column_rank),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(LocalSpacing.current.x7),
-            )
-            Text(
-                text = stringResource(R.string.eventdetail_column_name),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.eventdetail_column_stars),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        HorizontalDivider()
+        Text(
+            text = stringResource(R.string.eventdetail_column_name),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        // 空占位对齐成员行的星数图形列（6 颗星 × 紧凑星图标），列头与数据列右缘才会对齐。
+        Spacer(modifier = Modifier.width(sizes.starSizeCompact * TOTAL_STARS_MAX))
+        Text(
+            text = stringResource(R.string.eventdetail_column_stars),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = Modifier.widthIn(min = STARS_VALUE_MIN_WIDTH),
+        )
     }
+    // 口径标注（PRD 4.7 / spec 5.3）：整列星数一律是「有效贡献」，不许靠颜色让用户猜。
+    Text(
+        text = stringResource(R.string.eventdetail_column_stars_caption),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.textTertiary,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = LocalSpacing.current.x1),
+    )
 }
 
 /**
@@ -157,83 +148,94 @@ internal fun EventMemberTableRow(
     onEditAttack: (EventAttackSlot) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
+                .heightIn(min = sizes.rowTwoLine)
                 .clickable(onClick = onOpenMemberActions)
-                .padding(horizontal = LocalSpacing.current.x1),
+                .padding(vertical = spacing.x1),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
             Text(
                 text = row.warMember.rank.toString(),
-                style = CocWarNumericStyles.label,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(LocalSpacing.current.x7),
+                style = CocWarNumericStyles.body,
+                color = colors.textTertiary,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = RANK_COLUMN_MIN_WIDTH),
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.x1),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.x1),
+                ) {
                     Text(
                         text = row.warMember.playerName,
                         style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (row.warMember.linkStatus == LinkStatus.PENDING) {
-                        Spacer(modifier = Modifier.width(6.dp))
                         PendingMark()
                     }
                 }
                 Text(
                     text = roleLabel(row.displayRole),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.textTertiary,
+                    maxLines = 1,
                 )
             }
             // 星数统一用 StarRating（spec 5.3）；成员总星数为 6 分制（两刀 × 3 星）。
             StarRating(
                 stars = row.warMember.totalStars,
                 maxStars = TOTAL_STARS_MAX,
-                starSize = LocalCocWarSizes.current.starSizeCompact,
+                starSize = sizes.starSizeCompact,
                 showCount = false,
             )
             Text(
                 text = row.warMember.totalStars.toString(),
-                style = CocWarNumericStyles.title,
+                style = CocWarNumericStyles.body,
+                color = colors.textSecondary,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = STARS_VALUE_MIN_WIDTH),
             )
         }
         Row(
-            modifier = Modifier.padding(start = 36.dp, end = LocalSpacing.current.x1, bottom = LocalSpacing.current.x2),
-            horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = RANK_COLUMN_MIN_WIDTH + spacing.x2, bottom = spacing.x2),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
             row.attacks.forEach { slot ->
                 AttackSlotCell(
                     slot = slot,
                     onEdit = { onEditAttack(slot) },
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
     }
 }
 
-/** 待确认标记：小圆点 + 文案（PRD FR-1.10：启发式匹配不得静默）。 */
+/** 待确认标记（PRD FR-1.10：启发式匹配不得静默）：语义 Warning 容器色胶囊。 */
 @Composable
 private fun PendingMark() {
     val description = stringResource(R.string.eventdetail_member_pending_content_description)
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(LocalSpacing.current.x2)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.tertiary),
-        )
-        Spacer(modifier = Modifier.width(LocalSpacing.current.x1))
-        Text(
-            text = stringResource(R.string.eventdetail_pending_mark),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.tertiary,
+    Column(modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
+        StatusChip(
+            label = stringResource(R.string.eventdetail_pending_mark),
+            tone = StatusTone.Warning,
         )
     }
 }
@@ -242,12 +244,19 @@ private fun PendingMark() {
  * 一个进攻槽位：
  * - `destruction == 0` 或没有进攻行 → 「空刀」（PRD 4.5：有进攻行 ≠ 出刀）；
  * - 否则显示摧毁率 + 对手序号关系箭头（PRD FR-3.3：↑越位 / —对位 / ↓下位）。
+ *
+ * 卡内第二层用「填充 + 12dp 圆角」（与 `InsetContainer` 同一组 Token：`surfaceSecondary` + `inset`）；
+ * 这里没有直接调用 `InsetContainer`，因为格子需要垂直居中与整格点击语义。
  */
 @Composable
 private fun AttackSlotCell(
     slot: EventAttackSlot,
     onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     val attack = slot.attack
     val hasUsedAttack = attack != null && attack.destruction > 0
     val destructionText = if (hasUsedAttack) {
@@ -269,34 +278,33 @@ private fun AttackSlotCell(
     }
 
     Surface(
-        modifier = Modifier
-            .widthIn(min = 84.dp)
-            .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
-            .clip(MaterialTheme.shapes.small)
+        modifier = modifier
+            .heightIn(min = sizes.rowSingleLine)
+            .clip(LocalCocWarShapes.current.inset)
             .clickable(enabled = slot.isPersisted, onClick = onEdit)
             .semantics { contentDescription = cellDescription },
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = LocalCocWarShapes.current.inset,
+        color = colors.surfaceSecondary,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = LocalSpacing.current.x3, vertical = 6.dp),
+            modifier = Modifier.padding(PaddingValues(horizontal = spacing.x2, vertical = spacing.x1)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = destructionText,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (hasUsedAttack) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                style = CocWarNumericStyles.label,
+                color = if (hasUsedAttack) colors.textPrimary else colors.textTertiary,
+                maxLines = 1,
+                softWrap = false,
             )
             if (hasUsedAttack) {
                 Text(
                     text = arrowText,
                     style = MaterialTheme.typography.labelSmall,
                     color = relationColor(slot.relation),
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -326,59 +334,17 @@ private fun relationDescription(relation: OpponentRelation?, opponentRank: Int?)
 }
 
 /**
- * 关系颜色：越位 = 金（tertiary/黄铜）、对位 = 绿（primary/墨绿）、下位 = 红（error）。
- * 只用主题色，不写死色值，深浅色都跟随主题。
+ * 关系颜色（v2.0 收敛到语义色）：越位 = Warning、对位 = 第二档灰（中性）、下位 = Error。
+ * 只用 Token，深浅色都跟随主题；对位是常态，不给颜色，避免一屏 100 个彩色箭头。
  */
 @Composable
-private fun relationColor(relation: OpponentRelation?): Color = when (relation) {
-    OpponentRelation.OUT_OF_POSITION -> MaterialTheme.colorScheme.tertiary
-    OpponentRelation.SAME_POSITION -> MaterialTheme.colorScheme.primary
-    OpponentRelation.DOWN_POSITION -> MaterialTheme.colorScheme.error
-    null -> MaterialTheme.colorScheme.onSurfaceVariant
-}
-
-/** 空刀公示（FR-3.5）：按 rank 升序；0 人时用主题绿底提示。 */
-@Composable
-internal fun EmptyAttackersSection(
-    emptyAttackers: List<EmptyAttacker>,
-    modifier: Modifier = Modifier,
-) {
-    val isEmpty = emptyAttackers.isEmpty()
-    val colors = if (isEmpty) {
-        CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    } else {
-        CardDefaults.cardColors()
-    }
-
-    Card(modifier = modifier.fillMaxWidth(), colors = colors) {
-        Column(modifier = Modifier.padding(LocalSpacing.current.x4)) {
-            Text(
-                text = stringResource(R.string.eventdetail_empty_attackers_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.height(LocalSpacing.current.x2))
-            if (isEmpty) {
-                Text(
-                    text = stringResource(R.string.eventdetail_empty_attackers_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                emptyAttackers.forEach { attacker ->
-                    Text(
-                        text = stringResource(
-                            R.string.eventdetail_empty_attackers_item,
-                            attacker.rank,
-                            attacker.memberName,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(vertical = 2.dp),
-                    )
-                }
-            }
-        }
+private fun relationColor(relation: OpponentRelation?): Color {
+    val colors = LocalCocWarColors.current
+    return when (relation) {
+        OpponentRelation.OUT_OF_POSITION -> colors.warning
+        OpponentRelation.SAME_POSITION -> colors.textSecondary
+        OpponentRelation.DOWN_POSITION -> colors.error
+        null -> colors.textTertiary
     }
 }
 
@@ -393,3 +359,10 @@ internal fun roleLabel(role: Role): String = when (role) {
 
 /** 成员本场总星数满分：两刀各 3 星。 */
 private const val TOTAL_STARS_MAX = 6
+
+/** 序号列最小宽度：容得下两位排名（50 人单部落）。 */
+private val RANK_COLUMN_MIN_WIDTH: Dp = 28.dp
+
+/** 成员总星数数字列最小宽度。 */
+private val STARS_VALUE_MIN_WIDTH: Dp = 24.dp
+
