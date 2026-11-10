@@ -3,6 +3,7 @@ package com.cocwar.next.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,13 +18,20 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /**
  * 最近导出记录持久化测试（PRD FR-8.1）。
  *
  * 用临时文件构造真实的 Preferences DataStore，验证「写入后 Flow 能读到」；
  * 这些值属于界面/诊断偏好、不进备份（PRD 7.8）。
+ *
+ * 跑在 Robolectric sdk=35 上：DataStore 按 `SDK_INT >= 26` 才用 NIO 原子移动，
+ * 纯 JVM 单测里 SDK_INT=0 会走 legacy `renameTo`，既不是真机路径，Windows 上还会失败。
  */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class BackupStateStoreTest {
 
     @get:Rule

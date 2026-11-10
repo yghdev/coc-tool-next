@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,12 +18,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
 /**
  * 主题偏好持久化测试：用临时文件构造真实 Preferences DataStore，验证写入后 Flow 值更新。
  *
- * 不依赖 Android 环境（JVM 单测），不 mock DataStore —— 测的是真实的读写路径。
+ * 用 Robolectric 而不是纯 JVM：DataStore 的落盘按 `Build.VERSION.SDK_INT` 分支
+ * （>=26 走 `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`，否则退回 `File.renameTo`）。
+ * 纯 JVM 单测里 SDK_INT=0，会落到 App 真机永远不会走的 legacy 分支，且该分支在
+ * Windows 上无法覆盖已存在文件（NTFS 语义）。跑在 sdk=35 上才是真机路径。
  */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
 class SettingsDataStoreTest {
 
     @get:Rule

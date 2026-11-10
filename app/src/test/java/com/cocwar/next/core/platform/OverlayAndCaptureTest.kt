@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
 import com.cocwar.next.core.platform.overlay.FloatingBallController
+import com.cocwar.next.support.assumePosixFileSemantics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -53,7 +54,11 @@ class OverlayAndCaptureTest {
 
         assertEquals("screenshots", ScreenshotAccessibilityService.DIRECTORY_NAME)
         assertEquals(context.filesDir, dir.parentFile)
-        assertTrue("图库与存储信息读同一个目录", dir.absolutePath.endsWith("/files/screenshots"))
+        // 路径分隔符跨平台不同（Windows 是反斜杠），断言前统一成 `/` 再比。
+        assertTrue(
+            "图库与存储信息读同一个目录",
+            dir.absolutePath.replace('\\', '/').endsWith("/files/screenshots"),
+        )
     }
 
     @Test
@@ -64,6 +69,9 @@ class OverlayAndCaptureTest {
 
     @Test
     fun `gallery exposes screenshots as content uris for the import flow`() {
+        // FileProvider 内部用「根目录 + /」做前缀匹配，Windows 分隔符匹配不上，见 assumePosixFileSemantics。
+        assumePosixFileSemantics("FileProvider 授权路径匹配")
+
         val gallery = com.cocwar.next.core.platform.capture.AndroidScreenshotGallery(context)
         val dir = com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
             .screenshotDirectory(context).apply { mkdirs() }

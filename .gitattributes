@@ -1,0 +1,14 @@
+# 换行符统一（Windows 与 WSL 双端开发必须一致，PRD 1.1 的开发机约定）：
+# - 源码/脚本入库一律 LF，避免 bash 解释器把 CRLF 当成 shebang 的一部分；
+# - Windows 批处理保持 CRLF；PowerShell 脚本用 LF（PowerShell 7 两种都能解析）；
+# - 二进制不变换。
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=lf
+*.jar binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.zip binary
+*.apk binary
