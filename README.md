@@ -18,12 +18,13 @@
 
 ## UI 设计系统（Compose · 2026-11 建立）
 
-依据 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) v1.0，已建立可复用的 Compose Design System：
+依据 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.0（中性白 · 大厂风）**，已建立可复用的 Compose Design System（2026-11 从 v1.0 绿色纸感整体换向，见 [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md)）：
 
-- **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色、统一 Typography（含等宽数字）、Shapes、4dp 间距与尺寸 Token
-- **11 个公共组件**：`AppTopBar` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
+- **视觉基线**：页面底微灰白 `#F2F3F5`、内容卡纯白、主操作墨黑、全站唯一强调色蓝 `#2563EB`；**卡片最多两层**（`SectionCard` → `InsetContainer`）
+- **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色（accent/success/warning/error/info/star）、统一 Typography（含字距与等宽数字）、胶囊按钮 + 16dp 卡片圆角、4dp 间距与尺寸 Token
+- **公共组件**：`AppTopBar` / `AppBottomBar`（5 槽，中心是导入动作）/ `SectionCard` / `InsetContainer` / `SectionDivider` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
 - **Preview**：33 个浅/深色 Preview + 320/411/800dp 组件总览
-- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 916）
+- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 1440）
 
 | 组件画廊（浅色） | 组件画廊（深色） |
 |---|---|
@@ -80,7 +81,7 @@
   - 截图存应用私有目录（JPEG），设置 → 截图工具 → 「截图图库」可看缩略图/全屏/删除；
   - 导入页「用截图导入」→ 选来源（截图图库 / 系统相册 / 分享给外部 AI）→ 送云端识别（FileProvider 授权，不需要相册权限）；
   - 无障碍服务需用户手动开启，更新 App 后系统会关闭，需要重新开启。
-- **UI 规范**（`docs/UI-DESIGN-SPEC.md` v1.0）：
+- **UI 规范**（`docs/UI-DESIGN-SPEC.md` v2.0）：
   - 全部页面复用 `AppTopBar` / `PrimaryButton` / `SecondaryButton` / `LoadingState` / `EmptyState` 等公共组件；
   - 颜色/字号/圆角/间距只取 Token；`DesignTokenGuardTest` 每次单测扫描 feature 层，禁止硬编码回潮；
   - 页面边距统一 `pageHorizontalPadding()`；星数统一 `StarRating`；统计数字等宽。
@@ -89,18 +90,14 @@
   - 数据管理页「导出 CSV（全部）」→ SAF 保存 UTF-8 BOM 文件，Excel 可直接打开；
   - 14 天备份提醒：从未导出/距上次导出 >14 天且数据指纹变化时黄条提示；
   - CSV 是给人/Excel 的导出，不承诺导回；备份 ZIP 仍是唯一恢复后路。
-- **测试与 CI**：全量 **1409** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+- **测试与 CI**：全量 **1440** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 
-- 悬浮球（FR-11.1）、无障碍滚动截屏（FR-11.2）、截图图库（FR-11.5）：需先 Spike 系统能力
 - 本地离线 OCR（随包/用户导入模型，M4 原方案；云端为替代）
-- 花名册/OpenAI Responses/Anthropic 真机冒烟、Anthropic thinking（后续）
-- 月度报告 CSV、存储信息（M6）
-- 原生能力：悬浮球、无障碍滚动截屏、启动游戏、截图图库（M6）
-- 历史数据迁移（P2 一次性；拿到旧备份样本后单独做）
+- 花名册 / OpenAI Responses / Anthropic 真机冒烟、Anthropic thinking（后续）
 
-> 默认离线；云端 OCR 是可选通道，需用户自行配置 Key 并确认上传。没有本地离线 OCR（选型失败）、CSV 全量导出等能力。
+> 默认离线；云端 OCR 是可选通道，需用户自行配置 Key 并确认上传。没有本地离线 OCR（选型失败）。
 
 ## 环境要求
 
@@ -110,16 +107,25 @@
 | Android SDK     | **Platform 35** / Build-Tools 35.0.0（compileSdk 35）     |
 | 最低运行版本    | Android 11（API 30，minSdk 30）                           |
 | Gradle          | **Wrapper 8.11.1**（随仓库提供，无需本机安装）             |
+| 构建入口        | WSL / Linux：`scripts/gradlew.sh`（bash + flock）；Windows：`scripts/gradlew.ps1`（PowerShell 7+，独占锁文件） |
 | 首次构建        | 需联网下载 Gradle 发行版与 Maven 依赖（仅构建期）          |
 
 ## 构建与测试
 
 ```bash
-# 本地统一入口：固定 JDK 21 / Android SDK，并用 flock 串行化构建
+# WSL / Linux 统一入口：固定 JDK 21 / Android SDK，并用 flock 串行化构建
 scripts/gradlew.sh :app:assembleDebug
 
 # JVM 单元测试 + Robolectric 数据库测试
 scripts/gradlew.sh :app:testDebugUnitTest
+```
+
+```powershell
+# Windows 统一入口（PowerShell 7）：同样固定工具链，用独占锁文件串行化构建
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:assembleDebug
+
+# JVM 单元测试 + Robolectric 数据库测试
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:testDebugUnitTest
 ```
 
 也可以直接使用 Wrapper（CI 即如此）：
@@ -157,12 +163,13 @@ Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 │       │   │       ├── home/               # 首页
 │       │   │       └── settings/           # 设置页
 │       │   ├── res/                        # 资源（主题 / 字符串 / 图标）
-│       │   └── AndroidManifest.xml         # 无 INTERNET 权限
+│       │   └── AndroidManifest.xml         # 默认离线；INTERNET 仅用于可选云端 OCR
 │       └── test/                           # JVM 单测 + Robolectric（含 5 表约束 / 迁移 / 事务测试）
 ├── app/schemas/                            # 导出的 Room schema（入库，供迁移测试）
 ├── docs/                                   # PRD、需求追踪矩阵、RULES、实施计划
 ├── gradle/                                 # Version Catalog 与 Wrapper
-├── scripts/gradlew.sh                      # 本地统一构建入口（固定工具链 + 串行化）
+├── scripts/gradlew.sh                      # WSL / Linux 统一构建入口（固定工具链 + flock 串行化）
+├── scripts/gradlew.ps1                     # Windows 统一构建入口（固定工具链 + 独占锁文件串行化）
 ├── .github/workflows/android.yml           # CI：assembleDebug + testDebugUnitTest
 ├── build.gradle.kts / settings.gradle.kts
 ├── CLAUDE.md / AGENTS.md                   # AI 协作入口
@@ -177,14 +184,17 @@ Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 | [需求追踪矩阵](docs/需求追踪矩阵.md)                     | 67 条需求的优先级、里程碑、验收方式与回归锁       |
 | [统计口径 RULES](docs/RULES.md)                          | PRD 第 6 章同步，实现期唯一口径权威               |
 | [阶段一实施计划](docs/阶段一-实施计划.md)                | 当前阶段范围、目录规划与验收映射                  |
+| [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md)            | 中性白换向：token/组件/逐页改造与验证证据         |
+| [移动端 UI 研究](docs/research/mobile-ui/README.md)      | HIG / Material 3 / 极简 App 调研与可借鉴准则      |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md)          | AI 编码工具入口（唯一需求来源与硬性红线）         |
 
-## 零网络声明
+## 默认离线声明
 
-- App **不申请 `INTERNET` 权限**，不发起任何网络请求；所有功能离线可用（PRD 8.5）。
-- 构建期需要联网下载 Gradle 与 Maven 依赖，这与 App 运行期零网络无关。
+- App **默认不发起任何网络请求**：CSV、备份、统计、花名册、截图工具等全部离线可用。
+- 为支持**可选**云端 OCR，Manifest 声明了 `INTERNET`；只有在用户主动配置 Key 并确认上传截图时才会发起 HTTPS 请求，没有后台/自动上传或遥测。
+- 构建期需要联网下载 Gradle 与 Maven 依赖，这与 App 运行期默认离线无关。
 - CI 只执行构建与单元测试，不启动模拟器、不依赖任何网络服务（仅构建依赖下载）。
 
 ## 版本
 
-`0.1.0`（阶段一 · M0 地基）
+`0.10.2`（M6 原生能力 + 可选云端 OCR + UI v2.0）

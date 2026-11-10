@@ -17,7 +17,7 @@
 | [需求追踪矩阵](docs/需求追踪矩阵.md) | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁记录；条数以该文件为准 |
 | [统计口径 RULES](docs/RULES.md) | 实现期统计口径权威（PRD 第 6 章同步） |
 | [阶段二开发报告](docs/阶段二-开发报告.md) | 当前阶段范围、M1 出口验收与真机证据 |
-| [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v1.0** | **UI 设计规范**：颜色/字体/间距/组件/状态/无障碍 |
+| [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.0** | **UI 设计规范**：中性白主题、token、组件（最多两层卡片）、5 槽导航、无障碍 |
 | [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token/组件清单、Preview/测试与使用指南 |
 
 - **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、依赖、测试写法、构建与发布脚本全部不参照（PRD 1.3 / 1.4）。
@@ -48,8 +48,10 @@ app/src/main/java/com/cocwar/next/
 
 ## 5. UI 开发规范（强制）
 
+- **视觉基线 = UI-DESIGN-SPEC v2.0**：页面底微灰白 `background`、内容卡纯白 `surface`、主操作墨黑 `primary`、唯一强调色 `accent`（蓝）；**卡片最多两层**（`SectionCard` → `InsetContainer`，禁止 Card 套 Card）；底部导航固定 5 槽（中间是导入动作）。
+
 - 页面/组件只使用 Design Token：`MaterialTheme.colorScheme`、`LocalCocWarColors`、`MaterialTheme.typography`、`CocWarNumericStyles`、`LocalSpacing`、`LocalCocWarSizes`、`LocalCocWarShapes`；禁止硬编码颜色/字号/圆角/间距魔法数。
-- 优先复用 `core/ui/components/` 的 11 个公共组件；新增组件需有复用价值，并补浅/深 Preview 与测试。
+- 优先复用 `core/ui/components/` 的公共组件（清单见 UI-DESIGN-SPEC §8：`AppTopBar` / `AppBottomBar` / `SectionCard` / `InsetContainer` / `SectionDivider` / 按钮 / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / 空加载错误三态 / `ConfirmDialog`）；新增组件需有复用价值，并补浅/深 Preview 与测试。
 - 每个页面同时检查浅色/深色、320dp 小屏；空/加载/错误状态用统一组件；危险操作用 `ConfirmDialog` 并写清影响面。
 - 数字统一等宽 Token；星数用 `StarRating` 并标注「有效贡献 / 原始攻击星数」口径。
 - Preview：组件至少浅/深各一；页面至少正常/空/异常；真机可启动 debug `DesignSystemGalleryActivity`。
@@ -58,11 +60,20 @@ app/src/main/java/com/cocwar/next/
 ## 6. 构建与测试命令
 
 ```bash
+# WSL / Linux
 scripts/gradlew.sh :app:assembleDebug        # Debug APK
 scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
 ```
 
-- 本地统一入口 `scripts/gradlew.sh`（固定 JDK 21 / Android SDK，flock 串行化）。
+```powershell
+# Windows（PowerShell 7）
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:assembleDebug        # Debug APK
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
+```
+
+- 本地统一入口：WSL / Linux 用 `scripts/gradlew.sh`，Windows 用 `scripts/gradlew.ps1`；两者都固定 JDK 21 / Android SDK，并串行化构建（flock / 独占锁文件），避免并发 Gradle / Kotlin daemon 抢内存。
+- **Windows 平台差异**：仅 1 条用例（`OverlayAndCaptureTest` 的 FileProvider 授权路径）在 Windows 按平台跳过（JUnit skipped，不是失败）——`androidx FileProvider` 用「根目录 + `/`」做前缀匹配，Windows 的 `\` 匹配不上；守卫见 `app/src/test/java/com/cocwar/next/support/PosixFileSemantics.kt`，Linux / CI 全量执行。
+- **DataStore 与落盘语义**：`androidx.datastore` 已升 **1.3.0**（`FileMoves` 在 `SDK_INT >= 26` 才用 `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`）；持久化相关测试改跑 Robolectric `sdk = 35`，与真机同一条路径。纯 JVM 单测里 `Build.VERSION.SDK_INT = 0` 会落回 legacy `File.renameTo`，NTFS 上不能覆盖已有文件。
 - CI 使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
 - 构建期需联网下载依赖；App 默认离线，仅用户主动使用云端 OCR 时发起 HTTPS 请求。
 

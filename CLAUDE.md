@@ -14,7 +14,7 @@ COC 战报工具 Android 端重写：**单部落、单人使用、默认离线**
 | [docs/需求追踪矩阵.md](docs/需求追踪矩阵.md)                          | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁对照；条数以该文件为准            |
 | [docs/RULES.md](docs/RULES.md)                                        | 统计口径实现期唯一权威（PRD 第 6 章同步）                                     |
 | [docs/阶段二-开发报告.md](docs/阶段二-开发报告.md)                    | 当前阶段范围、M1 出口验收与真机证据                                          |
-| [docs/UI-DESIGN-SPEC.md](docs/UI-DESIGN-SPEC.md) **v1.0** | **UI 设计规范**：颜色/字体/间距/组件/状态/无障碍/响应式 |
+| [docs/UI-DESIGN-SPEC.md](docs/UI-DESIGN-SPEC.md) **v2.0** | **UI 设计规范**：中性白主题/token/组件/5 槽导航/无障碍/响应式 |
 | [docs/UI-Design-System-验收报告.md](docs/UI-Design-System-验收报告.md) | Design System Token/组件清单、Preview/测试与使用指南 |
 
 - **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、测试写法、构建脚本一律不参照（PRD 1.3 / 1.4）。
@@ -77,7 +77,8 @@ app/src/main/java/com/cocwar/next/
 
 - 新页面/新组件先读 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) 与 [Design System 验收报告](docs/UI-Design-System-验收报告.md)。
 - **颜色/字号/圆角/间距只取 Token**：`MaterialTheme.colorScheme`、`LocalCocWarColors`、`MaterialTheme.typography`、`CocWarNumericStyles`、`LocalSpacing`、`LocalCocWarSizes`、`LocalCocWarShapes`；禁止在页面/组件写十六进制色值、`fontSize`、`RoundedCornerShape(x.dp)`。
-- **优先复用 11 个公共组件**（`core/ui/components/`）：AppTopBar / PrimaryButton / SecondaryButton / StatusChip / SectionHeader / StatItem / StarRating / EmptyState / LoadingState / ErrorState / ConfirmDialog。需要新增组件时先判断复用价值，并补浅/深 Preview + 测试。
+- **优先复用公共组件**（`core/ui/components/`，清单以 UI-DESIGN-SPEC §8 为准）：AppTopBar / AppBottomBar / SectionCard / InsetContainer / SectionDivider / PrimaryButton / SecondaryButton / StatusChip / SectionHeader / StatItem / StarRating / EmptyState / LoadingState / ErrorState / ConfirmDialog / MonthPickerDialog。需要新增组件时先判断复用价值，并补浅/深 Preview + 测试。
+- **v2.0 视觉铁律**：卡片最多两层（`SectionCard` → `InsetContainer`，禁止 Card 套 Card）；页面底用 `background`、内容卡用 `surface`；主色墨黑、唯一强调色是 `accent`；底部导航 5 槽且中心为导入动作。
 - 每个页面必须同时检查浅色与深色；空/加载/错误状态用统一组件；危险操作用 `ConfirmDialog` 并写明影响范围。
 - 数字用 `CocWarNumericStyles`（等宽）；星数用 `StarRating` 并标注「有效贡献 / 原始攻击星数」口径。
 - Preview：组件至少浅/深各一，页面至少正常/空/异常 + 320dp 小屏；真机可启动 debug `DesignSystemGalleryActivity` 自检。
@@ -86,11 +87,20 @@ app/src/main/java/com/cocwar/next/
 ## 6. 构建与测试
 
 ```bash
+# WSL / Linux
 scripts/gradlew.sh :app:assembleDebug        # 构建 Debug APK
 scripts/gradlew.sh :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
 ```
 
-- 本地统一入口 `scripts/gradlew.sh`：固定 JDK 21 / Android SDK，并用 flock 串行化构建，避免并发 Gradle/Kotlin daemon 抢内存。
+```powershell
+# Windows（PowerShell 7）
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:assembleDebug        # 构建 Debug APK
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:testDebugUnitTest    # JVM 单测 + Robolectric 数据库测试
+```
+
+- 本地统一入口：WSL / Linux 用 `scripts/gradlew.sh`，Windows 用 `scripts/gradlew.ps1`；两者都固定 JDK 21 / Android SDK，并串行化构建（flock / 独占锁文件），避免并发 Gradle/Kotlin daemon 抢内存。
+- **Windows 平台差异**：仅 1 条用例（`OverlayAndCaptureTest` 的 FileProvider 授权路径）在 Windows 按平台跳过（JUnit skipped，不是失败）——`androidx FileProvider` 用「根目录 + `/`」做前缀匹配，Windows 的 `\` 匹配不上；守卫见 `app/src/test/java/com/cocwar/next/support/PosixFileSemantics.kt`，Linux / CI 全量执行。
+- **DataStore 与落盘语义**：`androidx.datastore` 已升 **1.3.0**（`FileMoves` 在 `SDK_INT >= 26` 才用 `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`）；持久化相关测试改跑 Robolectric `sdk = 35`，与真机同一条路径。纯 JVM 单测里 `Build.VERSION.SDK_INT = 0` 会落回 legacy `File.renameTo`，NTFS 上不能覆盖已有文件。
 - CI（`.github/workflows/android.yml`）使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
 - 首次构建需联网下载依赖（Gradle / Maven）；App 默认离线，仅用户主动使用云端 OCR 时发起 HTTPS 请求。
 
