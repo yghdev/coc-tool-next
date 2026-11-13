@@ -34,6 +34,7 @@ class CsvExportRepositoryTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             rosterDao = db.rosterDao(),
+            database = db,
         )
     }
 

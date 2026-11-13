@@ -138,6 +138,7 @@
     <string name="imports_source_image_close">关闭</string>
     <string name="imports_source_image_failed">无法预览</string>
     <string name="imports_share_failed">没能打开分享面板，请确认有可用的分享应用</string>
+    <string name="imports_share_prompt_injected">已分享 %1$d 张截图；提示词已复制，对方没自动填入时可直接粘贴</string>
     <string name="imports_share_chooser_title">分享截图给外部 AI</string>
     <string name="imports_pick_from_gallery">从截图图库选择</string>
     <string name="imports_pick_from_gallery_hint">滚动截屏保存的图在应用内部，系统相册看不到；从这里选几张直接识别。</string>
@@ -145,6 +146,12 @@
     <string name="imports_pick_from_gallery_empty">图库还没有截图：先在设置 → 截图工具开启悬浮球，在游戏里长按悬浮球截屏。</string>
     <string name="imports_pick_from_gallery_confirm">用这 %1$d 张识别</string>
     <string name="imports_pick_from_gallery_cancel">取消</string>
+    <string name="imports_pick_from_gallery_share_title">选择要分享的截图</string>
+    <string name="imports_pick_from_gallery_share_confirm">分享这 %1$d 张</string>
+    <string name="imports_pick_from_gallery_use_album">改用系统相册</string>
+    <string name="imports_pick_from_gallery_group">%1$s · %2$d 张</string>
+    <string name="imports_pick_from_gallery_scroll_batch">连续截屏</string>
+    <string name="imports_pick_from_gallery_frame">第 %1$d 张 · %2$s</string>
     <string name="imports_cloud_done_timing">识别完成：%1$s 秒 · %2$d 张图</string>
     <string name="imports_screenshot_import">用截图导入</string>
     <string name="imports_screenshot_import_busy">正在识别…</string>
@@ -154,7 +161,9 @@
     <string name="imports_screenshot_source_gallery_hint">滚动截屏保存在应用内部，系统相册看不到</string>
     <string name="imports_screenshot_source_album">从系统相册选择</string>
     <string name="imports_screenshot_source_album_hint">相册里已有的截图</string>
-    <string name="imports_screenshot_source_share">分享给外部 AI</string>
-    <string name="imports_screenshot_source_share_hint">用其他应用识别，不经过本应用上传</string>
+    <string name="imports_screenshot_source_share">分享截图组给外部 AI</string>
+    <string name="imports_screenshot_source_share_hint">从截图图库按组选择，自动带上战报提示词</string>
+    <string name="imports_screenshot_source_share_album">从系统相册分享给外部 AI</string>
+    <string name="imports_screenshot_source_share_album_hint">选 1 张截图，同样自动带上提示词</string>
     <string name="imports_screenshot_source_cancel">取消</string>
 </resources>

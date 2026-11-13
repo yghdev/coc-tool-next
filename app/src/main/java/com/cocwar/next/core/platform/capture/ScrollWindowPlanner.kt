@@ -14,8 +14,8 @@ import kotlin.math.roundToInt
  */
 object ScrollWindowPlanner {
 
-    /** 目标重叠比例：列表高度的 25%（宁可多重叠，也不要漏行）。 */
-    const val TARGET_OVERLAP_RATIO = 0.25f
+    /** 目标重叠比例：列表高度的 45%（宁可多截两屏，也不要滑过头丢一行）。 */
+    const val TARGET_OVERLAP_RATIO = 0.45f
 
     /** 单次滑动占列表高度的比例。 */
     const val SCROLL_RATIO = 1.0 - TARGET_OVERLAP_RATIO

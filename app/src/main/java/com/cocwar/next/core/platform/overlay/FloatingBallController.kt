@@ -42,4 +42,21 @@ object FloatingBallController {
     fun stop(context: Context) {
         runCatching { context.stopService(Intent(context, FloatingBallService::class.java)) }
     }
+
+    /**
+     * 悬浮球服务是否在运行。
+     *
+     * 界面开关必须读真实状态：只靠本地 remember 会在重进页面时显示成「关」，
+     * 但悬浮球其实还在屏幕上。API 26+ 的 getRunningServices 只返回本应用的服务，
+     * 不需要额外权限。
+     */
+    @Suppress("DEPRECATION")
+    fun isRunning(context: Context): Boolean {
+        val manager = context.getSystemService(android.app.ActivityManager::class.java) ?: return false
+        return runCatching {
+            manager.getRunningServices(Int.MAX_VALUE).any { info ->
+                info.service.className == FloatingBallService::class.java.name
+            }
+        }.getOrDefault(false)
+    }
 }

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cocwar.next.core.platform.capture.ScreenshotEntry
 import com.cocwar.next.core.platform.capture.ScreenshotGallery
+import com.cocwar.next.core.platform.capture.ScreenshotGroup
+import com.cocwar.next.core.platform.capture.ScreenshotGrouping
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +17,10 @@ import kotlinx.coroutines.launch
 data class ScreenshotGalleryUiState(
     val entries: List<ScreenshotEntry> = emptyList(),
     val loading: Boolean = true,
-)
+) {
+    /** 按「一次滚动截屏」分组，最新批次在前。 */
+    val groups: List<ScreenshotGroup> get() = ScreenshotGrouping.group(entries)
+}
 
 /**
  * 截图图库（PRD FR-11.5）。

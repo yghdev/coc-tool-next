@@ -26,10 +26,24 @@ object ListRegionDetector {
     /** 列表高度至少占屏幕的这个比例（太矮可能是按钮条）。 */
     private const val MIN_HEIGHT_PERCENT = 25
 
+    /** 检测到的可滚动区域（像素，屏幕坐标）。 */
+    data class ListRegion(val topPx: Int, val bottomPx: Int) {
+        init {
+            require(bottomPx > topPx) { "列表区底边必须大于顶边：$topPx..$bottomPx" }
+        }
+
+        val heightPx: Int get() = bottomPx - topPx
+    }
+
     /**
      * @return 列表区高度（像素）；无法判断返回 null
      */
-    fun detectListHeightPx(bitmap: Bitmap): Int? {
+    fun detectListHeightPx(bitmap: Bitmap): Int? = detectListRegion(bitmap)?.heightPx
+
+    /**
+     * @return 列表区（顶/底像素坐标）；无法判断返回 null
+     */
+    fun detectListRegion(bitmap: Bitmap): ListRegion? {
         if (bitmap.width <= 0 || bitmap.height <= 0) return null
         // 竖屏长图无法用左右留白判断列表范围，直接放弃。
         if (bitmap.width <= bitmap.height) return null
@@ -56,7 +70,7 @@ object ListRegionDetector {
         val bottom = (maxRow * (bitmap.height - 1)) / (GRID_ROWS - 1)
         val height = bottom - top
         if (height * 100 / bitmap.height < MIN_HEIGHT_PERCENT) return null
-        return height
+        return ListRegion(topPx = top, bottomPx = bottom)
     }
 
     private fun gray(pixel: Int): Int =

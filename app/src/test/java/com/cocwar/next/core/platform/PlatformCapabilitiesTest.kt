@@ -101,4 +101,43 @@ class PlatformCapabilitiesTest {
             inner.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0,
         )
     }
+
+    @Test
+    fun `sharing a screenshot group sends every uri with prompt text`() {
+        val gateway = AndroidShareGateway(context)
+        val uris = listOf(
+            Uri.parse("content://test/shot_1.jpg"),
+            Uri.parse("content://test/shot_2.jpg"),
+        )
+
+        assertTrue(gateway.shareImages(uris, "image/*", "战报提示词", "分享截图组"))
+
+        val started = shadowOf(context).nextStartedActivity
+        val inner = started.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, inner.action)
+        assertEquals(uris, inner.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM))
+        assertEquals("战报提示词", inner.getStringExtra(Intent.EXTRA_TEXT))
+        assertNotNull("多图必须带 ClipData", inner.clipData)
+        assertEquals("每个 Uri 都要授权，否则只读得到第一张", 2, inner.clipData!!.itemCount)
+        assertEquals(
+            uris,
+            (0 until inner.clipData!!.itemCount).map { inner.clipData!!.getItemAt(it).uri },
+        )
+        assertTrue(inner.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+    }
+
+    @Test
+    fun `sharing one image with prompt still uses plain send`() {
+        val gateway = AndroidShareGateway(context)
+        val uri = Uri.parse("content://test/single.jpg")
+
+        assertTrue(gateway.shareImages(listOf(uri), "image/*", "提示词", "分享截图"))
+
+        val inner = shadowOf(context)
+            .nextStartedActivity
+            .getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_SEND, inner.action)
+        assertEquals(uri, inner.getParcelableExtra(Intent.EXTRA_STREAM))
+        assertEquals("提示词", inner.getStringExtra(Intent.EXTRA_TEXT))
+    }
 }

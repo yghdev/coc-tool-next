@@ -21,6 +21,19 @@ interface ShareGateway {
 
     /** 分享图片（截图交给外部 AI / 微信）。[uri] 必须已授予读权限。 */
     fun shareImage(uri: Uri, mimeType: String, chooserTitle: String): Boolean
+
+    /**
+     * 分享一组图片（滚动截屏的同一批），可附带文本（提示词）。
+     *
+     * 单张走 `ACTION_SEND`，多张走 `ACTION_SEND_MULTIPLE`；[text] 放 `EXTRA_TEXT`，
+     * 外部 AI 应用支持时会直接填入输入框（不支持时由调用方同时放入剪贴板兵底）。
+     */
+    fun shareImages(
+        uris: List<Uri>,
+        mimeType: String,
+        text: String?,
+        chooserTitle: String,
+    ): Boolean
 }
 
 @Singleton
@@ -36,16 +49,40 @@ class AndroidShareGateway @Inject constructor(
         chooserTitle,
     )
 
-    override fun shareImage(uri: Uri, mimeType: String, chooserTitle: String): Boolean = send(
-        Intent(Intent.ACTION_SEND).apply {
+    override fun shareImage(uri: Uri, mimeType: String, chooserTitle: String): Boolean =
+        shareImages(listOf(uri), mimeType, text = null, chooserTitle = chooserTitle)
+
+    override fun shareImages(
+        uris: List<Uri>,
+        mimeType: String,
+        text: String?,
+        chooserTitle: String,
+    ): Boolean {
+        if (uris.isEmpty()) return false
+        val intent = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).apply {
+                putExtra(Intent.EXTRA_STREAM, uris.first())
+            }
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            }
+        }.apply {
             type = mimeType
-            putExtra(Intent.EXTRA_STREAM, uri)
+            if (!text.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, text)
             // 部分接收方（微信等）要求 ClipData 携带授权，否则读不到 Uri。
-            clipData = ClipData.newUri(context.contentResolver, uri.lastPathSegment, uri)
+            // 多图必须把每个 Uri 都放进 ClipData，否则系统只授权第一个。
+            clipData = ClipData(
+                "screenshots",
+                arrayOf(mimeType),
+                ClipData.Item(uris.first()),
+            ).apply {
+                uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+            }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        },
-        chooserTitle,
-    )
+        }
+        return send(intent, chooserTitle)
+    }
 
     private fun send(intent: Intent, chooserTitle: String): Boolean = runCatching {
         val chooser = Intent.createChooser(intent, chooserTitle)

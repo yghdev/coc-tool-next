@@ -64,6 +64,7 @@ fun ImportScreen(
     }
     var galleryEntries by remember { mutableStateOf(emptyList<ScreenshotEntry>()) }
     var galleryDialogVisible by remember { mutableStateOf(false) }
+    var galleryPurpose by remember { mutableStateOf(ScreenshotPickerPurpose.CLOUD_OCR) }
     var sourceDialogVisible by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -92,12 +93,38 @@ fun ImportScreen(
     }
     val shareChooserTitle = stringResource(R.string.imports_share_chooser_title)
     val shareFailedText = stringResource(R.string.imports_share_failed)
+    /**
+     * 分享一组截图给外部 AI：EXTRA_TEXT 带上战报提示词，同时写入剪贴板。
+     *
+     * 为什么同时复制到剪贴板：不是所有外部 AI 应用都读取 EXTRA_TEXT，
+     * 剪贴板是唯一在各家 App 都可靠的兜底；用户点一下输入框粘贴即可。
+     */
+    fun shareScreenshots(uris: List<android.net.Uri>) {
+        if (uris.isEmpty()) return
+        scope.launch {
+            val prompt = viewModel.buildPromptText(PromptKind.WAR_REPORT)
+            prompt?.takeIf { it.isNotBlank() }?.let { clipboard.setText(AnnotatedString(it)) }
+            val shared = shareGateway.shareImages(
+                uris = uris,
+                mimeType = "image/*",
+                text = prompt,
+                chooserTitle = shareChooserTitle,
+            )
+            snackbarHostState.showSnackbar(
+                if (shared) {
+                    context.getString(R.string.imports_share_prompt_injected, uris.size)
+                } else {
+                    shareFailedText
+                },
+            )
+        }
+    }
+
     val sharePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
-        if (uri != null && !shareGateway.shareImage(uri, "image/*", shareChooserTitle)) {
-            scope.launch { snackbarHostState.showSnackbar(shareFailedText) }
-        }
+        // FR-11.4：从系统相册选 1 张交给外部 AI，同样自动带上提示词。
+        if (uri != null) shareScreenshots(listOf(uri))
     }
 
     val cloudPicker = rememberLauncherForActivityResult(
@@ -204,6 +231,7 @@ fun ImportScreen(
             ScreenshotSourceDialog(
                 onPickFromGallery = {
                     sourceDialogVisible = false
+                    galleryPurpose = ScreenshotPickerPurpose.CLOUD_OCR
                     scope.launch {
                         galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
                         galleryDialogVisible = true
@@ -216,6 +244,15 @@ fun ImportScreen(
                     )
                 },
                 onShareToExternal = {
+                    // 从截图图库按「滚动截屏批次」选一组，自动带上提示词分享出去。
+                    sourceDialogVisible = false
+                    galleryPurpose = ScreenshotPickerPurpose.SHARE_TO_AI
+                    scope.launch {
+                        galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
+                        galleryDialogVisible = true
+                    }
+                },
+                onShareFromAlbum = {
                     sourceDialogVisible = false
                     sharePicker.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
@@ -229,14 +266,30 @@ fun ImportScreen(
             ScreenshotPickerDialog(
                 entries = galleryEntries,
                 maxSelection = MAX_CLOUD_IMAGES,
+                purpose = galleryPurpose,
                 onConfirm = { fileNames ->
                     galleryDialogVisible = false
                     scope.launch {
                         val uris = withContext(Dispatchers.IO) {
                             gallery.urisOf(fileNames)
                         }
-                        if (uris.isNotEmpty()) cloudViewModel.onImagesSelected(uris, state.type)
+                        if (uris.isEmpty()) return@launch
+                        if (galleryPurpose == ScreenshotPickerPurpose.SHARE_TO_AI) {
+                            shareScreenshots(uris)
+                        } else {
+                            cloudViewModel.onImagesSelected(uris, state.type)
+                        }
                     }
+                },
+                onPickFromAlbum = if (galleryPurpose == ScreenshotPickerPurpose.SHARE_TO_AI) {
+                    {
+                        galleryDialogVisible = false
+                        sharePicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                        )
+                    }
+                } else {
+                    null
                 },
                 onDismiss = { galleryDialogVisible = false },
             )

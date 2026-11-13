@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.platform.PlatformEntryPoint
 import com.cocwar.next.core.platform.capture.ScreenshotEntry
+import com.cocwar.next.core.platform.capture.ScreenshotGroup
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.EmptyState
 import com.cocwar.next.core.ui.components.LoadingState
@@ -106,8 +108,9 @@ internal fun ScreenshotGalleryContent(
 ) {
     val spacing = LocalSpacing.current
     val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
-    var viewingFile by remember { mutableStateOf<String?>(null) }
+    var viewing by remember { mutableStateOf<ViewingGroup?>(null) }
     val title = stringResource(R.string.gallery_title, state.entries.size)
+    val groups = state.groups
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -156,24 +159,82 @@ internal fun ScreenshotGalleryContent(
                 horizontalArrangement = Arrangement.spacedBy(spacing.x2),
                 verticalArrangement = Arrangement.spacedBy(spacing.x2),
             ) {
-                items(items = state.entries, key = { it.fileName }) { entry ->
-                    GalleryCell(
-                        entry = entry,
-                        onOpen = { viewingFile = entry.fileName },
-                        onDelete = { onDelete(entry.fileName) },
-                    )
+                groups.forEach { group ->
+                    item(
+                        key = "group_${group.groupId}",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        GalleryGroupHeader(group = group)
+                    }
+                    items(items = group.entries, key = { it.fileName }) { entry ->
+                        GalleryCell(
+                            entry = entry,
+                            onOpen = {
+                                // 按分组打开：左右滑动可看本批次的上一张/下一张。
+                                val paths = group.entries.mapNotNull { item ->
+                                    imagePath(item.fileName)?.let { item.fileName to it }
+                                }
+                                val start = paths.indexOfFirst { it.first == entry.fileName }
+                                    .coerceAtLeast(0)
+                                if (paths.isNotEmpty()) {
+                                    viewing = ViewingGroup(
+                                        paths = paths.map { it.second },
+                                        startIndex = start,
+                                        capturedAtMillis = group.capturedAtMillis,
+                                    )
+                                }
+                            },
+                            onDelete = { onDelete(entry.fileName) },
+                        )
+                    }
                 }
             }
         }
 
-        viewingFile?.let { fileName ->
-            imagePath(fileName)?.let { path ->
-                FullScreenImage(
-                    path = path,
-                    title = title,
-                    onDismiss = { viewingFile = null },
-                )
-            }
+        viewing?.let { target ->
+            FullScreenImage(
+                paths = target.paths,
+                startIndex = target.startIndex,
+                capturedAtMillis = target.capturedAtMillis,
+                onDismiss = { viewing = null },
+            )
+        }
+    }
+}
+
+/** 打开全屏查看时锁定的分组：一次打开后可左右翻完整批。 */
+private data class ViewingGroup(
+    val paths: List<String>,
+    val startIndex: Int,
+    val capturedAtMillis: Long,
+)
+
+/** 分组标题：时间 + 「连续截屏 · 共 N 张」，单张旧图不宣称是连续截屏。 */
+@Composable
+private fun GalleryGroupHeader(group: ScreenshotGroup) {
+    val spacing = LocalSpacing.current
+    val colors = LocalCocWarColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = spacing.x1),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = formatCapturedAt(group.capturedAtMillis),
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = if (group.isSingle) {
+                    stringResource(R.string.gallery_group_single)
+                } else {
+                    stringResource(R.string.gallery_group_summary, group.entries.size)
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textTertiary,
+            )
         }
     }
 }

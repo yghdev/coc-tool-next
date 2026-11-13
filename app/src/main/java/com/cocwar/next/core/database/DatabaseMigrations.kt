@@ -47,6 +47,12 @@ object DatabaseMigrations {
                 "CREATE INDEX IF NOT EXISTS `index_member_operations_created_at` " +
                     "ON `member_operations` (`created_at`)",
             )
+            // PRD 4.2.6 / RL-4：取值域兜底触发器同样是 schema 的一部分，必须随迁移落地。
+            // 否则迁移出来的库（以及 MigrationTestHelper / 手工建库等绕过 onOpen callback 的路径）
+            // 没有取值域兜底，越界值能直接写进库、把统计带错却「看起来正常」。
+            // SQL 只从 [DatabaseConstraints.ALL_TRIGGER_STATEMENTS] 取（单一事实来源，禁止复制副本）；
+            // 全部是 `CREATE TRIGGER IF NOT EXISTS`，因此与 onOpen callback 的兜底重复执行不冲突。
+            DatabaseConstraints.ALL_TRIGGER_STATEMENTS.forEach { statement -> db.execSQL(statement) }
         }
     }
 

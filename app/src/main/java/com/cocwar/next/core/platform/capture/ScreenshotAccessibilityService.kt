@@ -7,8 +7,10 @@ import android.graphics.Bitmap
 import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
+import com.cocwar.next.domain.capture.FrameDiff
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
@@ -62,8 +64,12 @@ class ScreenshotAccessibilityService : AccessibilityService() {
      * 长条图会被强制压缩，反而把名字/星数的细节压没。分张上传（本项目已支持 7 图一次）
      * 能保留每张的原分辨率，模型自己会按提示词「合并去重」。
      *
-     * 滚动步长：滑「列表高度的 [SCROLL_RATIO]」，保证相邻两张有 20%~30% 重叠，
-     * 这样即使步长有误差也不会漏行；重叠量由 [ScrollWindowDetector] 估算的列表高度决定。
+     * 滚动步长：滑「列表高度的 [DEFAULT_SCROLL_RATIO]」，列表高度由 [ListRegionDetector] 估算，
+     * 探测失败时退回屏幕高度比例。
+     *
+     * 停止条件：**与上一帧相比画面几乎没变化**（已到底或不可滚动），见 [FrameDiff]。
+     * 这里不能用行级重叠检测做停止条件：游戏列表的滚动位移不是采样步长的整数倍，
+     * 行签名无法像素级对齐，重叠会恒为 null，导致「截一张就停」（真机实测）。
      *
      * @return 已保存的截图文件（按截取顺序）；一帧都没截到时为空
      */
@@ -71,46 +77,80 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         maxFrames: Int = MAX_SCROLL_FRAMES,
     ): List<File> {
         val saved = ArrayList<File>(maxFrames)
-        var previousSignature: List<IntArray>? = null
-        var listHeightPx: Int? = null
-        var scrollRatio = DEFAULT_SWIPE_RATIO
+        // 同一批次共用一个时间戳，图库据此把这次连续截图归为一组。
+        val groupId = System.currentTimeMillis()
+        var previousGrid: List<IntArray>? = null
+        var region: ListRegionDetector.ListRegion? = null
+        var stepPx = 0
         for (index in 0 until maxFrames) {
-            val frame = captureFrame() ?: break
-            // 首屏探测列表区域高度：有了它，后面每屏按「列表高度 × 比例」滑，
-            // 比按整屏比例滑稳定得多（列表通常只占屏幕一部分）。
-            if (listHeightPx == null) {
-                listHeightPx = ListRegionDetector.detectListHeightPx(frame)
-                listHeightPx?.let { height ->
-                    scrollRatio = (
-                        ScrollWindowPlanner.scrollDistancePx(height).toFloat() / frame.height
-                        ).coerceIn(0.2f, 0.9f)
-                }
+            val frame = captureStableFrame() ?: break
+            // 首屏探测列表区域：有了它，步长与手势都在区域内，滑动距离才可控。
+            if (region == null) {
+                region = ListRegionDetector.detectListRegion(frame)
+                stepPx = scrollStepPx(region, frame.height)
             }
-            val signature = ScrollCaptureStitcher().rowSignatures(frame)
-            if (previousSignature != null) {
-                val overlapRows = com.cocwar.next.domain.capture.OverlapFinder
-                    .findOverlapRows(previousSignature, signature, minOverlapRows = 1)
-                if (overlapRows == null) {
-                    // 画面没动（已到底/不可滚动）或跳得太多：停在这里，不保存重复帧
-                    frame.recycle()
-                    break
-                }
-                // 闭环校正：用实测重叠反推下一次该滑多少
-                val reference = listHeightPx ?: frame.height
-                val overlapRatio = (
-                    overlapRows.toFloat() * ScrollCaptureStitcher.ROW_STRIDE_PX / reference
-                    ).coerceIn(0f, 1f)
-                scrollRatio = ScrollWindowPlanner.correct(scrollRatio, overlapRatio)
+            val grid = ScreenshotGrid.coarseGrid(frame)
+            if (previousGrid != null &&
+                FrameDiff.isSameFrame(requireNotNull(previousGrid), grid)
+            ) {
+                // 停在原地：已到底或该页面不可滚动，不保存重复帧。
+                frame.recycle()
+                break
             }
-            val file = saveBitmap(frame, prefix = "shot_")
+            val file = saveBitmap(frame, groupId = groupId, index = saved.size + 1)
             frame.recycle()
             if (file != null) saved += file
-            previousSignature = signature
+            previousGrid = grid
             if (index == maxFrames - 1) break
-            if (!swipeUp(ratio = scrollRatio)) break
+            if (!swipeUp(segmentHeightPx = stepPx, region = region)) break
             delay(SWIPE_SETTLE_MS)
         }
         return saved
+    }
+
+    /**
+     * 本次滑动距离。
+     *
+     * 有列表区时 = 列表高度 × (1 − 目标重叠)，否则退回整屏比例；两者都限幅，
+     * 防止手势过短被当成点击、过长靠惯性甩过头。
+     */
+    private fun scrollStepPx(region: ListRegionDetector.ListRegion?, frameHeight: Int): Int {
+        val base = region?.heightPx ?: frameHeight
+        val planned = ScrollWindowPlanner.scrollDistancePx(base)
+        val min = (base * MIN_STEP_RATIO).roundToInt()
+        val max = (base * MAX_STEP_RATIO).roundToInt()
+        return planned.coerceIn(min, max)
+    }
+
+    /**
+     * 截一帧，并在拿到「全黑/空白帧」时重试。
+     *
+     * 隐藏悬浮窗后系统可能还没合成完整画面（真机偶发全黑帧），
+     * 直接保存会得到一张 6 KB 的纯黑图；重试比让用户重来便宜。
+     */
+    private suspend fun captureStableFrame(): Bitmap? {
+        repeat(BLANK_FRAME_RETRIES + 1) { attempt ->
+            val frame = captureFrame() ?: return null
+            if (!isBlank(frame)) return frame
+            Log.w(TAG, "blank frame, retry attempt=$attempt")
+            frame.recycle()
+            delay(BLANK_FRAME_RETRY_DELAY_MS)
+        }
+        return null
+    }
+
+    /** 整帧几乎纯色（未合成完成）时返回 true。 */
+    private fun isBlank(bitmap: Bitmap): Boolean {
+        val grid = ScreenshotGrid.coarseGrid(bitmap)
+        var min = Int.MAX_VALUE
+        var max = Int.MIN_VALUE
+        for (row in grid) {
+            for (value in row) {
+                if (value < min) min = value
+                if (value > max) max = value
+            }
+        }
+        return min == Int.MAX_VALUE || max - min < BLANK_FRAME_SPREAD
     }
 
     /** 截 1 帧并转成软件位图（硬件位图不能 getPixel）。 */
@@ -130,6 +170,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
                     }
 
                     override fun onFailure(errorCode: Int) {
+                        Log.w(TAG, "takeScreenshot failed code=$errorCode")
                         if (continuation.isActive) continuation.resume(null)
                     }
                 },
@@ -144,14 +185,34 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         Bitmap.createScaledBitmap(bitmap, width, height, true)
     }.getOrDefault(bitmap)
 
-    /** 用无障碍手势向上滑一屏（需要配置里的 canPerformGestures）。 */
-    private suspend fun swipeUp(ratio: Float = DEFAULT_SWIPE_RATIO): Boolean {
+    /**
+     * 用无障碍手势向上滑一屏（需要配置里的 canPerformGestures）。
+     *
+     * 两个关键约束（真机实测 "滑过头丢行" 就是因为没守）：
+     * 1. 起点/终点必须落在**列表区域内**：滑到区域外会被当成拖地图或点空白，
+     *    滚动距离与手指位移脱钩；
+     * 2. 手势要**慢**（[SWIPE_DURATION_MS]）：游戏的滚动带惯性，快速抬手会额外甩出
+     *    一大段，实际位移远超规划步长。
+     *
+     * @param segmentHeightPx 本次要滑过的列表区高度（已乘重叠比例的步长）
+     * @param region 列表区；null 时退回整屏比例
+     */
+    private suspend fun swipeUp(
+        segmentHeightPx: Int,
+        region: ListRegionDetector.ListRegion?,
+    ): Boolean {
         val metrics = resources.displayMetrics
-        val distance = metrics.heightPixels * ratio.coerceIn(0.2f, 0.9f)
-        val startY = metrics.heightPixels * 0.75f
+        val screenHeight = metrics.heightPixels.toFloat()
+        val top = region?.topPx?.toFloat() ?: (screenHeight * DEFAULT_REGION_TOP_RATIO)
+        val bottom = region?.bottomPx?.toFloat() ?: (screenHeight * DEFAULT_REGION_BOTTOM_RATIO)
+        val distance = segmentHeightPx.toFloat().coerceAtMost(bottom - top)
+        // 从区域下部起手、在区域内收手：两端都留一点边距，避开列表头/底部按钮。
+        val margin = (bottom - top) * SWIPE_EDGE_MARGIN_RATIO
+        val startY = bottom - margin
+        val endY = (startY - distance).coerceAtLeast(top + margin)
         val path = Path().apply {
             moveTo(metrics.widthPixels / 2f, startY)
-            lineTo(metrics.widthPixels / 2f, (startY - distance).coerceAtLeast(0f))
+            lineTo(metrics.widthPixels / 2f, endY)
         }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, SWIPE_DURATION_MS))
@@ -177,9 +238,9 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     }
 
     /** 统一写盘（单张与长图共用）。 */
-    private fun saveBitmap(bitmap: Bitmap, prefix: String): File? = runCatching {
+    private fun saveBitmap(bitmap: Bitmap, groupId: Long, index: Int): File? = runCatching {
         val dir = screenshotDirectory(this).apply { mkdirs() }
-        val file = File(dir, "${prefix}${System.currentTimeMillis()}.jpg")
+        val file = File(dir, ScreenshotGrouping.fileName(groupId, index))
         FileOutputStream(file).use { output ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
         }
@@ -217,7 +278,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     ): Boolean = runCatching {
         val bitmap = Bitmap.wrapHardwareBuffer(buffer, colorSpace)?.copy(Bitmap.Config.ARGB_8888, false)
             ?: return false
-        val saved = saveBitmap(bitmap, prefix = "shot_") != null
+        val saved = saveBitmap(bitmap, groupId = System.currentTimeMillis(), index = 1) != null
         bitmap.recycle()
         saved
     }.getOrDefault(false)
@@ -232,27 +293,41 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         /** JPEG 质量：截图交给 OCR/看图，90 足够且体积约为 PNG 的 1/10。 */
         private const val JPEG_QUALITY = 90
 
-        /** 滚动截屏最多截几屏（每张独立上传，6 张已覆盖 50 人名单）。 */
-        const val MAX_SCROLL_FRAMES = 6
+        /** 滚动截屏最多截几屏（超过云端一次 9 图上限时由用户分批识别）。 */
+        const val MAX_SCROLL_FRAMES = 12
 
-        /** 每屏滑动占屏幕高度的比例（滑动距离的兜底值）。 */
-        private const val DEFAULT_SWIPE_RATIO = 0.55f
+        /** 步长上下限（占列表区/屏幕高度的比例）。 */
+        private const val MIN_STEP_RATIO = 0.35f
+        private const val MAX_STEP_RATIO = 0.75f
 
-        /** 有列表高度估计时，每屏滑动 ≈ 列表高度 × 该比例，留出重叠避免漏行。 */
-        private const val DEFAULT_SCROLL_RATIO = 0.55f
+        /** 未探测到列表区时的默认区域（屏幕高度比例）。 */
+        private const val DEFAULT_REGION_TOP_RATIO = 0.15f
+        private const val DEFAULT_REGION_BOTTOM_RATIO = 0.85f
+
+        /** 手势两端在列表区内的留白比例（避开列表头与底部按钮）。 */
+        private const val SWIPE_EDGE_MARGIN_RATIO = 0.06f
+
+        /** 全黑/空白帧重试次数与间隔（隐藏浮层后系统可能未合成完整）。 */
+        private const val BLANK_FRAME_RETRIES = 2
+        private const val BLANK_FRAME_RETRY_DELAY_MS = 180L
+
+        /** 粗网格灰度极差小于该值视为空白帧。 */
+        private const val BLANK_FRAME_SPREAD = 6
 
         /** 拼接时帧的缩放比例：0.75 在 1080p 上仍能看清名字，内存降到约一半。 */
         private const val STITCH_SCALE = 0.75f
 
-        /** 手势滑动时长。 */
-        private const val SWIPE_DURATION_MS = 320L
+        /** 手势滑动时长：故意放慢，避免游戏的惯性甩动让实际位移超出步长（会丢行）。 */
+        private const val SWIPE_DURATION_MS = 700L
 
-        /** 滑动后等待列表停稳再截下一帧。 */
-        private const val SWIPE_SETTLE_MS = 650L
+        /** 滑动后等待列表停稳再截下一帧（含惯性回弹）。 */
+        private const val SWIPE_SETTLE_MS = 900L
 
         /** 服务连接后由系统实例化；未开启无障碍时恒为 null。 */
         @Volatile
         var instance: ScreenshotAccessibilityService? = null
             internal set
+
+        private const val TAG = "CocCapture"
     }
 }

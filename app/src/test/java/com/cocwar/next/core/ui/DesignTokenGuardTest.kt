@@ -69,6 +69,28 @@ class DesignTokenGuardTest {
         )
     }
 
+    @Test
+    fun `feature 层不得使用命名色常量`() {
+        // Color.White / Color.Black 这类命名色绕过 ColorScheme：浅色下正常，深色下就瞎了。
+        val violations = scan(NAMED_COLOR)
+        assertTrue(
+            "颜色必须用 MaterialTheme.colorScheme / LocalCocWarColors（spec 2.2）：\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `feature 层不得硬编码 sp 字号`() {
+        // 只写 .sp 而不写 fontSize 也能绕过上一条规则（例如 lineHeight = 22.sp）。
+        val violations = scan(HARDCODED_SP)
+        assertTrue(
+            "字号/行高必须用 MaterialTheme.typography（spec 3.2）：\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
     /** 返回 `相对路径:行号: 命中行`，便于直接定位。 */
     private fun scan(pattern: Regex): List<String> {
         if (!featureRoot.isDirectory) return emptyList()
@@ -113,6 +135,14 @@ class DesignTokenGuardTest {
 
         /** 裸 `TopAppBar(`（`AppTopBar` 是允许的公共组件）。 */
         val RAW_TOP_BAR = Regex("""(?<![A-Za-z])TopAppBar\s*\(""")
+
+        /** `Color.White` / `Color.Black` 等命名色（`Color.Transparent` 是合法遮罩用法，不抓）。 */
+        val NAMED_COLOR = Regex(
+            """\bColor\.(White|Black|Red|Green|Blue|Gray|LightGray|DarkGray|Yellow|Cyan|Magenta)\b""",
+        )
+
+        /** 裸 `.sp` 数值：绕过 fontSize 的间接写法。 */
+        val HARDCODED_SP = Regex("""\b\d+(\.\d+)?\.sp\b""")
 
         /** `Text("中文…")`：中文字符直接写在组合函数里。 */
         val HARDCODED_CHINESE_TEXT = Regex("""Text\(\s*"[^"]*[\u4e00-\u9fa5]""")

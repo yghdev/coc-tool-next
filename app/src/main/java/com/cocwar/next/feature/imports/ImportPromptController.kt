@@ -35,18 +35,13 @@ internal class ImportPromptController(
         _state.value = ImportPromptUi(kind = kind, text = "", injectedCount = 0, loading = true)
         scope.launch {
             try {
-                val roster = rosterRepository.observeRoster().first()
-                val names = roster
-                    .sortedWith(compareBy({ it.entry.role.order }, { it.entry.sortOrder }))
-                    .map { it.member.canonicalName }
-                    .take(MAX_PROMPT_NAMES)
-                val context = ImportPromptContext(type = currentType(), rosterNames = names)
-                val text = when (kind) {
-                    PromptKind.WAR_REPORT -> ImportPromptBuilder.warReportPrompt(context)
-                    PromptKind.ROSTER -> ImportPromptBuilder.rosterPrompt(context)
-                }
+                val prompt = build(kind)
                 if (requestToken == token) {
-                    _state.value = ImportPromptUi(kind = kind, text = text, injectedCount = names.size)
+                    _state.value = ImportPromptUi(
+                        kind = kind,
+                        text = prompt.text,
+                        injectedCount = prompt.injectedCount,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -55,6 +50,30 @@ internal class ImportPromptController(
             }
         }
     }
+
+    /**
+     * 直接取提示词文本（不弹层）。
+     *
+     * 用途：分享截图给外部 AI 时把提示词自动带上；与弹层里的文案必须同源，
+     * 否则用户复制到/分享到的内容会与界面展示不一致。
+     */
+    suspend fun text(kind: PromptKind): String = build(kind).text
+
+    private suspend fun build(kind: PromptKind): PromptText {
+        val roster = rosterRepository.observeRoster().first()
+        val names = roster
+            .sortedWith(compareBy({ it.entry.role.order }, { it.entry.sortOrder }))
+            .map { it.member.canonicalName }
+            .take(MAX_PROMPT_NAMES)
+        val context = ImportPromptContext(type = currentType(), rosterNames = names)
+        val text = when (kind) {
+            PromptKind.WAR_REPORT -> ImportPromptBuilder.warReportPrompt(context)
+            PromptKind.ROSTER -> ImportPromptBuilder.rosterPrompt(context)
+        }
+        return PromptText(text = text, injectedCount = names.size)
+    }
+
+    private data class PromptText(val text: String, val injectedCount: Int)
 
     fun dismiss() {
         token++

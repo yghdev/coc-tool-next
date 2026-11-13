@@ -19,16 +19,18 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
 /**
  * 截图来源选择（PRD FR-9 / FR-11.4）。
  *
- * 三种来源对用户其实是同一件事的三种入口，合成一个二级选择：
- * 1. 应用内截图图库（滚动截屏的产物，系统相册看不到）；
- * 2. 系统相册（用户自己截的图）；
- * 3. 分享给外部 AI（不经过本应用上传）。
+ * 四种来源对用户其实是同一件事的四个入口，合成一个二级选择：
+ * 1. 应用内截图图库（滚动截屏的产物，系统相册看不到）→ 云端识别；
+ * 2. 系统相册（用户自己截的图）→ 云端识别；
+ * 3. 分享截图组给外部 AI（按组从图库选，自动带提示词）；
+ * 4. 从系统相册分享给外部 AI（单张，同样带提示词）。
  */
 @Composable
 internal fun ScreenshotSourceDialog(
     onPickFromGallery: () -> Unit,
     onPickFromAlbum: () -> Unit,
     onShareToExternal: () -> Unit,
+    onShareFromAlbum: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -50,6 +52,11 @@ internal fun ScreenshotSourceDialog(
                     title = stringResource(R.string.imports_screenshot_source_share),
                     hint = stringResource(R.string.imports_screenshot_source_share_hint),
                     onClick = onShareToExternal,
+                )
+                SourceOption(
+                    title = stringResource(R.string.imports_screenshot_source_share_album),
+                    hint = stringResource(R.string.imports_screenshot_source_share_album_hint),
+                    onClick = onShareFromAlbum,
                 )
             }
         },

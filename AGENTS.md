@@ -13,20 +13,20 @@
 
 | 文档 | 作用 |
 | ---- | ---- |
-| [PRD v3.1](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**；所有实现必须可追溯到某一章 |
+| [PRD v3.2](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**；所有实现必须可追溯到某一章 |
 | [需求追踪矩阵](docs/需求追踪矩阵.md) | FR 编号 / 优先级 / 里程碑 / 验收方式 / 回归锁记录；条数以该文件为准 |
 | [统计口径 RULES](docs/RULES.md) | 实现期统计口径权威（PRD 第 6 章同步） |
 | [阶段二开发报告](docs/阶段二-开发报告.md) | 当前阶段范围、M1 出口验收与真机证据 |
-| [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.0** | **UI 设计规范**：中性白主题、token、组件（最多两层卡片）、5 槽导航、无障碍 |
+| [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.3** | **UI 设计规范**：中性白主题、token、组件（最多两层卡片）、5 槽导航、无障碍 |
 | [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token/组件清单、Preview/测试与使用指南 |
 
 - **禁止读取、参照、对比历史实现**（旧 web / android 仓库、`../coc-tool/`）：代码、类名、包结构、表结构、依赖、测试写法、构建与发布脚本全部不参照（PRD 1.3 / 1.4）。
-- 唯一例外是历史备份 ZIP 的迁移解析（PRD 第 10 章），当前阶段不涉及。
+- 唯一例外是历史备份 ZIP 的迁移解析（PRD 第 10 章），现已实现（见第 3 节）。
 - 需求追溯不到 PRD 的，**先补文档再写代码**；PRD 口径变更时，代码、`docs/RULES.md`、测试必须同批修改。
 
-## 3. 阶段与范围（阶段六 = M5：数据管理）
+## 3. 阶段与范围（当前：M6 原生能力 / M6-B 已完成）
 
-- **已实现（阶段一 + 阶段二 M1）**：工程骨架与基础架构；M1 2A 的 CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（筛选/空态/删除撤销）、详情（统计/成员表/改名/编辑进攻/身份纠正/空刀）、提示词；M1 2B 的 ZIP 备份导出/导入（四步匹配/幂等/冲突保留本机/采用备份）、导入前自动备份（5 份）、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航（首页/战争/成员/更多）、OCR 原图对照校验；**M6 第一批**：使用说明（唯一入口）、数据管理「本机占用」、月度报告 CSV + 系统分享、启动游戏（三渠道探测）、分享截图到外部 AI；**M6-B**：悬浮球（前台服务+悬浮窗+贴边）、滚动截屏（连续多张原图 + 列表区域估步长 + 重叠闭环校正，不拼长图）、截图图库（缩略图/全屏/删除）、「截图工具」独立页（悬浮球/无障碍/图库）；导入页「从截图图库选择」送云端识别（FileProvider）；全量 1409 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
+- **已实现（阶段一 + 阶段二 M1）**：工程骨架与基础架构；M1 2A 的 CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（筛选/空态/删除撤销）、详情（统计/成员表/改名/编辑进攻/身份纠正/空刀）、提示词；M1 2B 的 ZIP 备份导出/导入（四步匹配/幂等/冲突保留本机/采用备份）、导入前自动备份（5 份）、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航（首页/战争/成员/更多）、OCR 原图对照校验；**M6 第一批**：使用说明（唯一入口）、数据管理「本机占用」、月度报告 CSV + 系统分享、启动游戏（三渠道探测）、分享截图到外部 AI；**M6-B**：悬浮球（前台服务+悬浮窗+贴边）、滚动截屏（连续多张原图 + 列表区域估步长 + 重叠闭环校正，不拼长图）、截图图库（缩略图/全屏/删除）、「截图工具」独立页（悬浮球/无障碍/图库）；导入页「从截图图库选择」送云端识别（FileProvider）；全量 1469 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
 - **历史数据迁移**（PRD 第 10 章）已实现：读旧 formatVersion 3 备份，联赛轮次按创建时间重排、场内排名按行序重排、异常场整场跳过并先让用户确认。
 - **未实现（不得声称已有，也不得提前实现）**：本地离线 OCR（M4 原方案）。
 
@@ -35,10 +35,14 @@
 ```text
 app/src/main/java/com/cocwar/next/
 ├── app/            # Application / MainActivity / 导航图
-├── core/           # database（Room + 迁移）/ datastore（主题偏好）/ ui（主题组件）
-├── data/           # local(entity,dao) / mapper / repository（实现，事务在此）
-├── domain/         # model / repository（接口）/ rule / imports（导入）/ backup（备份行模型+编解码契约）
-└── feature/        # home / settings / imports / eventlist / eventdetail / backup
+├── core/           # database（Room + 迁移 + 约束触发器）/ datastore（主题偏好）/
+│                   # platform（启动游戏 / 系统分享 / 悬浮球 / 无障碍截屏 / 截图图库）/ ui（主题 + 公共组件）
+├── data/           # local(entity,dao) / cloud（M4）/ mapper / repository（实现，事务在此）
+├── domain/         # model / repository（接口）/ rule（纯规则）/ imports（导入）/ backup（备份）
+│                   # cloud（云端 OCR 契约）/ export（CSV 导出）/ guide（使用说明）/ identity / roster /
+│                   # capture（帧对比纯算法）/ storage（本机占用）
+└── feature/        # home / settings / imports(含 cloud) / eventlist / eventdetail / backup /
+                    # stats / season / roster(含 cloud) / identity / guide / cloudsettings / gallery
 ```
 
 - 分层：`feature(ui) → domain ← data`；UI → ViewModel → Repository → DAO。
@@ -48,7 +52,7 @@ app/src/main/java/com/cocwar/next/
 
 ## 5. UI 开发规范（强制）
 
-- **视觉基线 = UI-DESIGN-SPEC v2.0**：页面底微灰白 `background`、内容卡纯白 `surface`、主操作墨黑 `primary`、唯一强调色 `accent`（蓝）；**卡片最多两层**（`SectionCard` → `InsetContainer`，禁止 Card 套 Card）；底部导航固定 5 槽（中间是导入动作）。
+- **视觉基线 = UI-DESIGN-SPEC v2.3**：页面底微灰白 `background`、内容卡纯白 `surface`、主操作墨黑 `primary`、唯一强调色 `accent`（蓝）；**卡片最多两层**（`SectionCard` → `InsetContainer`，禁止 Card 套 Card）；底部导航固定 5 槽（中间是导入动作）。
 
 - 页面/组件只使用 Design Token：`MaterialTheme.colorScheme`、`LocalCocWarColors`、`MaterialTheme.typography`、`CocWarNumericStyles`、`LocalSpacing`、`LocalCocWarSizes`、`LocalCocWarShapes`；禁止硬编码颜色/字号/圆角/间距魔法数。
 - 优先复用 `core/ui/components/` 的公共组件（清单见 UI-DESIGN-SPEC §8：`AppTopBar` / `AppBottomBar` / `SectionCard` / `InsetContainer` / `SectionDivider` / 按钮 / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / 空加载错误三态 / `ConfirmDialog`）；新增组件需有复用价值，并补浅/深 Preview 与测试。

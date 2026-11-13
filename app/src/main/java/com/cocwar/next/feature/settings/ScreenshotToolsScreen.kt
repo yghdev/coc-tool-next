@@ -59,7 +59,7 @@ fun ScreenshotToolsScreen(
     val sizes = LocalCocWarSizes.current
 
     var overlayGranted by remember { mutableStateOf(FloatingBallController.canDrawOverlays(context)) }
-    var ballEnabled by remember { mutableStateOf(false) }
+    var ballEnabled by remember { mutableStateOf(FloatingBallController.isRunning(context)) }
     var captureEnabled by remember { mutableStateOf(isCaptureServiceEnabled(context)) }
     var captureTestResult by remember { mutableStateOf<String?>(null) }
 
@@ -71,6 +71,7 @@ fun ScreenshotToolsScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 overlayGranted = FloatingBallController.canDrawOverlays(context)
                 captureEnabled = isCaptureServiceEnabled(context)
+                ballEnabled = FloatingBallController.isRunning(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

@@ -4,8 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.platform.capture.ScreenshotEntry
 import com.cocwar.next.core.ui.theme.CocWarToolTheme
@@ -56,7 +58,27 @@ class ScreenshotGalleryTest {
         setContent(ScreenshotGalleryUiState(entries = ENTRIES, loading = false))
 
         composeRule.onNodeWithText("截图图库（2 张）").assertIsDisplayed()
-        composeRule.onNodeWithText("2026-11-05 21:32").assertExists()
+        // 组头 + 缩略图信息各一次
+        composeRule.onAllNodesWithText("2026-11-05 21:32").assertCountEquals(2)
+    }
+
+    @Test
+    fun `one scroll capture is shown as a single group`() {
+        val batch = (1..3).map {
+            ScreenshotEntry("shot_900_0$it.jpg", 1_793_885_520_000L, 1024)
+        }
+        setContent(ScreenshotGalleryUiState(entries = batch, loading = false))
+
+        // 一个组头 + 三张缩略图，而不是三条互不相关的记录
+        composeRule.onNodeWithText("连续截屏 · 共 3 张").assertIsDisplayed()
+        composeRule.onAllNodesWithContentDescriptionDelete().assertCountEquals(3)
+    }
+
+    @Test
+    fun `legacy single screenshot is labelled as single`() {
+        setContent(ScreenshotGalleryUiState(entries = ENTRIES, loading = false))
+
+        composeRule.onAllNodesWithText("单张截图").assertCountEquals(2)
     }
 
     @Test

@@ -18,13 +18,13 @@
 
 ## UI 设计系统（Compose · 2026-11 建立）
 
-依据 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.0（中性白 · 大厂风）**，已建立可复用的 Compose Design System（2026-11 从 v1.0 绿色纸感整体换向，见 [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md)）：
+依据 [UI-DESIGN-SPEC](docs/UI-DESIGN-SPEC.md) **v2.3（中性白 · 大厂风）**，已建立可复用的 Compose Design System（2026-11 从 v1.0 绿色纸感整体换向，见 [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md)）：
 
 - **视觉基线**：页面底微灰白 `#F2F3F5`、内容卡纯白、主操作墨黑、全站唯一强调色蓝 `#2563EB`；**卡片最多两层**（`SectionCard` → `InsetContainer`）
 - **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色（accent/success/warning/error/info/star）、统一 Typography（含字距与等宽数字）、胶囊按钮 + 16dp 卡片圆角、4dp 间距与尺寸 Token
 - **公共组件**：`AppTopBar` / `AppBottomBar`（5 槽，中心是导入动作）/ `SectionCard` / `InsetContainer` / `SectionDivider` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
 - **Preview**：33 个浅/深色 Preview + 320/411/800dp 组件总览
-- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 1440）
+- **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 1469）
 
 | 组件画廊（浅色） | 组件画廊（深色） |
 |---|---|
@@ -34,9 +34,9 @@
 
 ## 当前阶段
 
-**阶段七：M6 原生能力（第一批已完成）**，详见 [M6 开发报告](docs/阶段七-M6-原生能力-开发报告.md)。新增使用说明（唯一入口，内容在 domain 层）、数据管理「本机占用」（数据库/备份/截图 + 明确截图不在备份内）、统计页月度报告 CSV 与系统分享、启动游戏（三渠道包名探测）、分享截图到外部 AI。悬浮球 / 无障碍滚动截屏 / 截图图库需先做系统能力 Spike，待真机验证后单独实现。
+**阶段七：M6 原生能力（第一批已完成）**，详见 [M6 开发报告](docs/阶段七-M6-原生能力-开发报告.md)。新增使用说明（唯一入口，内容在 domain 层）、数据管理「本机占用」（数据库/备份/截图 + 明确截图不在备份内）、统计页月度报告 CSV 与系统分享、启动游戏（三渠道包名探测）、分享截图到外部 AI。M6-B 的悬浮球 / 无障碍滚动截屏 / 截图图库 / 「截图工具」页已完成系统能力 Spike 并实现（见下方「游戏内截屏（M6-B）」）。
 
-**阶段六：M5 数据管理（已完成）**，详见 [M5 开发报告](docs/阶段六-M5-数据管理-开发报告.md)。新增单场 CSV 导出（剪贴板）、全量 11 列 CSV 导出（SAF/Excel/BOM）、14 天备份提醒（逻辑指纹判断）；备份 ZIP 仍是唯一后路。历史迁移（P2 一次性）与月度报告/存储信息（M6）未做。
+**阶段六：M5 数据管理（已完成）**，详见 [M5 开发报告](docs/阶段六-M5-数据管理-开发报告.md)。新增单场 CSV 导出（剪贴板）、全量 11 列 CSV 导出（SAF/Excel/BOM）、14 天备份提醒（逻辑指纹判断）；备份 ZIP 仍是唯一后路。历史迁移（P2 一次性）已实现（读旧 formatVersion 3 备份）；月度报告与存储信息已在 M6 第一批实现。
 
 **阶段五：M4 云端 OCR（已完成）**，依据用户确认的云方案与 [M4 开发报告](docs/阶段五-M4-云端OCR-开发报告.md)。新增**可选**云端截图识别：多供应商（OpenAI Chat / OpenAI Responses / Anthropic）、模型能力自动发现/兜底/手动覆盖、DeepSeek 思考强度、用户可编辑提示词、自动裁剪开关、加密 Key、隐私确认；识别结果转 CSV 复用既有预览/身份/保存。默认仍离线，云端只在用户主动操作时联网。
 
@@ -81,7 +81,7 @@
   - 截图存应用私有目录（JPEG），设置 → 截图工具 → 「截图图库」可看缩略图/全屏/删除；
   - 导入页「用截图导入」→ 选来源（截图图库 / 系统相册 / 分享给外部 AI）→ 送云端识别（FileProvider 授权，不需要相册权限）；
   - 无障碍服务需用户手动开启，更新 App 后系统会关闭，需要重新开启。
-- **UI 规范**（`docs/UI-DESIGN-SPEC.md` v2.0）：
+- **UI 规范**（`docs/UI-DESIGN-SPEC.md` v2.3）：
   - 全部页面复用 `AppTopBar` / `PrimaryButton` / `SecondaryButton` / `LoadingState` / `EmptyState` 等公共组件；
   - 颜色/字号/圆角/间距只取 Token；`DesignTokenGuardTest` 每次单测扫描 feature 层，禁止硬编码回潮；
   - 页面边距统一 `pageHorizontalPadding()`；星数统一 `StarRating`；统计数字等宽。
@@ -90,7 +90,7 @@
   - 数据管理页「导出 CSV（全部）」→ SAF 保存 UTF-8 BOM 文件，Excel 可直接打开；
   - 14 天备份提醒：从未导出/距上次导出 >14 天且数据指纹变化时黄条提示；
   - CSV 是给人/Excel 的导出，不承诺导回；备份 ZIP 仍是唯一恢复后路。
-- **测试与 CI**：全量 **1440** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
+- **测试与 CI**：全量 **1469** 个单测（JVM + Robolectric + Compose 渲染）；GitHub Actions（构建 + 单测）
 
 ### 未实现（后续里程碑）
 
@@ -180,7 +180,7 @@ Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 
 | 文档                                                     | 内容                                              |
 | -------------------------------------------------------- | ------------------------------------------------- |
-| [PRD v3.1](docs/PRD-COC-战报工具-Android重写.md)         | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [PRD v3.2](docs/PRD-COC-战报工具-Android重写.md)         | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
 | [需求追踪矩阵](docs/需求追踪矩阵.md)                     | 67 条需求的优先级、里程碑、验收方式与回归锁       |
 | [统计口径 RULES](docs/RULES.md)                          | PRD 第 6 章同步，实现期唯一口径权威               |
 | [阶段一实施计划](docs/阶段一-实施计划.md)                | 当前阶段范围、目录规划与验收映射                  |

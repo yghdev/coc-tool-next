@@ -13,9 +13,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * 否则统计会带着错但「看起来正常」）。因此这里用 SQLite 的
  * `BEFORE INSERT` / `BEFORE UPDATE` 触发器 + `RAISE(ABORT)` 等价实现表级 CHECK。
  *
- * 触发器在数据库打开时通过 [callback] 的 `onOpen` 幂等创建
- * （`CREATE TRIGGER IF NOT EXISTS`）。它们不进入 Room 导出的 schema JSON，
- * 也不参与 schema 版本比对，因此不影响迁移与 `MigrationTestHelper`。
+ * 触发器有**两个**创建入口，共用同一份 SQL（[ALL_TRIGGER_STATEMENTS]）：
+ * 1. [DatabaseMigrations.MIGRATION_1_2]：迁移结束时显式 `execSQL`，保证迁移出来的库同样带约束；
+ * 2. [callback] 的 `onOpen`：每次打开幂等补齐，兜住新装库（v2 fresh create）与其它路径。
+ *
+ * 语句全部是 `CREATE TRIGGER IF NOT EXISTS`，两个入口重复执行不会冲突。
+ * 它们不进入 Room 导出的 schema JSON，也不参与 schema 版本比对。
  */
 object DatabaseConstraints {
 

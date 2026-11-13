@@ -23,9 +23,9 @@ import org.robolectric.annotation.Config
 class ScrollWindowPlannerTest {
 
     @Test
-    fun `scroll distance keeps a quarter overlap`() {
-        // 列表高 1000 → 滑 750，留下 25% 重叠
-        assertEquals(750, ScrollWindowPlanner.scrollDistancePx(1000))
+    fun `scroll distance keeps a large overlap`() {
+        // 列表高 1000，目标重叠 45% → 滑 550，只留 45% 重叠（宁可多截一屏，也不漏行）
+        assertEquals(550, ScrollWindowPlanner.scrollDistancePx(1000))
     }
 
     @Test

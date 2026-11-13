@@ -64,7 +64,8 @@ class BackupRepositoryImpl @Inject constructor(
      * 只做「读库 + 规范化 hash」：**不写文件、不记录导出、不更新 lastExport**，
      * 因此调用它不会污染备份提醒的「上次导出」状态；空库也返回稳定 hash。
      */
-    override suspend fun currentLogicalHash(): String = BackupLogicalHash.compute(loadContentRows())
+    override suspend fun currentLogicalHash(): String =
+        inConsistentSnapshot { content -> BackupLogicalHash.compute(content) }
 
     /** 导出四文件 ZIP（PRD 7.1 / FR-8.1）；行序按主键升序，同内容两次导出 hash 相同。 */
     override suspend fun exportBackup(output: OutputStream, appVersion: String): BackupExportResult {
@@ -162,7 +163,7 @@ class BackupRepositoryImpl @Inject constructor(
         )
     }
 
-    /** 读取三表行模型：导出与「当前指纹」共用，保证两者是同一份业务内容。 */
+    /** 读取三表行模型：导出与「当前指纹」共用，保证两者是同一份业务内容（调用方必须在事务里）。 */
     private suspend fun loadContentRows(): BackupContent = BackupSnapshotMapper.toContent(
         events = warEventDao.getAllOrdered(),
         members = memberDao.getAllOrdered(),
@@ -171,20 +172,33 @@ class BackupRepositoryImpl @Inject constructor(
         roster = rosterDao.getAllOrdered(),
     )
 
+    /**
+     * 在**一个** Room 事务里读完 5 张表并组装成不可变快照（PRD 7.7 / FR-8.6）。
+     *
+     * 为什么必须在一个事务里：5 次独立查询之间可能插进并发写入，导出的 ZIP 就会出现
+     * 「行是旧的、meta.counts / logicalHash 是新的」这种自相矛盾内容 —— 而 ZIP 备份是
+     * 本产品唯一的数据后路，hash 对不上等于后路不可验证。`androidx.room.withTransaction`
+     * 把整段读放在同一连接的事务里执行，拿到的是同一个快照。
+     *
+     * 事务里**只做查询与内存组装**：ZIP 压缩与写盘由调用方在事务外完成，避免长事务锁库。
+     */
+    private suspend fun <T> inConsistentSnapshot(block: suspend (BackupContent) -> T): T =
+        database.withTransaction { block(loadContentRows()) }
+
     /** 构造导出内容：三表行模型 + meta（counts / logicalHash，PRD 7.3 / 7.7）。 */
-    private suspend fun buildExportContent(appVersion: String): BackupContent {
-        val base = loadContentRows()
-        val meta = BackupMeta(
-            formatVersion = CURRENT_BACKUP_FORMAT_VERSION,
-            app = BACKUP_APP_ID,
-            appVersion = appVersion,
-            exportedAt = clock(),
-            counts = base.counts,
-            logicalHash = BackupLogicalHash.compute(base),
-        )
-        // 空库（0 场）也允许导出：四文件只有表头（PRD 7.1）；导入侧由 Reader 拒绝空 events。
-        return base.copy(meta = meta)
-    }
+    private suspend fun buildExportContent(appVersion: String): BackupContent =
+        inConsistentSnapshot { base ->
+            val meta = BackupMeta(
+                formatVersion = CURRENT_BACKUP_FORMAT_VERSION,
+                app = BACKUP_APP_ID,
+                appVersion = appVersion,
+                exportedAt = clock(),
+                counts = base.counts,
+                logicalHash = BackupLogicalHash.compute(base),
+            )
+            // 空库（0 场）也允许导出：四文件只有表头（PRD 7.1）；导入侧由 Reader 拒绝空 events。
+            base.copy(meta = meta)
+        }
 
     private fun newMatcher(): BackupImportMatcher = BackupImportMatcher(
         warEventDao = warEventDao,

@@ -2,13 +2,8 @@ package com.cocwar.next.feature.imports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cocwar.next.domain.imports.parse.CsvImportParser
-import com.cocwar.next.domain.imports.ImportIssueSeverity
-import com.cocwar.next.domain.imports.identity.ImportIdentityMatcher
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarType
-import com.cocwar.next.domain.rule.identity.PlayerNameDisambiguator
-import com.cocwar.next.domain.rule.naming.WarNaming
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
@@ -23,14 +18,13 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
  * 导入页 ViewModel（PRD FR-1.1 / 1.2–1.10 / 9.1–9.3）。
  *
  * 职责只有三件事：
- * 1. 通道 → [CsvImportParser] 解析，失败不产出半份数据；
+ * 1. 通道 → [CsvImportParser][ImportPreviewBuilder] 解析，失败不产出半份数据；
  * 2. 解析成功 → 消歧 + 身份匹配（三档闸门）+ 默认选择；
  * 3. 保存 → 折叠成 [com.cocwar.next.domain.imports.ImportCommitRequest]，
  *    交给 [WarImportRepository.commitImport] 一次事务落库（按钮防重）。
@@ -60,6 +54,13 @@ class ImportViewModel @Inject constructor(
         currentType = { _state.value.type },
     )
     val prompt: StateFlow<ImportPromptUi?> = promptController.state
+
+    /** 解析 + 消歧 + 身份匹配 + 预览装配；只读，不写库。 */
+    private val previewBuilder = ImportPreviewBuilder(
+        memberRepository = memberRepository,
+        warEventRepository = warEventRepository,
+        warImportRepository = warImportRepository,
+    )
 
     /** FR-1.7 查重协作者：持有确认状态，保存链路只与它交互。 */
     private val duplicateGuard = ImportDuplicateGuard(
@@ -186,47 +187,15 @@ class ImportViewModel @Inject constructor(
 
     private suspend fun parseAndBuildPreview(text: String, type: WarType, previous: ImportPreviewData?) {
         val createdAt = previous?.draft?.createdAt ?: clock()
-        val result = CsvImportParser.parse(text, type, createdAt)
-        val draft = result.draft
-        if (draft == null) {
-            val messages = result.issues
-                .filter { it.severity == ImportIssueSeverity.ERROR }
-                .map { it.message }
-            _state.value = ImportUiState.Editing(type, text, failure = ImportFailure.Parse(messages))
-            return
+        when (val outcome = previewBuilder.build(text, type, previous, createdAt)) {
+            is ImportPreviewBuilder.Outcome.Failed ->
+                _state.value = ImportUiState.Editing(type, text, failure = ImportFailure.Parse(outcome.messages))
+
+            is ImportPreviewBuilder.Outcome.Ready -> {
+                duplicateGuard.reset()
+                _state.value = ImportUiState.Preview(type = type, csvText = text, data = outcome.data)
+            }
         }
-
-        val rawNames = draft.rows.map { it.rawName }
-        val playerNames = PlayerNameDisambiguator.disambiguate(rawNames)
-        val candidates = memberRepository.getIdentityCandidates()
-        val matches = ImportIdentityMatcher.match(rawNames, candidates)
-        val rows = ImportPreviewAssembler.buildRows(draft, playerNames, matches, previous)
-
-        val month = MonthWindow.yearMonthOf(createdAt)
-        val leagueCount = if (type == WarType.LEAGUE) {
-            warImportRepository.countLeagueEventsInMonth(createdAt)
-        } else {
-            0
-        }
-        val existingNames = warEventRepository
-            .observeEventsInMonth(month.year, month.month)
-            .first()
-            .map { it.name }
-
-        duplicateGuard.reset()
-        _state.value = ImportUiState.Preview(
-            type = type,
-            csvText = text,
-            data = ImportPreviewData(
-                draft = draft,
-                rows = rows,
-                candidates = candidates,
-                warnings = (draft.warnings + result.warnings.map { it.message }).distinct(),
-                unclearCount = draft.unclearCellCount,
-                leagueFull = type == WarType.LEAGUE && leagueCount >= WarNaming.LEAGUE_MAX_SEQUENCE,
-                nextNameHint = ImportPreviewAssembler.nextNameHint(type, month, existingNames, leagueCount),
-            ),
-        )
     }
 
     // ------------------------------------------------------------------
@@ -392,6 +361,14 @@ class ImportViewModel @Inject constructor(
     fun onDismissPrompt() {
         promptController.dismiss()
     }
+
+    /**
+     * 取战报/花名册提示词文本（不弹层），供「分享截图给外部 AI」自动注入。
+     *
+     * 名单读取失败时返回 null：分享仍然继续，只是不带提示词，不阻断主流程。
+     */
+    suspend fun buildPromptText(kind: PromptKind): String? =
+        runCatching { promptController.text(kind) }.getOrNull()
 
     private fun leagueFullFailure(createdAt: Long): ImportFailure.LeagueMonthFull {
         val month = MonthWindow.yearMonthOf(createdAt)
