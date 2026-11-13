@@ -122,7 +122,7 @@
 | 项              | 要求                                                      |
 | --------------- | --------------------------------------------------------- |
 | JDK             | **21**（Temurin 21 验证通过）                             |
-| Android SDK     | **Platform 35** / Build-Tools 35.0.0（compileSdk 35）     |
+| Android SDK     | **Platform 35**（compileSdk 35）+ Build-Tools 35.x（AGP 默认，未 pin） |
 | 最低运行版本    | Android 11（API 30，minSdk 30）                           |
 | Gradle          | **Wrapper 8.11.1**（随仓库提供，无需本机安装）             |
 | 构建入口        | WSL / Linux：`scripts/gradlew.sh`（bash + flock）；Windows：`scripts/gradlew.ps1`（PowerShell 7+，独占锁文件） |
@@ -237,4 +237,4 @@ scripts/gradlew.sh :app:assembleRelease
 
 ## 版本
 
-`0.10.2`（M6 原生能力 + 可选云端 OCR + UI v2.0）
+`0.10.2`（M6 原生能力 / M6-B + 可选云端 OCR + UI v2.3）—— 安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
