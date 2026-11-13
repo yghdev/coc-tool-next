@@ -1,8 +1,8 @@
-# COC 战报工具（Android · 纯本地）
+# COC 战报工具（Android · 默认离线）
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；默认不联网、无账号、无多部落、无云同步。云端 OCR 是可选功能：仅在你主动配置 API Key 并确认上传截图时使用。
 
-当前版本：**0.10.2**（schema v2；可选云端 OCR；M5 数据管理；底部导航 + OCR 原图对照）。
+当前版本：**0.10.2**（schema v2；可选云端 OCR；M5 数据管理；M6 原生能力 / M6-B 游戏内截屏）。**首个签名发行版**已发布，见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
 
 ## 下载安装（发行版）
 
@@ -14,17 +14,23 @@
 
 版本内容与校验方式见 [v0.10.2 发行说明](docs/发行说明-v0.10.2.md)。
 
-## 运行截图（真机 Android 15）
+## 运行截图（v0.10.2 release 包 · Android 15 / API 35）
 
-| 统计总览 | 成员数据 | 联赛赛季 | 重复导入提示 |
+以下截图取自 **v0.10.2 签名 release 包**（R8 压缩后的 `app-release.apk`）的实际运行界面，示例数据由样例 CSV 导入。
+
+| 首页 | 战报列表（联赛筛选 / 赛季入口） | 统计总览 | 联赛赛季 |
 |---|---|---|---|
-| ![统计总览](docs/screenshots/m2-stats-overview-light.png) | ![成员数据](docs/screenshots/m2-stats-members-light.png) | ![联赛赛季](docs/screenshots/m2-season-light.png) | ![重复导入](docs/screenshots/m2-duplicate-import-dialog.png) |
+| ![首页](docs/screenshots/v0102-home.png) | ![战报列表](docs/screenshots/v0102-wars-league.png) | ![统计总览](docs/screenshots/v0102-stats-overview.png) | ![联赛赛季](docs/screenshots/v0102-season.png) |
 
-| 花名册 | 成员身份管理 | 改名/合并操作 | 移出撤销 |
+| 详情 · 成员表 | 花名册 | 成员身份 | 重复导入提示 |
 |---|---|---|---|
-| ![花名册](docs/screenshots/m3-roster-list-light.png) | ![身份管理](docs/screenshots/m3-identity-members.png) | ![操作记录](docs/screenshots/m3-identity-operations.png) | ![移出撤销](docs/screenshots/m3-roster-remove-undo.png) |
+| ![详情成员表](docs/screenshots/v0102-detail-members.png) | ![花名册](docs/screenshots/v0102-roster.png) | ![成员身份](docs/screenshots/v0102-identity.png) | ![重复导入提示](docs/screenshots/v0102-import-duplicate.png) |
 
-已在 vivo V2270A（Android 15 / API 35）完成安装、首页渲染、浅色/深色/跟随系统切换与强杀后主题持久化验证。完整证据见 [阶段一开发报告](docs/阶段一-开发报告.md)。
+| 首页（深色） | 统计总览（深色） |
+|---|---|
+| ![首页深色](docs/screenshots/v0102-home-dark.png) | ![统计总览深色](docs/screenshots/v0102-stats-overview-dark.png) |
+
+阶段一的真机证据（vivo V2270A / Android 15：安装、首页渲染、浅色/深色/跟随系统切换、强杀后主题持久化）见[阶段一开发报告](docs/阶段一-开发报告.md)。
 
 ## UI 设计系统（Compose · 2026-11 建立）
 
@@ -33,24 +39,26 @@
 - **视觉基线**：页面底微灰白 `#F2F3F5`、内容卡纯白、主操作墨黑、全站唯一强调色蓝 `#2563EB`；**卡片最多两层**（`SectionCard` → `InsetContainer`）
 - **Design Token**：浅/深两套 Material 3 ColorScheme + 扩展语义色（accent/success/warning/error/info/star）、统一 Typography（含字距与等宽数字）、胶囊按钮 + 16dp 卡片圆角、4dp 间距与尺寸 Token
 - **公共组件**：`AppTopBar` / `AppBottomBar`（5 槽，中心是导入动作）/ `SectionCard` / `InsetContainer` / `SectionDivider` / `PrimaryButton` / `SecondaryButton` / `StatusChip` / `SectionHeader` / `StatItem` / `StarRating` / `EmptyState` / `LoadingState` / `ErrorState` / `ConfirmDialog`
-- **Preview**：33 个浅/深色 Preview + 320/411/800dp 组件总览
+- **Preview**：40 处 `@Preview`（组件浅/深各一 + 320/411/800dp 组件总览）
 - **测试**：组件/交互/多宽度 Robolectric 测试 + WCAG 对比度断言（Design System 新增 34 项，当前全量 1469）
 
 | 组件画廊（浅色） | 组件画廊（深色） |
 |---|---|
-| ![组件画廊浅色](docs/screenshots/ui-ds-gallery-light.png) | ![组件画廊深色](docs/screenshots/ui-ds-gallery-dark.png) |
+| ![组件画廊浅色](docs/screenshots/v0102-ds-gallery-light.png) | ![组件画廊深色](docs/screenshots/v0102-ds-gallery-dark.png) |
+
+> 画廊是 debug-only 自检入口（`DesignSystemGalleryActivity`，不进入 release）；上图按 v0.10.2 代码于 2026-11-13 重新采集，v2.0 换向当次的历史验收截图仍保留在 [Design System 验收报告](docs/UI-Design-System-验收报告.md)。
 
 后续所有业务页面必须基于该设计系统开发，详见 [UI Design System 验收报告](docs/UI-Design-System-验收报告.md)。真机自检入口（仅 debug）：`DesignSystemGalleryActivity`。
 
 ## 当前阶段
 
-**阶段七：M6 原生能力（第一批已完成）**，详见 [M6 开发报告](docs/阶段七-M6-原生能力-开发报告.md)。新增使用说明（唯一入口，内容在 domain 层）、数据管理「本机占用」（数据库/备份/截图 + 明确截图不在备份内）、统计页月度报告 CSV 与系统分享、启动游戏（三渠道包名探测）、分享截图到外部 AI。M6-B 的悬浮球 / 无障碍滚动截屏 / 截图图库 / 「截图工具」页已完成系统能力 Spike 并实现（见下方「游戏内截屏（M6-B）」）。
+**阶段七：M6 原生能力 / M6-B（已完成，v0.10.2 即本阶段的发行版）**，详见 [M6 开发报告](docs/阶段七-M6-原生能力-开发报告.md)。新增使用说明（唯一入口，内容在 domain 层）、数据管理「本机占用」（数据库/备份/截图 + 明确截图不在备份内）、统计页月度报告 CSV 与系统分享、启动游戏（三渠道包名探测）、分享截图到外部 AI。M6-B 的悬浮球 / 无障碍滚动截屏 / 截图图库 / 「截图工具」页已完成系统能力 Spike 并实现（见下方「游戏内截屏（M6-B）」）。
 
 **阶段六：M5 数据管理（已完成）**，详见 [M5 开发报告](docs/阶段六-M5-数据管理-开发报告.md)。新增单场 CSV 导出（剪贴板）、全量 11 列 CSV 导出（SAF/Excel/BOM）、14 天备份提醒（逻辑指纹判断）；备份 ZIP 仍是唯一后路。历史迁移（P2 一次性）已实现（读旧 formatVersion 3 备份）；月度报告与存储信息已在 M6 第一批实现。
 
 **阶段五：M4 云端 OCR（已完成）**，依据用户确认的云方案与 [M4 开发报告](docs/阶段五-M4-云端OCR-开发报告.md)。新增**可选**云端截图识别：多供应商（OpenAI Chat / OpenAI Responses / Anthropic）、模型能力自动发现/兜底/手动覆盖、DeepSeek 思考强度、用户可编辑提示词、自动裁剪开关、加密 Key、隐私确认；识别结果转 CSV 复用既有预览/身份/保存。默认仍离线，云端只在用户主动操作时联网。
 
-### 已实现（阶段一）
+### 已实现（阶段一 ~ 阶段七）
 
 - **工程骨架**：Gradle KTS 单 module + Version Catalog + Gradle Wrapper 8.11.1，JDK 21 / compileSdk 35 / minSdk 30
 - **基础架构**：Hilt DI、Repository 接口（domain）与实现（data）、Room 事务写入
@@ -82,7 +90,7 @@
   - 花名册批量更新页同样支持截图云识别 → roster CSV → 四类差异预览 → 应用前自动备份；
   - **默认离线**：仅用户显式使用云端时发起 HTTPS；截图会离开设备，费用由用户 Key 承担。
 - **导航与 OCR 校验**（UI-DESIGN-SPEC 6.1 / 7.7）：
-  - 底部导航「首页 / 战争 / 成员 / 更多」，一级页面无返回箭头，切换保留各 tab 状态；导入入口固定在首页与列表顶部；
+  - 底部导航 5 槽「首页 / 战报 / 导入 / 成员 / 更多」（中心为导入动作），一级页面无返回箭头，切换保留各 tab 状态；导入入口固定在首页「导入战报」、列表顶栏「+」与底栏中心；
   - OCR 识别后预览页可查看原图（缩略图 → 全屏、上一张/下一张），逐行核对识别结果；「看不清」单元格照常高亮提示。
 - **游戏内截屏（M6-B）**：
   - 悬浮球（前台服务 + 悬浮窗，可拖动贴边）：单击启动游戏、长按**滚动截屏**；
@@ -105,7 +113,7 @@
 ### 未实现（后续里程碑）
 
 - 本地离线 OCR（随包/用户导入模型，M4 原方案；云端为替代）
-- 花名册 / OpenAI Responses / Anthropic 真机冒烟、Anthropic thinking（后续）
+- OpenAI Responses / Anthropic 真机冒烟（需自备 Key；当前真机只验证了 DeepSeek）、Anthropic 思考强度（第一版未支持）
 
 > 默认离线；云端 OCR 是可选通道，需用户自行配置 Key 并确认上传。没有本地离线 OCR（选型失败）。
 
@@ -147,39 +155,53 @@ pwsh -NoProfile -File scripts\gradlew.ps1 :app:testDebugUnitTest
 
 Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 
+### Release 包（签名，交付用）
+
+```powershell
+# Windows
+pwsh -NoProfile -File scripts\gradlew.ps1 :app:assembleRelease
+```
+
+```bash
+# WSL / Linux
+scripts/gradlew.sh :app:assembleRelease
+```
+
+- 输出：`app/build/outputs/apk/release/app-release.apk`（R8 + 资源压缩，约 4.5 MB）；
+- 签名：读取仓库根 `keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`，**不入库**，见 `.gitignore`）；该文件不存在时不签名，CI 不会因此失败；
+- 混淆映射：`app/build/outputs/mapping/release/mapping.txt`（不入库，排查崩溃时对照）；
+- 安装验证：`adb install -r app/build/outputs/apk/release/app-release.apk`。
+
 ## 目录结构
 
 ```text
 .
 ├── app/
-│   ├── build.gradle.kts
+│   ├── build.gradle.kts                    # 单 module 构建；release 签名读仓库根 keystore.properties
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/cocwar/next/
 │       │   │   ├── app/                    # Application / MainActivity / 导航图
 │       │   │   ├── core/
-│       │   │   │   ├── database/           # WarToolDatabase / 迁移 / 约束 / DI
+│       │   │   │   ├── database/           # WarToolDatabase / 迁移 / 约束触发器 / DI
 │       │   │   │   ├── datastore/          # 主题偏好（Preferences DataStore）
-│       │   │   │   └── ui/                 # 主题 / 颜色 / 字体 / 基础组件
-│       │   │   ├── data/
-│       │   │   │   ├── local/              # Room Entity 与 DAO
-│       │   │   │   ├── mapper/             # Entity ↔ Domain
-│       │   │   │   └── repository/         # Repository 实现（事务在此）
-│       │   │   ├── domain/
-│       │   │   │   ├── model/              # 纯 Kotlin 领域模型
-│       │   │   │   ├── repository/         # Repository 接口
-│       │   │   │   └── rule/               # 纯函数业务规则
-│       │   │   └── feature/
-│       │   │       ├── home/               # 首页
-│       │   │       └── settings/           # 设置页
+│       │   │   │   ├── platform/           # 启动游戏 / 系统分享 / 悬浮球 / 无障碍截屏
+│       │   │   │   └── ui/                 # 主题 / ColorScheme / Token / 公共组件
+│       │   │   ├── data/                   # local(Room) / cloud(云端 OCR) / mapper / repository / storage
+│       │   │   ├── domain/                 # 纯 Kotlin：model / repository / rule / imports / backup / cloud
+│       │   │   │                           #   export / guide / identity / roster / capture / storage / usecase
+│       │   │   └── feature/                # home / eventlist / eventdetail / imports / stats / season
+│       │   │                               #   roster / identity / backup / settings / cloudsettings / guide / gallery
+│       │   ├── debug/                      # 设计系统画廊（DesignSystemGalleryActivity，仅 debug）
 │       │   ├── res/                        # 资源（主题 / 字符串 / 图标）
 │       │   └── AndroidManifest.xml         # 默认离线；INTERNET 仅用于可选云端 OCR
-│       └── test/                           # JVM 单测 + Robolectric（含 5 表约束 / 迁移 / 事务测试）
+│       └── test/                           # 1469 个 JVM 单测（含 5 表约束 / 迁移 / 事务 / Compose 渲染）
 ├── app/schemas/                            # 导出的 Room schema（入库，供迁移测试）
-├── docs/                                   # PRD、需求追踪矩阵、RULES、实施计划
+├── docs/                                   # PRD / 需求追踪矩阵 / RULES / 阶段报告 / 发行说明 / 运行截图
 ├── gradle/                                 # Version Catalog 与 Wrapper
 ├── scripts/gradlew.sh                      # WSL / Linux 统一构建入口（固定工具链 + flock 串行化）
 ├── scripts/gradlew.ps1                     # Windows 统一构建入口（固定工具链 + 独占锁文件串行化）
+├── scripts/ocr/                            # 云端 OCR 评测脚本
 ├── .github/workflows/android.yml           # CI：assembleDebug + testDebugUnitTest
 ├── build.gradle.kts / settings.gradle.kts
 ├── CLAUDE.md / AGENTS.md                   # AI 协作入口
@@ -188,15 +210,23 @@ Debug APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
 
 ## 文档索引
 
-| 文档                                                     | 内容                                              |
-| -------------------------------------------------------- | ------------------------------------------------- |
-| [PRD v3.2](docs/PRD-COC-战报工具-Android重写.md)         | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
-| [需求追踪矩阵](docs/需求追踪矩阵.md)                     | 67 条需求的优先级、里程碑、验收方式与回归锁       |
-| [统计口径 RULES](docs/RULES.md)                          | PRD 第 6 章同步，实现期唯一口径权威               |
-| [阶段一实施计划](docs/阶段一-实施计划.md)                | 当前阶段范围、目录规划与验收映射                  |
-| [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md)            | 中性白换向：token/组件/逐页改造与验证证据         |
-| [移动端 UI 研究](docs/research/mobile-ui/README.md)      | HIG / Material 3 / 极简 App 调研与可借鉴准则      |
-| [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md)          | AI 编码工具入口（唯一需求来源与硬性红线）         |
+| 文档 | 内容 |
+| --- | --- |
+| [PRD v3.2](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [需求追踪矩阵](docs/需求追踪矩阵.md) | 67 条需求的优先级、里程碑、验收方式与回归锁 |
+| [统计口径 RULES](docs/RULES.md) | PRD 第 6 章同步，实现期唯一口径权威 |
+| [UI-DESIGN-SPEC v2.3](docs/UI-DESIGN-SPEC.md) | UI 设计规范：Token / 组件 / 5 槽导航 / 无障碍 |
+| [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token 与组件清单、Preview/测试与使用指南 |
+| [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md) | 中性白换向：token/组件/逐页改造与验证证据 |
+| [阶段一实施计划](docs/阶段一-实施计划.md) / [阶段一开发报告](docs/阶段一-开发报告.md) | 工程骨架 / 主题 / Room 的落地与真机证据 |
+| [M1 报告](docs/阶段二-开发报告.md) / [M2 报告](docs/阶段三-M2-开发报告.md) | 导入·列表·详情·备份；统计三视图与联赛赛季 |
+| [M3 报告](docs/阶段四-M3-开发报告.md) / [M4 报告](docs/阶段五-M4-云端OCR-开发报告.md) | 花名册与身份管理；可选云端 OCR |
+| [M5 报告](docs/阶段六-M5-数据管理-开发报告.md) / [M6 报告](docs/阶段七-M6-原生能力-开发报告.md) | CSV 导出与备份提醒；使用说明·月度报告·启动游戏·截图工具 |
+| [M6-B 系统能力 Spike](docs/M6-B-系统能力Spike.md) | 悬浮球 / 无障碍截屏 / 滚动截屏的可行性实测 |
+| [M4 云端评测](docs/M4-DeepSeek-官方API-评测.md) · [Qwen-VL](docs/M4-Qwen-VL-评测.md) · [OCR 选型](docs/M4-OCR-选型验证.md) | 模型与方案对比数据 |
+| [v0.10.2 发行说明](docs/发行说明-v0.10.2.md) | 首个发行版：安装、功能、隐私、已知限制、校验 |
+| [移动端 UI 研究](docs/research/mobile-ui/README.md) | HIG / Material 3 / 极简 App 调研与可借鉴准则 |
+| [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 编码工具入口（唯一需求来源与硬性红线） |
 
 ## 默认离线声明
 

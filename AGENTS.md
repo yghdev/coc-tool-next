@@ -26,7 +26,7 @@
 
 ## 3. 阶段与范围（当前：M6 原生能力 / M6-B 已完成）
 
-- **已实现（阶段一 + 阶段二 M1）**：工程骨架与基础架构；M1 2A 的 CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（筛选/空态/删除撤销）、详情（统计/成员表/改名/编辑进攻/身份纠正/空刀）、提示词；M1 2B 的 ZIP 备份导出/导入（四步匹配/幂等/冲突保留本机/采用备份）、导入前自动备份（5 份）、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航（首页/战争/成员/更多）、OCR 原图对照校验；**M6 第一批**：使用说明（唯一入口）、数据管理「本机占用」、月度报告 CSV + 系统分享、启动游戏（三渠道探测）、分享截图到外部 AI；**M6-B**：悬浮球（前台服务+悬浮窗+贴边）、滚动截屏（连续多张原图 + 列表区域估步长 + 重叠闭环校正，不拼长图）、截图图库（缩略图/全屏/删除）、「截图工具」独立页（悬浮球/无障碍/图库）；导入页「从截图图库选择」送云端识别（FileProvider）；全量 1469 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
+- **已实现（阶段一 + 阶段二 M1）**：工程骨架与基础架构；M1 2A 的 CSV 导入（清障/列序守卫/`-1`/身份三档/预览/单事务保存）、战报列表（筛选/空态/删除撤销）、详情（统计/成员表/改名/编辑进攻/身份纠正/空刀）、提示词；M1 2B 的 ZIP 备份导出/导入（四步匹配/幂等/冲突保留本机/采用备份）、导入前自动备份（5 份）、清空后导入；全量 521 单测 + 真机 M1 出口验收；**M2**：统计三视图（总览/成员数据/预警）、五类空态、待确认身份提示、联赛赛季（Hero/场次/轮换）、共享 MonthPicker、20 场手算 fixture；全量 689 单测 + 真机统计/赛季数字核对 + FR-1.7 重复导入提示；**M3**：花名册 CRUD/移出撤销/成员详情/批量硬替换、全局改名/合并、身份管理页、schema v2；全量 916 单测 + 真机验证；**M4**：可选云端 OCR（OpenAI Chat/Responses、Anthropic Messages）、模型发现/兜底/手动、DeepSeek 思考强度、可编辑提示词、自动裁剪、加密 Key、相册多选→CSV→既有预览/保存；全量 1127 单测 + 真机 DeepSeek 7 图端到端；花名册截图云识别 → 批量更新已真机验证；**M5**：单场/全量 CSV 导出、14 天备份提醒；**UI 规范补齐**：底部导航 5 槽（首页/战报/导入/成员/更多）、OCR 原图对照校验；**M6 第一批**：使用说明（唯一入口）、数据管理「本机占用」、月度报告 CSV + 系统分享、启动游戏（三渠道探测）、分享截图到外部 AI；**M6-B**：悬浮球（前台服务+悬浮窗+贴边）、滚动截屏（连续多张原图 + 列表区域估步长 + 重叠闭环校正，不拼长图）、截图图库（缩略图/全屏/删除）、「截图工具」独立页（悬浮球/无障碍/图库）；导入页「从截图图库选择」送云端识别（FileProvider）；全量 1469 单测（真机：CSV/BOM/单场复制/提醒、花名册云识别→应用均通过）。
 - **历史数据迁移**（PRD 第 10 章）已实现：读旧 formatVersion 3 备份，联赛轮次按创建时间重排、场内排名按行序重排、异常场整场跳过并先让用户确认。
 - **未实现（不得声称已有，也不得提前实现）**：本地离线 OCR（M4 原方案）。
 
@@ -37,10 +37,10 @@ app/src/main/java/com/cocwar/next/
 ├── app/            # Application / MainActivity / 导航图
 ├── core/           # database（Room + 迁移 + 约束触发器）/ datastore（主题偏好）/
 │                   # platform（启动游戏 / 系统分享 / 悬浮球 / 无障碍截屏 / 截图图库）/ ui（主题 + 公共组件）
-├── data/           # local(entity,dao) / cloud（M4）/ mapper / repository（实现，事务在此）
+├── data/           # local(entity,dao) / cloud（M4）/ mapper / repository（实现，事务在此）/ storage（本机占用）
 ├── domain/         # model / repository（接口）/ rule（纯规则）/ imports（导入）/ backup（备份）
 │                   # cloud（云端 OCR 契约）/ export（CSV 导出）/ guide（使用说明）/ identity / roster /
-│                   # capture（帧对比纯算法）/ storage（本机占用）
+│                   # capture（帧对比纯算法）/ storage（本机占用）/ usecase（跨仓库用例，目前仅 stats）
 └── feature/        # home / settings / imports(含 cloud) / eventlist / eventdetail / backup /
                     # stats / season / roster(含 cloud) / identity / guide / cloudsettings / gallery
 ```
@@ -79,6 +79,7 @@ pwsh -NoProfile -File scripts\gradlew.ps1 :app:testDebugUnitTest    # JVM 单测
 - **Windows 平台差异**：仅 1 条用例（`OverlayAndCaptureTest` 的 FileProvider 授权路径）在 Windows 按平台跳过（JUnit skipped，不是失败）——`androidx FileProvider` 用「根目录 + `/`」做前缀匹配，Windows 的 `\` 匹配不上；守卫见 `app/src/test/java/com/cocwar/next/support/PosixFileSemantics.kt`，Linux / CI 全量执行。
 - **DataStore 与落盘语义**：`androidx.datastore` 已升 **1.3.0**（`FileMoves` 在 `SDK_INT >= 26` 才用 `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`）；持久化相关测试改跑 Robolectric `sdk = 35`，与真机同一条路径。纯 JVM 单测里 `Build.VERSION.SDK_INT = 0` 会落回 legacy `File.renameTo`，NTFS 上不能覆盖已有文件。
 - CI 使用 `./gradlew assembleDebug testDebugUnitTest --no-daemon --stacktrace`。
+- **Release 包**：`:app:assembleRelease` 读仓库根 `keystore.properties`（不入库；文件缺失则产出未签名包，CI 不受影响），输出 `app/build/outputs/apk/release/app-release.apk` + `mapping.txt`；签名密钥与口令必须另行备份，丢失后已装用户只能卸载重装。发版记录见 `docs/发行说明-*.md`。
 - 构建期需联网下载依赖；App 默认离线，仅用户主动使用云端 OCR 时发起 HTTPS 请求。
 
 ## 7. 硬性红线（违反即失败）
