@@ -4,12 +4,12 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cocwar.next.domain.cloud.CloudConfigRepository
-import com.cocwar.next.domain.cloud.CloudProviderProfile
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.feature.imports.cloud.CloudImportError
 import com.cocwar.next.feature.imports.cloud.CloudImportErrorKind
 import com.cocwar.next.feature.imports.cloud.CloudImportOutcome
 import com.cocwar.next.feature.imports.cloud.CloudImportPhase
+import com.cocwar.next.feature.imports.cloud.CloudImportPrecheck
 import com.cocwar.next.feature.imports.cloud.MAX_CLOUD_IMAGES
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -46,6 +45,9 @@ class CloudRosterImportViewModel @Inject constructor(
 
     /** IO 调度器：解码/压缩/网络不应占用主线程；单测替换成测试调度器。 */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+
+    /** 配置预检（active profile + Key + 提示词设置 + 名单规模），与战报云通道共用。 */
+    private val precheck = CloudImportPrecheck(configRepository, rosterRepository)
 
     private val _state = MutableStateFlow<CloudRosterImportUiState>(CloudRosterImportUiState.Idle)
     val state: StateFlow<CloudRosterImportUiState> = _state.asStateFlow()
@@ -73,29 +75,23 @@ class CloudRosterImportViewModel @Inject constructor(
         _state.value = CloudRosterImportUiState.Preparing(CloudImportPhase.DECODING)
         viewModelScope.launch {
             try {
-                val profile = resolveActiveProfile()
-                if (profile == null) {
-                    _state.value = error(CloudImportErrorKind.NO_PROFILE)
-                    return@launch
+                when (val result = precheck.run()) {
+                    is CloudImportPrecheck.Result.Rejected -> {
+                        _state.value = error(result.kind)
+                        return@launch
+                    }
+
+                    is CloudImportPrecheck.Result.Ready -> {
+                        _state.value = CloudRosterImportUiState.Confirming(
+                            CloudRosterSelection(
+                                uris = uris,
+                                profile = result.profile,
+                                promptSettings = result.promptSettings,
+                                rosterNameCount = result.rosterNameCount,
+                            ),
+                        )
+                    }
                 }
-                if (!configRepository.hasApiKey(profile.id)) {
-                    _state.value = error(CloudImportErrorKind.NO_API_KEY)
-                    return@launch
-                }
-                val settings = configRepository.observePromptSettings().first()
-                val rosterNameCount = if (settings.includeRoster) {
-                    rosterRepository.observeRoster().first().size.coerceAtMost(ROSTER_NAME_LIMIT)
-                } else {
-                    0
-                }
-                _state.value = CloudRosterImportUiState.Confirming(
-                    CloudRosterSelection(
-                        uris = uris,
-                        profile = profile,
-                        promptSettings = settings,
-                        rosterNameCount = rosterNameCount,
-                    ),
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -152,16 +148,6 @@ class CloudRosterImportViewModel @Inject constructor(
         }
     }
 
-    private suspend fun resolveActiveProfile(): CloudProviderProfile? {
-        val activeProfileId = configRepository.observeActiveProfileId().first() ?: return null
-        return configRepository.getProfile(activeProfileId)
-    }
-
     private fun error(kind: CloudImportErrorKind): CloudRosterImportUiState.Error =
         CloudRosterImportUiState.Error(CloudImportError(kind))
-
-    private companion object {
-        /** 与提示词注入上限一致（PRD FR-9.3）：隐私弹层只报会真正注入的数量。 */
-        const val ROSTER_NAME_LIMIT = 60
-    }
 }

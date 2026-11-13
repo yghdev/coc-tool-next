@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cocwar.next.domain.cloud.CloudConfigRepository
-import com.cocwar.next.domain.cloud.CloudProviderProfile
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.RosterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +17,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -42,6 +40,9 @@ class CloudImportViewModel @Inject constructor(
 
     /** IO 调度器：解码/压缩/网络不应占用主线程；单测替换成测试调度器。 */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+
+    /** 配置预检（active profile + Key + 提示词设置 + 名单规模），与花名册云通道共用。 */
+    private val precheck = CloudImportPrecheck(configRepository, rosterRepository)
 
     private val _state = MutableStateFlow<CloudImportUiState>(CloudImportUiState.Idle)
     val state: StateFlow<CloudImportUiState> = _state.asStateFlow()
@@ -83,30 +84,24 @@ class CloudImportViewModel @Inject constructor(
         _state.value = CloudImportUiState.Preparing(CloudImportPhase.DECODING)
         viewModelScope.launch {
             try {
-                val profile = resolveActiveProfile()
-                if (profile == null) {
-                    _state.value = error(CloudImportErrorKind.NO_PROFILE)
-                    return@launch
+                when (val result = precheck.run()) {
+                    is CloudImportPrecheck.Result.Rejected -> {
+                        _state.value = error(result.kind)
+                        return@launch
+                    }
+
+                    is CloudImportPrecheck.Result.Ready -> {
+                        _state.value = CloudImportUiState.Confirming(
+                            CloudPendingSelection(
+                                uris = uris,
+                                type = type,
+                                profile = result.profile,
+                                promptSettings = result.promptSettings,
+                                rosterNameCount = result.rosterNameCount,
+                            ),
+                        )
+                    }
                 }
-                if (!configRepository.hasApiKey(profile.id)) {
-                    _state.value = error(CloudImportErrorKind.NO_API_KEY)
-                    return@launch
-                }
-                val settings = configRepository.observePromptSettings().first()
-                val rosterNameCount = if (settings.includeRoster) {
-                    rosterRepository.observeRoster().first().size
-                } else {
-                    0
-                }
-                _state.value = CloudImportUiState.Confirming(
-                    CloudPendingSelection(
-                        uris = uris,
-                        type = type,
-                        profile = profile,
-                        promptSettings = settings,
-                        rosterNameCount = rosterNameCount,
-                    ),
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -167,11 +162,6 @@ class CloudImportViewModel @Inject constructor(
         if (_state.value is CloudImportUiState.Error) {
             _state.value = CloudImportUiState.Idle
         }
-    }
-
-    private suspend fun resolveActiveProfile(): CloudProviderProfile? {
-        val activeProfileId = configRepository.observeActiveProfileId().first() ?: return null
-        return configRepository.getProfile(activeProfileId)
     }
 
     private fun error(kind: CloudImportErrorKind): CloudImportUiState.Error =
