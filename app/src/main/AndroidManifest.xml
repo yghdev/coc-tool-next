@@ -2,8 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      默认离线；M4 起提供「可选云端 OCR」通道，因此申请 INTERNET。
-      仅用户主动选择云端识别时发起 HTTPS 请求；本地 CSV/备份/统计链路不需要网络。
+      v3.5 恢复云端 OCR（PRD FR-7）：导入页「在 App 内识别」需要联网调用
+      百炼 / DeepSeek 的 OCR 接口；只上传裁剪后的战报截图区域，不上传其他数据。
+      不开在线识别时 App 依旧零请求。
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -30,6 +31,7 @@
     <application
         android:name=".app.WarToolApplication"
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -37,7 +39,7 @@
         android:theme="@style/Theme.CocWarTool"
         android:usesCleartextTraffic="false">
 
-        <!-- 截图目录的 content:// 出口：相册看不到私有文件，但识别/分享需要读它。 -->
+        <!-- 截图目录的 content:// 出口：相册看不到私有文件，但分享给外部 AI 需要读它。 -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -72,9 +74,11 @@
                 android:resource="@xml/screenshot_accessibility_service" />
         </service>
 
+        <!-- singleTop：截屏完成通知（FR-11.7）点击回到既有实例走 onNewIntent，不叠新栈。 -->
         <activity
             android:name=".app.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.CocWarTool"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

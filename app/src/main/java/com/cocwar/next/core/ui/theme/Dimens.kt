@@ -50,8 +50,25 @@ data class CocWarSizes(
     val starSizeCompact: Dp = 12.dp,
     /** 空/错误状态图标容器。 */
     val stateIconSize: Dp = 56.dp,
-    /** 状态标签高度。 */
+    /** 状态标签高度（只读展示型 StatusChip）。 */
     val chipHeight: Dp = 26.dp,
+    /** 可选 Chip 的视觉高度（触控仍保持 48dp，视觉更轻）。 */
+    val chipVisualHeight: Dp = 36.dp,
+    /** 可选 Chip 上下视觉内缩：(48 - 36) / 2。 */
+    val chipVerticalInset: Dp = 6.dp,
+    /** 顶栏动作的视觉尺寸（触控由 IconButton 扩到 48dp）。 */
+    val appBarActionSize: Dp = 44.dp,
+    /** 设置行/列表行的图标容器。 */
+    val iconContainerSize: Dp = 28.dp,
+    /** 底栏选中指示 pill 尺寸。 */
+    val navIndicatorWidth: Dp = 44.dp,
+    val navIndicatorHeight: Dp = 26.dp,
+    /** 行尾 chevron 图标。 */
+    val chevronSize: Dp = 18.dp,
+    /** 详情成员行：进攻轮次标签列宽（第一次进攻 / 第二次进攻）。 */
+    val attackLabelWidth: Dp = 72.dp,
+    /** 详情成员行：摧毁率数字列宽。 */
+    val attackPercentWidth: Dp = 48.dp,
     /** 按钮内加载指示器尺寸。 */
     val buttonProgressSize: Dp = 18.dp,
     /** 按钮内加载指示器线宽。 */

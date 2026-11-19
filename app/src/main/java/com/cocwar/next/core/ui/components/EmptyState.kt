@@ -36,6 +36,7 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
  * 组件自身不填充剩余空间、不设置页面边距，调用方可放进页面任意容器并保持居中。
  *
  * @param icon 语义图标，默认信息图标；纯装饰（读屏语义由标题与说明承担）
+ * @param secondaryActionLabel 第二个出路（如「切换月份」旁边的「去导入」）；可为空
  */
 @Composable
 fun EmptyState(
@@ -45,6 +46,10 @@ fun EmptyState(
     icon: ImageVector = Icons.Outlined.Info,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    /** 主操作用主按钮（墨黑胶囊）：只给「页面唯一出路」的空态用，例如「去导入」。 */
+    primaryAction: Boolean = false,
+    secondaryActionLabel: String? = null,
+    onSecondaryAction: (() -> Unit)? = null,
 ) {
     val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
@@ -85,10 +90,14 @@ fun EmptyState(
             textAlign = TextAlign.Center,
         )
         if (actionLabel != null && onAction != null) {
-            SecondaryButton(
-                text = actionLabel,
-                onClick = onAction,
-            )
+            if (primaryAction) {
+                PrimaryButton(text = actionLabel, onClick = onAction)
+            } else {
+                SecondaryButton(text = actionLabel, onClick = onAction)
+            }
+        }
+        if (secondaryActionLabel != null && onSecondaryAction != null) {
+            SecondaryButton(text = secondaryActionLabel, onClick = onSecondaryAction)
         }
     }
 }

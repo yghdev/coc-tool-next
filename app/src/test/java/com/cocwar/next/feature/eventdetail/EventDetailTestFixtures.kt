@@ -22,6 +22,8 @@ import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -188,6 +190,9 @@ internal class TestEnvironment(
     roster: List<RosterMember> = sampleRoster(),
     members: List<Member> = sampleMembers(),
     csvEvents: Map<String, CsvExportEvent> = mapOf(EVENT_ID to csvExportEvent()),
+    // 测试环境把「重计算调度器」接到 Dispatchers.Main：runTest 类已 setMain 成测试调度器，
+    // upstream 与收集同队列，避免 Default 真实线程在 resetMain 后触碰 Main 的未捕获异常。
+    dispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) {
     val warEventRepository = FakeWarEventRepository(detail)
     val memberRepository = FakeMemberRepository(members)
@@ -198,6 +203,7 @@ internal class TestEnvironment(
         memberRepository = memberRepository,
         rosterRepository = rosterRepository,
         csvExportRepository = csvExportRepository,
+        defaultDispatcher = dispatcher,
     )
 }
 

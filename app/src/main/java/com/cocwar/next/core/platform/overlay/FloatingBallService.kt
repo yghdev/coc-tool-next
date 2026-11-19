@@ -19,6 +19,8 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import com.cocwar.next.R
 import com.cocwar.next.core.platform.AndroidGameLauncher
+import com.cocwar.next.core.platform.capture.CaptureBatch
+import com.cocwar.next.core.platform.capture.CaptureNotification
 import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -53,6 +55,9 @@ class FloatingBallService : Service() {
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main,
     )
     private var scrollJob: kotlinx.coroutines.Job? = null
+
+    /** 上一次已提醒过的批次 id：同一批截图只提醒一次（FR-11.7）。 */
+    private var lastNotifiedBatchId: String? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate() {
@@ -178,8 +183,8 @@ class FloatingBallService : Service() {
     /**
      * 长按悬浮球 = 滚动截屏（PRD FR-11.2）。
      *
-     * 会在当前屏幕上连续截多帧并拼成长图；不能滚动的页面只会得到 1 帧，
-     * 行为上等价于单张截图，不需要额外的「单张/滚动」开关。
+     * 会在当前屏幕上连续截多帧并**分张保存**（不拼长图）；不能滚动的页面只会得到 1 帧，
+     * 行为上等价于单张截图，不需要额外的「单张/滚动」开关。存完发一次完成通知（FR-11.7）。
      */
     private fun captureScroll() {
         val service = ScreenshotAccessibilityService.instance
@@ -194,15 +199,27 @@ class FloatingBallService : Service() {
         scrollJob = scope.launch {
             // 等一帧让 WindowManager 把浮层从合成结果里移除，否则首帧仍会带上悬浮球。
             delay(OVERLAY_HIDE_SETTLE_MS)
-            val files = runCatching { service.captureScroll() }.getOrDefault(emptyList())
+            val batch = runCatching { service.captureScroll() }.getOrNull()
             setOverlayVisible(true)
-            showHud(
-                if (files.isEmpty()) {
-                    getString(R.string.capture_result_failed)
-                } else {
-                    getString(R.string.capture_scroll_done, files.size)
-                },
-            )
+            if (batch == null || batch.files.isEmpty()) {
+                showHud(getString(R.string.capture_result_failed))
+                return@launch
+            }
+            showHud(getString(R.string.capture_scroll_done, batch.files.size))
+            notifyCaptureDone(batch)
+        }
+    }
+
+    /**
+     * 截屏完成通知（PRD FR-11.7）：标题 = 结果、正文 = 动作，点击直达导入页并预选该批次。
+     *
+     * 没有通知权限时静默跳过——用户在游戏里看不到横幅，回到 App 后由「截图工具」页的
+     * 兜底横幅接手。同一批次只提醒一次。
+     */
+    private fun notifyCaptureDone(batch: CaptureBatch) {
+        if (batch.batchId == lastNotifiedBatchId) return
+        if (CaptureNotification.notifyBatchReady(this, batch.batchId, batch.files.size)) {
+            lastNotifiedBatchId = batch.batchId
         }
     }
 

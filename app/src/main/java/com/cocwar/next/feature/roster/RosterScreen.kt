@@ -1,18 +1,18 @@
 package com.cocwar.next.feature.roster
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -20,7 +20,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,17 +34,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.AppTopBarAction
 import com.cocwar.next.core.ui.components.EmptyState
 import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
-import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterMember
-import com.cocwar.next.feature.imports.cloud.MAX_CLOUD_IMAGES
-import com.cocwar.next.feature.roster.cloud.CloudRosterImportUiState
-import com.cocwar.next.feature.roster.cloud.CloudRosterImportViewModel
 
 /**
  * 花名册页面（PRD FR-6.1 ~ FR-6.5 / 6.8 / 6.9）。
@@ -57,29 +53,14 @@ import com.cocwar.next.feature.roster.cloud.CloudRosterImportViewModel
 fun RosterScreen(
     onNavigateBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    onOpenCloudSettings: () -> Unit = {},
+    /** 点行进入成员详情二级页（FR-6.5 / UI-DESIGN-SPEC §7.5）。 */
+    onOpenMemberDetail: (Long) -> Unit = {},
     viewModel: RosterViewModel = hiltViewModel(),
-    cloudViewModel: CloudRosterImportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val cloudState by cloudViewModel.state.collectAsStateWithLifecycle()
-
-    // M4 收尾：花名册截图云识别 → roster CSV → 现有批量更新四类差异预览。
-    val cloudPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickMultipleVisualMedia(MAX_CLOUD_IMAGES),
-    ) { uris ->
-        if (uris.isNotEmpty()) cloudViewModel.onImagesSelected(uris)
-    }
-    LaunchedEffect(cloudViewModel) {
-        cloudViewModel.csv.collect { csv ->
-            viewModel.onBatchTextChange(csv)
-            viewModel.previewBatch()
-        }
-    }
 
     RosterContent(
         state = state,
-        cloudState = cloudState,
         actions = RosterActions(
             onNavigateBack = onNavigateBack,
             onRetry = viewModel::retry,
@@ -95,23 +76,12 @@ fun RosterScreen(
             onDismissRemove = viewModel::dismissRemoveConfirm,
             onConfirmRemove = viewModel::confirmRemove,
             onUndoRemove = viewModel::undoRemove,
-            onOpenMemberDetail = viewModel::openMemberDetail,
-            onDismissMemberDetail = viewModel::dismissMemberDetail,
+            onOpenMemberDetail = onOpenMemberDetail,
             onOpenBatchUpdate = viewModel::openBatchUpdate,
             onDismissBatchUpdate = viewModel::dismissBatchUpdate,
             onBatchTextChange = viewModel::onBatchTextChange,
             onPreviewBatch = viewModel::previewBatch,
             onApplyBatch = viewModel::applyBatch,
-            onCloudPickScreenshots = {
-                cloudPicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onCloudPrivacyConfirm = cloudViewModel::onPrivacyConfirmed,
-            onCloudPrivacyCancel = cloudViewModel::onPrivacyCancelled,
-            onCloudErrorDismiss = cloudViewModel::onErrorDismissed,
-            onOpenCloudSettings = onOpenCloudSettings,
-            onRequestRemoveFromDetail = viewModel::requestRemoveById,
         ),
         modifier = modifier,
     )
@@ -133,20 +103,13 @@ internal data class RosterActions(
     val onDismissRemove: () -> Unit = {},
     val onConfirmRemove: () -> Unit = {},
     val onUndoRemove: () -> Unit = {},
-    val onOpenMemberDetail: (RosterMember) -> Unit = {},
-    val onDismissMemberDetail: () -> Unit = {},
+    /** 点行进成员详情页；只传 memberId，页面自己按 id 读详情。 */
+    val onOpenMemberDetail: (Long) -> Unit = {},
     val onOpenBatchUpdate: () -> Unit = {},
     val onDismissBatchUpdate: () -> Unit = {},
     val onBatchTextChange: (String) -> Unit = {},
     val onPreviewBatch: () -> Unit = {},
     val onApplyBatch: () -> Unit = {},
-    val onCloudPickScreenshots: () -> Unit = {},
-    val onCloudPrivacyConfirm: () -> Unit = {},
-    val onCloudPrivacyCancel: () -> Unit = {},
-    val onCloudErrorDismiss: () -> Unit = {},
-    val onOpenCloudSettings: () -> Unit = {},
-    /** 成员详情弹层里的可见移出入口（左滑之外的替代路径）。 */
-    val onRequestRemoveFromDetail: (Long, String, Role) -> Unit = { _, _, _ -> },
 )
 
 /**
@@ -160,10 +123,11 @@ internal fun RosterContent(
     state: RosterUiState,
     actions: RosterActions,
     modifier: Modifier = Modifier,
-    cloudState: CloudRosterImportUiState = CloudRosterImportUiState.Idle,
 ) {
     val content = state as? RosterUiState.Content
     var searchMode by rememberSaveable { mutableStateOf(false) }
+    // v2.4：顶栏右侧只留 2 个动作，批量更新/添加收进「更多」菜单。
+    var actionsMenu by rememberSaveable { mutableStateOf(false) }
     // 列表尚未加载完成时不允许停留在搜索形态（此时顶栏搜索图标也点不到）。
     val searchActive = searchMode && content != null
     val exitSearch: () -> Unit = {
@@ -190,27 +154,37 @@ internal fun RosterContent(
                     onNavigateBack = actions.onNavigateBack,
                     backContentDescription = stringResource(R.string.roster_back),
                     actions = {
-                        // 顺序：搜索（最靠标题）→ 批量更新 → 新增。
-                        IconButton(
+                        AppTopBarAction(
+                            icon = Icons.Outlined.Search,
+                            contentDescription = stringResource(R.string.roster_search_action),
                             onClick = { searchMode = true },
                             enabled = content?.roster?.isNotEmpty() == true,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Search,
-                                contentDescription = stringResource(R.string.roster_search_action),
+                        )
+                        Box {
+                            AppTopBarAction(
+                                icon = Icons.Filled.MoreVert,
+                                contentDescription = stringResource(R.string.roster_more_actions),
+                                onClick = { actionsMenu = true },
                             )
-                        }
-                        IconButton(onClick = actions.onOpenBatchUpdate) {
-                            Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = stringResource(R.string.roster_batch_title),
-                            )
-                        }
-                        IconButton(onClick = actions.onOpenAdd) {
-                            Icon(
-                                imageVector = Icons.Outlined.Add,
-                                contentDescription = stringResource(R.string.roster_add),
-                            )
+                            DropdownMenu(
+                                expanded = actionsMenu,
+                                onDismissRequest = { actionsMenu = false },
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.roster_batch_title)) },
+                                    onClick = {
+                                        actionsMenu = false
+                                        actions.onOpenBatchUpdate()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.roster_add)) },
+                                    onClick = {
+                                        actionsMenu = false
+                                        actions.onOpenAdd()
+                                    },
+                                )
+                            }
                         }
                     },
                 )
@@ -236,7 +210,7 @@ internal fun RosterContent(
                     members = content?.visible.orEmpty(),
                     onQueryChange = actions.onFilterChange,
                     onExit = exitSearch,
-                    onOpenDetail = actions.onOpenMemberDetail,
+                    onOpenDetail = { row -> actions.onOpenMemberDetail(row.member.id) },
                     onOpenRolePicker = actions.onOpenRolePicker,
                     onRequestRemove = actions.onRequestRemove,
                 )
@@ -257,12 +231,12 @@ internal fun RosterContent(
 
                     // 常驻搜索框已移除：搜索是顶栏入口 + 独立搜索形态（见 RosterSearchPage）。
                     is RosterUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
-                        SectionDivider()
                         when {
                             state.roster.isEmpty() -> RosterEmptyState(
                                 title = stringResource(R.string.roster_empty_title),
                                 description = stringResource(R.string.roster_empty_description),
                                 actionLabel = stringResource(R.string.roster_add),
+                primaryAction = true,
                                 onAction = actions.onOpenAdd,
                                 icon = Icons.Outlined.Person,
                             )
@@ -274,7 +248,7 @@ internal fun RosterContent(
                             else -> RosterGroupedList(
                                 rosterCount = state.roster.size,
                                 members = state.visible,
-                                onOpenDetail = actions.onOpenMemberDetail,
+                                onOpenDetail = { row -> actions.onOpenMemberDetail(row.member.id) },
                                 onOpenRolePicker = actions.onOpenRolePicker,
                                 onRequestRemove = actions.onRequestRemove,
                             )
@@ -286,7 +260,7 @@ internal fun RosterContent(
     }
 
     content?.let { loaded ->
-        RosterDialogHost(content = loaded, actions = actions, cloudState = cloudState)
+        RosterDialogHost(content = loaded, actions = actions)
     }
 }
 
@@ -298,6 +272,7 @@ private fun RosterEmptyState(
     actionLabel: String,
     onAction: () -> Unit,
     icon: ImageVector,
+    primaryAction: Boolean = false,
 ) {
     RosterCentered {
         EmptyState(
@@ -306,6 +281,7 @@ private fun RosterEmptyState(
             icon = icon,
             actionLabel = actionLabel,
             onAction = onAction,
+            primaryAction = primaryAction,
         )
     }
 }

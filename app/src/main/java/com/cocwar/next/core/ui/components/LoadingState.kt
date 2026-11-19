@@ -34,7 +34,7 @@ fun LoadingState(
     val colors = LocalCocWarColors.current
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
-    val indicatorSize = if (compact) sizes.iconMedium else sizes.iconLarge
+    val indicatorSize = if (compact) sizes.iconMedium else sizes.iconLarge + spacing.x2
 
     // 语义合并：进度指示与说明合成一个可聚焦节点，避免读屏重复播报。
     val semanticsModifier = modifier.semantics(mergeDescendants = true) {}
@@ -65,7 +65,7 @@ private fun LoadingIndicator(size: Dp) {
     val sizes = LocalCocWarSizes.current
     CircularProgressIndicator(
         modifier = Modifier.size(size),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.secondary,
         strokeWidth = sizes.buttonProgressStroke,
     )
 }

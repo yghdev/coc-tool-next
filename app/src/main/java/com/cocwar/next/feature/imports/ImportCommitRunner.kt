@@ -1,5 +1,6 @@
 package com.cocwar.next.feature.imports
 
+import com.cocwar.next.domain.repository.DuplicateSourceBatchException
 import com.cocwar.next.domain.repository.ImportCommitException
 import com.cocwar.next.domain.repository.LeagueMonthFullException
 import com.cocwar.next.domain.repository.MemberNameConflictException
@@ -24,9 +25,13 @@ internal class ImportCommitRunner(
 ) {
 
     /** 请求构建失败（理论上只可能是预览层校验漏网）时也不会进入保存中状态。 */
-    fun run(preview: ImportUiState.Preview, data: ImportPreviewData) {
+    fun run(
+        preview: ImportUiState.Preview,
+        data: ImportPreviewData,
+        sourceBatchId: String? = null,
+    ) {
         val request = try {
-            ImportRequestBuilder.build(data, preview.type)
+            ImportRequestBuilder.build(data, preview.type, sourceBatchId)
         } catch (e: IllegalArgumentException) {
             publish(
                 preview.copy(
@@ -50,6 +55,12 @@ internal class ImportCommitRunner(
                 publish(preview.copy(data = failureData(data, ImportFailure.Validation(messages))))
             } catch (e: MemberNameConflictException) {
                 publish(preview.copy(data = failureData(data, ImportFailure.MemberNameConflict(e.canonicalName))))
+            } catch (e: DuplicateSourceBatchException) {
+                publish(
+                    preview.copy(
+                        data = failureData(data, ImportFailure.DuplicateBatch(e.eventName, e.ordinal)),
+                    ),
+                )
             } catch (e: ImportCommitException) {
                 publish(preview.copy(data = failureData(data, ImportFailure.Commit(e.message))))
             } catch (e: Exception) {

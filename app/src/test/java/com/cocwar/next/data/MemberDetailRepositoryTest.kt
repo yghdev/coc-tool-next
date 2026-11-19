@@ -7,6 +7,7 @@ import com.cocwar.next.data.repository.MemberDetailRepositoryImpl
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.WarType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,6 +37,9 @@ class MemberDetailRepositoryTest {
             memberDao = db.memberDao(),
             rosterDao = db.rosterDao(),
             warMemberDao = db.warMemberDao(),
+            warEventDao = db.warEventDao(),
+            attackDao = db.attackDao(),
+            defaultDispatcher = Dispatchers.Default,
         )
     }
 

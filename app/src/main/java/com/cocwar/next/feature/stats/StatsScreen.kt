@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -33,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.ActiveFilterRow
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.AppTopBarAction
 import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.MonthPickerDialog
@@ -56,7 +55,7 @@ import com.cocwar.next.domain.rule.scope.MonthWindow
  */
 @Composable
 fun StatsScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
     onOpenEventDetail: (String) -> Unit,
     onOpenPendingCorrection: (String) -> Unit,
     onOpenImport: () -> Unit,
@@ -114,7 +113,7 @@ fun StatsScreen(
 
 /** 统计页全部交互回调；内容层保持无状态，便于 Compose 测试。 */
 internal data class StatsActions(
-    val onNavigateBack: () -> Unit = {},
+    val onNavigateBack: (() -> Unit)? = null,
     val onOpenEventDetail: (String) -> Unit = {},
     val onOpenPendingCorrection: (String) -> Unit = {},
     val onOpenImport: () -> Unit = {},
@@ -147,21 +146,17 @@ internal fun StatsContent(
                 backContentDescription = stringResource(R.string.nav_back),
                 actions = {
                     // 筛选收进弹层（类型 + 月份），页面只保留三视图切换。
-                    IconButton(onClick = { showFilterSheet = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_filter_list),
-                            contentDescription = stringResource(R.string.filter_open_description),
-                        )
-                    }
-                    IconButton(
+                    AppTopBarAction(
+                        painter = painterResource(R.drawable.ic_filter_list),
+                        contentDescription = stringResource(R.string.filter_open_description),
+                        onClick = { showFilterSheet = true },
+                    )
+                    AppTopBarAction(
+                        icon = Icons.Outlined.Share,
+                        contentDescription = stringResource(R.string.stats_share_report),
                         onClick = actions.onShareReport,
                         enabled = shareEnabled,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Share,
-                            contentDescription = stringResource(R.string.stats_share_report),
-                        )
-                    }
+                    )
                 },
             )
         },
@@ -240,7 +235,6 @@ internal fun StatsContent(
 
                                 StatsTab.MEMBERS -> StatsMembersView(
                                     data = state.data.memberData,
-                                    eventCount = state.data.overview.eventCount,
                                 )
 
                                 StatsTab.ALERTS -> StatsAlertsView(alerts = state.data.alerts)

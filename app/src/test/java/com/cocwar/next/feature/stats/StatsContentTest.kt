@@ -49,8 +49,8 @@ class StatsContentTest {
         composeRule.onNodeWithContentDescription("场数：2场").assertExists()
         composeRule.onNodeWithText("战报情况").assertExists()
         composeRule.onNodeWithText("共 2 场").assertExists()
-        composeRule.onNodeWithText("第 1 场").assertExists()
-        composeRule.onNodeWithText("第 2 场").assertExists()
+        composeRule.onNodeWithText("01").assertExists()
+        composeRule.onNodeWithText("02").assertExists()
     }
 
     @Test
@@ -100,7 +100,7 @@ class StatsContentTest {
 
         // 「成员数据」同时是视图 Tab 与 SectionHeader 标题，这里改断言唯一的成员名与灰标。
         composeRule.onNodeWithText("小北").assertExists()
-        composeRule.onNodeWithText("未参战").assertExists()
+        composeRule.onNodeWithContentDescription("出刀/参战：—").assertExists()
     }
 
     @Test

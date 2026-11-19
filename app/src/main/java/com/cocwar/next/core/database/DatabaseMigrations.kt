@@ -6,7 +6,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * schema 迁移注册表（PRD 8.2 可靠性 / 8.4 可维护性）。
  *
- * 当前 schema 版本为 v2：v1（阶段一基线）→ v2（M3 3B 新增本地操作历史表 `member_operations`）。
+ * 当前 schema 版本为 v3：v1（阶段一基线）→ v2（M3 3B 新增本地操作历史表 `member_operations`）
+ * → v3（阶段3A：`war_events` 新增可空列 `source_batch_id` + UNIQUE 索引）。
  *
  * **今后每次修改 Entity / 索引 / 表结构必须同批完成**：
  * 1. 提升 `WarToolDatabase` 的 version；
@@ -56,8 +57,29 @@ object DatabaseMigrations {
         }
     }
 
+    /**
+     * v2 → v3（阶段3A）：`war_events` 新增可空列 `source_batch_id` + UNIQUE 索引。
+     *
+     * 「这批截图已经导入过」完全依赖这一列判断，所以索引必须是 UNIQUE：
+     * 一个截图批次最多落一场战报。列可空是因为 CSV 导入 / 本机新建 / 备份恢复的场次没有批次来源；
+     * SQLite 的唯一索引允许多行 `NULL`，因此升级后既有场次全部为 NULL 且互不冲突。
+     *
+     * 只做 `ALTER TABLE ADD COLUMN` + `CREATE UNIQUE INDEX`，**不重建表、不触碰既有数据**，
+     * 升级后旧战报原样保留。注意 `ALTER TABLE ADD COLUMN` 不支持 `IF NOT EXISTS`，
+     * 所以本迁移与 1→2 不同，**不承诺可重复执行**（Room 对同一条迁移只执行一次）。
+     */
+    val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `war_events` ADD COLUMN `source_batch_id` TEXT")
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_war_events_source_batch_id` " +
+                    "ON `war_events` (`source_batch_id`)",
+            )
+        }
+    }
+
     /** 按 `startVersion` 升序登记的全部迁移。 */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
     /**
      * 计算 [fromVersion] → [toVersion] 需要的迁移链。

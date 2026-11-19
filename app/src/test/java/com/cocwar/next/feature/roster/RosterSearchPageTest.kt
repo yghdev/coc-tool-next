@@ -74,7 +74,9 @@ class RosterSearchPageTest {
 
         assertEquals(listOf(""), queries)
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-        composeRule.onNodeWithContentDescription("批量更新花名册").assertExists()
+        // v2.4：批量更新已收进「更多」菜单，退出搜索后顶栏只应看到搜索与更多。
+        composeRule.onNodeWithContentDescription("搜索成员").assertExists()
+        composeRule.onNodeWithContentDescription("更多操作").assertExists()
     }
 
     @Test

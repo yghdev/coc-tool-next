@@ -54,6 +54,9 @@ sealed interface ImportNotice {
     data object ClipboardLoaded : ImportNotice
 
     data class FileLoaded(val fileName: String) : ImportNotice
+
+    /** 在 App 内识别完成（v3.5 FR-7）：CSV 已填入输入框。 */
+    data object Recognized : ImportNotice
 }
 
 /** 导入链路的失败类型；界面据此显示中文文案（PRD FR-1.4 / FR-1.6 / 7.5）。 */
@@ -78,6 +81,14 @@ sealed interface ImportFailure {
 
     /** 新成员名字与既有身份冲突（4.2.2 / FR-6.6）。 */
     data class MemberNameConflict(val name: String) : ImportFailure
+
+    /**
+     * 这批截图已经导入过（阶段3B）：一个批次最多落一场，事务已整体回滚。
+     *
+     * [ordinal] 是已落库那场的「第 N 场」；取不到时用战报名 [eventName] 兜底，
+     * 保证任何一条路径上都给用户一句人话，而不是 SQL 约束异常。
+     */
+    data class DuplicateBatch(val eventName: String, val ordinal: Int?) : ImportFailure
 
     /** 其他保存失败（事务已整体回滚，FR-1.6）。 */
     data class Commit(val detail: String?) : ImportFailure

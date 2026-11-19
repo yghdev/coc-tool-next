@@ -1,0 +1,909 @@
+[
+ {
+  "file": "shot_1794752300036_01.png",
+  "box": [
+   360,
+   272,
+   1965,
+   984
+  ],
+  "info": {
+   "bands": 4,
+   "band_heights": [
+    168,
+    78,
+    43,
+    86
+   ],
+   "badge_rows": null,
+   "badge_span": null,
+   "edge_source": "bands",
+   "row_count": 4,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 1,
+   "crop_ok": true
+  },
+  "stars": [
+   4
+  ],
+  "star_meta": {
+   "panel": [
+    76,
+    404,
+    1592,
+    711
+   ],
+   "badge_x": 1468,
+   "badge_rows": 1,
+   "pitch": 136.4,
+   "centers": [
+    669.5
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_02.png",
+  "box": [
+   432,
+   234,
+   1965,
+   1028
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    86,
+    80,
+    81,
+    88,
+    82,
+    84
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    234,
+    1028
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   4,
+   0,
+   0,
+   6,
+   0,
+   4
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    787
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.0,
+    201.0,
+    331.5,
+    461.5,
+    592.0,
+    722.5
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_03.png",
+  "box": [
+   432,
+   269,
+   1965,
+   1063
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    83,
+    80,
+    83,
+    84,
+    85,
+    85
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    269,
+    1063
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   4,
+   0,
+   3,
+   3,
+   6,
+   2
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    764
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.5,
+    181.0,
+    332.0,
+    462.5,
+    593.0,
+    723.0
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_04.png",
+  "box": [
+   432,
+   291,
+   1965,
+   1080
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    85,
+    80,
+    84,
+    83,
+    87,
+    67
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    291,
+    1080
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   2,
+   0,
+   0,
+   5,
+   4,
+   3
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    742
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    71.0,
+    201.0,
+    331.5,
+    461.5,
+    592.0,
+    718.5
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_05.png",
+  "box": [
+   432,
+   302,
+   1965,
+   966
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    86,
+    84,
+    89,
+    82,
+    79,
+    52
+   ],
+   "badge_rows": 5,
+   "badge_span": [
+    302,
+    966
+   ],
+   "edge_source": "badge",
+   "row_count": 5,
+   "dropped_edges": 1,
+   "band_cut": [],
+   "badge_rows_crop": 5,
+   "crop_ok": true
+  },
+  "stars": [
+   4,
+   1,
+   3,
+   3,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    663
+   ],
+   "badge_x": 1396,
+   "badge_rows": 5,
+   "pitch": 130.5,
+   "centers": [
+    71.0,
+    201.5,
+    332.0,
+    462.0,
+    592.5
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_06.png",
+  "box": [
+   432,
+   304,
+   1965,
+   967
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    86,
+    83,
+    80,
+    87,
+    87,
+    49
+   ],
+   "badge_rows": 5,
+   "badge_span": [
+    304,
+    967
+   ],
+   "edge_source": "badge",
+   "row_count": 5,
+   "dropped_edges": 1,
+   "band_cut": [],
+   "badge_rows_crop": 5,
+   "crop_ok": true
+  },
+  "stars": [
+   6,
+   0,
+   0,
+   6,
+   6
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    662
+   ],
+   "badge_x": 1396,
+   "badge_rows": 5,
+   "pitch": 130.2,
+   "centers": [
+    71.0,
+    201.0,
+    331.5,
+    462.0,
+    592.0
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_07.png",
+  "box": [
+   432,
+   289,
+   1965,
+   1080
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    83,
+    84,
+    82,
+    86,
+    85,
+    66
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    289,
+    1080
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   6,
+   2,
+   0,
+   5,
+   5,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    744
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.0,
+    201.5,
+    332.0,
+    462.0,
+    592.5,
+    719.5
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_08.png",
+  "box": [
+   432,
+   313,
+   1965,
+   977
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    80,
+    88,
+    83,
+    84,
+    80,
+    43
+   ],
+   "badge_rows": 5,
+   "badge_span": [
+    313,
+    977
+   ],
+   "edge_source": "badge",
+   "row_count": 5,
+   "dropped_edges": 1,
+   "band_cut": [],
+   "badge_rows_crop": 5,
+   "crop_ok": true
+  },
+  "stars": [
+   1,
+   6,
+   3,
+   6,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    663
+   ],
+   "badge_x": 1396,
+   "badge_rows": 5,
+   "pitch": 130.5,
+   "centers": [
+    71.5,
+    202.0,
+    332.0,
+    462.5,
+    593.0
+   ]
+  }
+ },
+ {
+  "file": "shot_1794752300036_09.png",
+  "box": [
+   432,
+   235,
+   1965,
+   1029
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    80,
+    89,
+    88,
+    87,
+    81,
+    80
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    235,
+    1029
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   0,
+   6,
+   6,
+   5,
+   0,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    793
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.5,
+    201.5,
+    332.0,
+    462.5,
+    592.5,
+    723.0
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212559_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   252,
+   1965,
+   1046
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    86,
+    83,
+    80,
+    79,
+    86,
+    83
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    252,
+    1046
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   6,
+   6,
+   0,
+   0,
+   2,
+   4
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    781
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    70.5,
+    201.5,
+    331.5,
+    461.5,
+    592.5,
+    722.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212616_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   238,
+   1965,
+   1052
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    82,
+    82,
+    83,
+    84,
+    83,
+    82
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    238,
+    1052
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   0,
+   0,
+   0,
+   6,
+   0,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    797
+   ],
+   "badge_x": 1382,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.5,
+    221.5,
+    352.0,
+    482.5,
+    612.5,
+    742.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212622_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   252,
+   1965,
+   1046
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    86,
+    80,
+    89,
+    88,
+    82,
+    85
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    252,
+    1046
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   6,
+   0,
+   6,
+   5,
+   0,
+   6
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    783
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    70.5,
+    201.5,
+    331.5,
+    461.5,
+    592.5,
+    722.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212630_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   248,
+   1965,
+   1042
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    80,
+    87,
+    85,
+    79,
+    86,
+    83
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    248,
+    1042
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   0,
+   6,
+   6,
+   0,
+   6,
+   3
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    787
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    71.5,
+    201.5,
+    332.5,
+    462.5,
+    592.5,
+    723.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212639_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   243,
+   1965,
+   1038
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    81,
+    87,
+    82,
+    85,
+    88,
+    80
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    243,
+    1038
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   0,
+   6,
+   0,
+   6,
+   5,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    792
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.5,
+   "centers": [
+    71.5,
+    201.5,
+    332.5,
+    462.5,
+    593.0,
+    723.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212645_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   252,
+   1965,
+   1046
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    44,
+    86,
+    84,
+    86,
+    87,
+    85
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    252,
+    1046
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   0,
+   5,
+   6,
+   5,
+   6,
+   6
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    783
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    70.5,
+    201.5,
+    331.5,
+    461.5,
+    592.5,
+    722.5
+   ]
+  }
+ },
+ {
+  "file": "Screenshot_20261104_212651_com.tencent.tmgp.supercell.clashofclans.jpg",
+  "box": [
+   432,
+   252,
+   1965,
+   1046
+  ],
+  "info": {
+   "bands": 6,
+   "band_heights": [
+    89,
+    86,
+    85,
+    83,
+    82,
+    80
+   ],
+   "badge_rows": 6,
+   "badge_span": [
+    252,
+    1046
+   ],
+   "edge_source": "badge",
+   "row_count": 6,
+   "dropped_edges": 0,
+   "band_cut": [],
+   "badge_rows_crop": 6,
+   "crop_ok": true
+  },
+  "stars": [
+   6,
+   6,
+   4,
+   3,
+   0,
+   0
+  ],
+  "star_meta": {
+   "panel": [
+    4,
+    0,
+    1520,
+    783
+   ],
+   "badge_x": 1396,
+   "badge_rows": 6,
+   "pitch": 130.0,
+   "centers": [
+    70.5,
+    201.5,
+    331.5,
+    461.5,
+    592.5,
+    722.5
+   ]
+  }
+ }
+]

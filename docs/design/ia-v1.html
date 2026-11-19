@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>COC 战报工具 · 信息架构 v1</title>
+<style>
+:root{
+  --bg:#F2F3F5;--surface:#fff;--surface2:#EDEFF2;--ink:#0F1419;
+  --accent:#2563EB;--accent-weak:#E8F0FE;
+  --t2:#536471;--t3:#5F6D7E;--line:#E4E7EC;
+  --warn:#B54708;--warn-bg:#FDF3E7;--ok:#067647;--ok-bg:#E7F6EC;
+  --danger:#B42318;--danger-bg:#FDECEA;--star:#C27B0F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#E7E9EC;color:var(--ink);
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body.grid{display:flex;flex-wrap:wrap;gap:48px 40px;padding:48px 40px;justify-content:center}
+body.single{width:390px;height:844px;overflow:hidden;background:var(--bg)}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center}
+figcaption{font-size:12px;color:var(--t3);letter-spacing:.06em}
+body.single figure{gap:0}
+body.single figcaption{display:none}
+.phone{position:relative;width:390px;height:844px;background:var(--bg);overflow:hidden;
+  display:flex;flex-direction:column}
+body.grid .phone{border-radius:40px;box-shadow:0 24px 64px rgba(15,20,25,.16)}
+/* status bar */
+.statusbar{height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 26px 0 30px;font-size:14px;font-weight:600;letter-spacing:-.2px}
+.sb-right{display:flex;align-items:center;gap:6px;color:var(--ink)}
+/* content */
+.content{flex:1;min-height:0;overflow:hidden;padding:0 20px;position:relative}
+.content.col{display:flex;flex-direction:column}
+.content.flush{padding:0}
+/* page head */
+.pagehead{display:flex;align-items:center;justify-content:space-between;margin:10px 0 18px}
+.pagehead h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.hactions{display:flex;gap:2px;margin-right:-10px}
+.appbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px}
+.appbar .t{font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:1}
+.appbar .a{display:flex;margin-right:-4px}
+.appbar.sub{justify-content:flex-start;padding:0 10px 0 8px}
+.appbar.sub .t{flex:1;margin-left:2px}
+.appbar.incontent{margin:0 -20px 18px}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink);border:0;background:transparent}
+.iconbtn svg{width:22px;height:22px}
+/* card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.tight{padding:0}
+.divider{height:1px;background:var(--line)}
+.cap{font-size:12px;color:var(--t3);font-weight:500;letter-spacing:.02em}
+/* season */
+.season .srow{display:flex;align-items:center;justify-content:space-between}
+.season .sval{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.season .sval .dim{color:var(--t3);font-weight:500;font-size:13px}
+.track{height:4px;border-radius:2px;background:var(--surface2);margin:14px 0 10px;overflow:hidden}
+.track i{display:block;height:100%;width:43%;border-radius:2px;background:var(--accent)}
+.sfoot{font-size:12px;color:var(--t3)}
+/* list */
+.row{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 16px}
+.row-main{min-width:0}
+.row-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-.2px}
+.chip{font-size:11px;font-weight:600;color:var(--t2);background:var(--surface2);
+  padding:3px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
+.chip.on{background:var(--ink);color:#fff}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.row-sub{font-size:12px;color:var(--t3);margin-top:5px;font-variant-numeric:tabular-nums}
+.metric{text-align:right;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.metric b{font-size:23px;font-weight:600;letter-spacing:-.6px}
+.metric span{font-size:11px;color:var(--t3);margin-left:3px}
+/* tabbar */
+.tabbar{flex:0 0 64px;height:64px;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;padding:0 6px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--t3)}
+.tab svg{width:22px;height:22px}
+.tab span{font-size:11px;font-weight:500}
+.tab.on{color:var(--ink)}
+.tab.on span{font-weight:600}
+.homebar{flex:0 0 20px;height:20px;background:var(--surface);display:flex;align-items:center;justify-content:center}
+.homebar i{width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.9}
+.homebar.float{background:transparent;flex:0 0 20px}
+/* segmented */
+.seg{display:flex;background:var(--surface2);border-radius:999px;padding:3px;height:38px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;font-size:13px;font-weight:500;
+  color:var(--t2);font-family:inherit}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;border:1px solid var(--line)}
+/* stats */
+.hero{margin-top:14px}
+.hero .htop{display:flex;align-items:flex-start;justify-content:space-between}
+.big{font-size:44px;font-weight:700;letter-spacing:-1.6px;line-height:1.02;margin-top:4px;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;font-weight:500;color:var(--t3);margin-left:6px;letter-spacing:0}
+.ring{position:relative;width:84px;height:84px;flex:0 0 84px}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .rc b{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.ring .rc span{display:block;font-size:10px;color:var(--t3);margin-top:1px}
+.duo{display:flex;align-items:center;padding-top:14px}
+.duo>div{flex:1}
+.vline{flex:0 0 1px!important;width:1px;height:28px;background:var(--line);margin:0 16px}
+.num{font-size:21px;font-weight:600;letter-spacing:-.4px;margin-top:3px;font-variant-numeric:tabular-nums}
+.num span{font-size:12px;color:var(--t3);margin-left:2px;letter-spacing:0}
+.sectionhead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 10px;
+  font-size:13px;font-weight:600}
+.sectionhead .meta{font-size:11px;font-weight:400;color:var(--t3)}
+.row.compact{height:72px}
+.row.compact .mt{font-size:15px;font-weight:600;letter-spacing:-.1px;display:flex;gap:8px;align-items:center}
+.row.compact .ms{font-size:12px;color:var(--t3);margin-top:4px;font-variant-numeric:tabular-nums}
+.row.compact .metric b{font-size:19px}
+/* import */
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;position:relative}
+.topbar .title{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;pointer-events:none}
+.steps{display:flex;align-items:center;padding:2px 4px 20px}
+.step{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3);white-space:nowrap}
+.step i{width:18px;height:18px;border-radius:50%;border:1px solid #D3D8DF;display:grid;place-items:center;
+  font-style:normal;font-size:10px;font-weight:600;color:var(--t3)}
+.step.on{color:var(--ink);font-weight:600}
+.step.on i{background:var(--ink);border-color:var(--ink);color:#fff}
+.stepline{flex:1;height:1px;background:var(--line);margin:0 8px}
+.mat{margin-top:14px}
+.mat-head{display:flex;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:8px}
+.mat-body{display:flex;align-items:center;gap:14px;padding-top:14px}
+.thumbs{display:flex;gap:6px}
+.mat-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.th{width:40px;height:64px;border-radius:8px;background:#fff;border:1px solid var(--line);
+  padding:7px 6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.th i{display:block;height:4px;border-radius:2px;background:var(--surface2)}
+.th i:nth-child(2){width:82%}
+.th i:nth-child(3){width:58%}
+.th.more{display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--t2);
+  background:var(--surface2);border-color:transparent}
+.mat-text{flex:1;min-width:0}
+.mat-title{font-size:15px;font-weight:600;letter-spacing:-.1px}
+.mat-sub{font-size:12px;color:var(--t3);margin-top:4px}
+.mat-action{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.btn-primary{width:100%;height:52px;border-radius:999px;background:var(--ink);color:#fff;
+  font-size:15px;font-weight:600;border:0;margin-top:18px;font-family:inherit;letter-spacing:.01em}
+.btn-primary.off{background:var(--line);color:#9AA3AF}
+.route{margin-top:12px;text-align:center;font-size:12px;color:var(--t3)}
+.route a{color:var(--accent);font-weight:600;text-decoration:none}
+.footnote{margin-top:12px;text-align:center;font-size:12px;color:var(--t3);padding:0 0 24px}
+.tips{margin-top:20px;background:var(--surface2);border-radius:12px;padding:14px 16px}
+.tips b{display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.tips p{margin:0;font-size:12px;color:var(--t2);line-height:1.65}
+.fade{position:absolute;left:-20px;right:-20px;bottom:0;height:36px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(242,243,245,0),rgba(242,243,245,1))}
+.detail .profile{padding:2px 0 14px}
+.detail .pavatar{width:60px;height:60px;font-size:20px}
+.detail .profile h2{margin:10px 0 0;font-size:21px}
+.detail .pchips{margin-top:8px}
+.detail .sectionhead{margin:16px 4px 8px}
+.detail .grid2{gap:16px 0;padding-top:12px}
+.detail .rate{padding-top:10px}
+.detail .bar{margin-top:8px}
+.empty{padding:34px 20px 26px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty-ic{width:56px;height:56px;border-radius:18px;background:var(--surface2);display:grid;place-items:center;
+  color:var(--t2);margin-bottom:14px}
+.empty-ic svg{width:26px;height:26px}
+.empty-title{font-size:16px;font-weight:600}
+.empty-sub{font-size:12px;color:var(--t3);line-height:1.7;margin-top:8px}
+.btn-secondary{height:40px;padding:0 18px;border-radius:999px;background:var(--surface2);color:var(--ink);
+  font-size:13px;font-weight:600;border:0;margin-top:16px;font-family:inherit}
+/* members */
+.chiprow{display:flex;gap:8px;margin:2px 0 14px;overflow:hidden}
+.chiprow .chip{height:30px;display:inline-flex;align-items:center;padding:0 13px;font-size:12px}
+.member-avatar{width:40px;height:40px;border-radius:50%;background:var(--surface2);display:grid;
+  place-items:center;font-size:14px;font-weight:600;color:var(--t2);flex:0 0 40px}
+.mrow{display:flex;align-items:center;gap:12px;height:68px;padding:0 16px}
+.mrow .mt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:-.1px}
+.mrow .ms{font-size:12px;color:var(--t3);margin-top:3px;font-variant-numeric:tabular-nums}
+.chev{width:16px;height:16px;color:#C3C9D1;flex:0 0 16px}
+/* detail */
+.backbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.profile{display:flex;flex-direction:column;align-items:center;padding:8px 0 20px}
+.pavatar{width:64px;height:64px;border-radius:50%;background:var(--surface2);display:grid;
+  place-items:center;font-size:22px;font-weight:600;color:var(--t2)}
+.profile h2{margin:14px 0 0;font-size:22px;font-weight:700;letter-spacing:-.5px}
+.pchips{display:flex;gap:8px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px 0;padding-top:16px}
+.kv .cap{margin-bottom:5px}
+.kv .v{font-size:24px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.kv .v span{font-size:12px;font-weight:500;color:var(--t3);margin-left:3px;letter-spacing:0}
+.rate{display:flex;align-items:center;justify-content:space-between;padding-top:14px}
+.bar{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:33%;background:var(--ink);border-radius:3px}
+.danger-row{display:flex;align-items:center;justify-content:center;height:56px;
+  color:var(--danger);font-size:15px;font-weight:600}
+/* settings */
+.backup{margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.backup .bl{font-size:12px;color:var(--t3);font-weight:500}
+.backup .bv{font-size:20px;font-weight:700;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.backup .bs{font-size:12px;color:var(--t3);margin-top:4px}
+.btn-ink-sm{height:38px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff;border:0;
+  font-size:13px;font-weight:600;font-family:inherit;white-space:nowrap}
+.group-title{font-size:12px;font-weight:600;color:var(--t3);letter-spacing:.02em;margin:22px 6px 8px}
+.srow{display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px}
+.srow .sicon{width:32px;height:32px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;
+  color:var(--t2);flex:0 0 32px}
+.srow .sicon svg{width:18px;height:18px}
+.srow .st{flex:1;min-width:0}
+.srow .st b{font-size:15px;font-weight:500;letter-spacing:-.1px}
+.srow .st p{margin:3px 0 0;font-size:12px;color:var(--t3);line-height:1.4}
+.badge{min-width:20px;height:20px;border-radius:999px;background:var(--danger);color:#fff;font-size:11px;
+  font-weight:600;display:grid;place-items:center;padding:0 6px}
+/* --- CSV mode --- */
+.btn-row{display:flex;gap:10px}
+.btn-ghost{flex:1;height:42px;border-radius:12px;background:var(--surface2);color:var(--ink);
+  font-size:13px;font-weight:600;border:0;font-family:inherit}
+.csvbox{margin-top:12px;background:var(--surface2);border-radius:12px;padding:12px 14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.65;
+  color:var(--t2);white-space:pre-wrap;word-break:break-all;overflow:hidden;max-height:150px}
+.csvbox .h{color:var(--ink);font-weight:600}
+.rowmeta{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--t3)}
+.rowmeta a{color:var(--t2);font-weight:600;text-decoration:none}
+/* --- error --- */
+.err{background:var(--warn-bg);border:1px solid #F0D3B4;border-radius:16px;padding:16px;margin-top:14px}
+.err .eh{display:flex;gap:10px;align-items:flex-start}
+.err .ei{width:20px;height:20px;flex:0 0 20px;color:var(--warn);margin-top:2px}
+.err b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.err p{margin:6px 0 0;font-size:12px;line-height:1.65;color:#7A4A1E}
+.err .ea{display:flex;gap:10px;margin-top:14px}
+.err .ea button{height:36px;border-radius:999px;font-size:13px;font-weight:600;border:0;font-family:inherit;padding:0 16px}
+.err .ea .pp{background:var(--ink);color:#fff}
+.err .ea .ss{background:transparent;color:var(--warn);border:1px solid #E3C29D}
+/* --- preview --- */
+.step.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.summary .l1{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.2px}
+.summary .l2{margin-top:6px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.summary .l3{display:flex;gap:8px;margin-top:12px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;
+  background:var(--surface2);font-size:11px;font-weight:600;color:var(--t2)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.prow{display:flex;align-items:center;gap:10px;height:62px;padding:0 16px}
+.prow .rk{width:18px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.prow .nm{flex:1;min-width:0}
+.prow .nm b{font-size:15px;font-weight:600;letter-spacing:-.1px}
+.prow .nm em{display:block;font-style:normal;font-size:11px;color:var(--t3);margin-top:3px}
+.prow .st{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.prow .tag{flex:0 0 64px;justify-content:center;padding:0 8px}
+.prow .st i{font-style:normal;font-size:10px;color:var(--t3);margin-left:2px;font-weight:500}
+.actions{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;gap:10px;padding:12px 20px 26px}
+.actions .s{flex:0 0 34%;height:48px;border-radius:999px;background:var(--surface2);color:var(--ink);
+  font-size:14px;font-weight:600;border:0;font-family:inherit}
+.actions .p{flex:1;height:48px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;
+  border:0;font-family:inherit}
+/* --- season --- */
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px}
+.monthbar .m{font-size:15px;font-weight:600;letter-spacing:-.1px;display:flex;align-items:center;gap:6px}
+.monthbar .ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--t3)}
+.monthbar .ico svg{width:18px;height:18px}
+.hero2 .nmrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;
+  font-size:15px;font-weight:600;color:var(--t2);flex:0 0 44px}
+.hero2 .who{flex:1;min-width:0}
+.hero2 .who b{font-size:16px;font-weight:600}
+.hero2 .who span{display:block;font-size:11px;color:var(--t3);margin-top:3px}
+.hero2 .big2{font-size:30px;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;line-height:1}
+.hero2 .big2 span{font-size:11px;font-weight:500;color:var(--t3);margin-left:2px;letter-spacing:0}
+.roundrow{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;font-variant-numeric:tabular-nums}
+.roundrow .l{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.roundrow .l .d{font-size:12px;color:var(--t3);font-weight:400}
+.roundrow .r{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.roundrow.off .l,.roundrow.off .r{color:var(--t3)}
+.roundrow.off .l{font-weight:500}
+/* --- permissions --- */
+.intro{margin:0 4px 4px;font-size:12px;line-height:1.7;color:var(--t3)}
+.perm{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);margin-top:12px}
+.perm.warn{border-color:#EAC7A6;box-shadow:inset 3px 0 0 var(--warn)}
+.perm .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.perm .pt{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-.1px}
+.perm .pi{width:32px;height:32px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;color:var(--t2)}
+.perm .pi svg{width:18px;height:18px}
+.perm p{margin:10px 0 0;font-size:12px;color:var(--t3);line-height:1.65}
+.perm .pb{display:flex;gap:10px;margin-top:12px}
+.perm .pb button{height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;border:0;font-family:inherit}
+.perm .pb .go{background:var(--ink);color:#fff}
+.perm .pb .ghost{background:var(--surface2);color:var(--ink)}
+.hintline{display:flex;gap:8px;margin:10px 4px 0;font-size:11px;color:var(--t3);line-height:1.6}
+.big-cta{width:100%;height:52px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;
+  border:0;font-family:inherit;margin-top:16px}
+.big-cta.off{background:var(--line);color:#9AA3AF}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(15,20,25,.42);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;
+  padding:10px 20px 26px;z-index:6}
+.grabber{width:38px;height:4px;border-radius:2px;background:#D9DEE5;margin:0 auto 14px}
+.sheet-title{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.sheet-body{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--t2)}
+.sheet-body b{color:var(--ink);font-weight:600}
+.sheet-list{margin:12px 0 0;padding-left:18px;font-size:12px;line-height:1.9;color:var(--t3)}
+.sheet-actions{display:flex;gap:10px;margin-top:18px}
+.sheet-actions .s{flex:0 0 34%;height:48px;border-radius:999px;background:var(--surface2);border:0;
+  font-size:14px;font-weight:600;font-family:inherit;color:var(--ink)}
+.sheet-actions .p{flex:1;height:48px;border-radius:999px;background:var(--ink);border:0;
+  font-size:15px;font-weight:600;font-family:inherit;color:#fff}
+/* diff */
+.mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.mini4 .k{text-align:center;background:var(--surface2);border-radius:12px;padding:10px 4px}
+.mini4 .k b{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mini4 .k span{display:block;font-size:11px;color:var(--t3);margin-top:2px}
+.diff{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px}
+.diff .old{font-size:14px;color:var(--t3);text-decoration:line-through}
+.diff .ar{color:var(--t3);font-size:12px}
+.diff .new{font-size:15px;font-weight:600}
+.diff .tag{margin-left:auto}
+/* lock */
+.lock{position:absolute;inset:0;background:linear-gradient(160deg,#20242B 0%,#2B3742 45%,#3D4A52 100%);
+  display:flex;flex-direction:column;padding:0 14px}
+.lock .clock{margin:30px 0 0 10px;color:#fff}
+.lock .clock b{font-size:64px;font-weight:600;letter-spacing:-2px;line-height:1}
+.lock .clock span{display:block;font-size:13px;opacity:.7;margin-top:6px}
+.notif{margin-top:auto;margin-bottom:26px;background:rgba(255,255,255,.94);border-radius:20px;padding:12px 14px}
+.notif .h{display:flex;align-items:center;gap:8px;font-size:11px;color:#5F6D7E}
+.notif .ic{width:18px;height:18px;border-radius:5px;background:var(--ink);color:#fff;display:grid;
+  place-items:center;font-size:9px;font-weight:700}
+.notif .t{margin-top:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.notif .b{margin-top:3px;font-size:13px;color:#3A4552;line-height:1.5}
+/* gallery */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shot{aspect-ratio:9/15;border-radius:10px;background:#fff;border:1px solid var(--line);padding:8px 7px;
+  display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.shot i{display:block;height:4px;border-radius:2px;background:var(--surface2)}
+.shot i:nth-child(2){width:84%}
+.shot i:nth-child(3){width:62%}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px;font-size:13px;font-weight:600}
+.ghead .meta{font-size:11px;font-weight:400;color:var(--t3)}
+/* conflict */
+.conflict{padding:14px 16px}
+.conflict .top{display:flex;align-items:center;justify-content:space-between}
+.conflict .tt{font-size:15px;font-weight:600}
+.conflict .cmp{margin-top:8px;display:flex;gap:14px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.conflict .cmp b{color:var(--ink);font-weight:600}
+.radio{display:flex;gap:16px;margin-top:10px}
+.radio label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
+.radio .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #C9D0D8;display:grid;place-items:center}
+.radio .dot.on{border-color:var(--ink)}
+.radio .dot.on::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--ink)}
+</style>
+</head>
+<body class="grid">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5h2.2l1.3-2h6l1.3 2h2.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V10.5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.8M8.6 7.2 12 3.8l3.4 3.4M6 11.5H4.6v8.7h14.8v-8.7H18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M6 19.5v-6M12 19.5v-14M18 19.5v-9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.9 19.6c.6-3.4 3.5-5.6 7.1-5.6s6.5 2.2 7.1 5.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7.5" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="16.5" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6.2" rx="7.2" ry="2.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 6.2v5.6c0 1.5 3.2 2.7 7.2 2.7s7.2-1.2 7.2-2.7V6.2M4.8 11.8v5.6c0 1.5 3.2 2.7 7.2 2.7s7.2-1.2 7.2-2.7v-5.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 4.6H7a2.4 2.4 0 0 0-2.4 2.4v8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-hdd" viewBox="0 0 24 24"><rect x="3.6" y="5.4" width="16.8" height="6.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.6" y="12.4" width="16.8" height="6.2" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.2" cy="8.5" r=".9" fill="currentColor"/><circle cx="7.2" cy="15.5" r=".9" fill="currentColor"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-idcard" viewBox="0 0 24 24"><rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="11" r="1.9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.9 15.6c.4-1.6 1.7-2.5 3.1-2.5s2.7.9 3.1 2.5M14.6 10.2h3.4M14.6 13.4h3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9.2" cy="10.2" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5.4 17.6 4.4-4.2 3.1 2.9 2.6-2.4 3.1 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.4 18.4h9.6a3.9 3.9 0 0 0 .5-7.8 5.6 5.6 0 0 0-10.7-1.4 4.6 4.6 0 0 0 .6 9.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.2c2.4-.8 4.6-.8 7 .6 2.4-1.4 4.6-1.4 7-.6v13c-2.4-.8-4.6-.8-7 .6-2.4-1.4-4.6-1.4-7-.6v-13Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.8v12.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1" fill="currentColor"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.4 3.2 19.4h17.6L12 4.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.8" r=".9" fill="currentColor"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 9h16" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="7" r=".8" fill="currentColor"/></symbol>
+<symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v6M12 10.4 7.6 13M12 10.4l4.4 2.6M12 14l-3 5.4M12 14l3 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
+
+<!-- ============ 1 战报 ============ -->
+<figure data-idx="1">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="content">
+    <div class="appbar incontent">
+      <div class="t">战报</div>
+      <div class="a">
+        <button class="iconbtn"><svg><use href="#i-filter"/></svg></button>
+        <button class="iconbtn"><svg><use href="#i-camera"/></svg></button>
+      </div>
+    </div>
+
+    <section class="card season">
+      <div class="srow">
+        <span class="cap">本月赛季</span>
+        <span class="sval">第 3 <span class="dim">/ 7 场</span></span>
+      </div>
+      <div class="track"><i></i></div>
+      <div class="sfoot">联赛 · 下一场 11 月 15 日 20:00</div>
+    </section>
+
+    <div class="sectionhead"><span>2026 年 11 月</span><span class="meta">4 场 · 224 星</span></div>
+
+    <section class="card tight" style="margin-top:-2px">
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">第 4 场 <span class="chip">部落战</span></div>
+          <div class="row-sub">2026-11-14 · 15 人</div>
+        </div>
+        <div class="metric"><b>56</b><span>星</span></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">第 3 场 <span class="chip">联赛</span></div>
+          <div class="row-sub">2026-11-12 · 15 人</div>
+        </div>
+        <div class="metric"><b>54</b><span>星</span></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">第 2 场 <span class="chip">部落战</span></div>
+          <div class="row-sub">2026-11-09 · 15 人</div>
+        </div>
+        <div class="metric"><b>57</b><span>星</span></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">第 1 场 <span class="chip">部落战</span></div>
+          <div class="row-sub">2026-11-03 · 15 人</div>
+        </div>
+        <div class="metric"><b>57</b><span>星</span></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tab on"><svg><use href="#i-list"/></svg><span>战报</span></div>
+    <div class="tab"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-plus"/></svg><span>导入</span></div>
+    <div class="tab"><svg><use href="#i-user"/></svg><span>成员</span></div>
+    <div class="tab"><svg><use href="#i-tune"/></svg><span>设置</span></div>
+  </nav>
+  <div class="homebar"><i></i></div>
+</div>
+<figcaption>01 战报 · 起始页</figcaption>
+</figure>
+
+<!-- ============ 2 统计 ============ -->
+<figure data-idx="2">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="content">
+    <div class="appbar incontent">
+      <div class="t">统计</div>
+      <div class="a">
+        <button class="iconbtn"><svg><use href="#i-filter"/></svg></button>
+        <button class="iconbtn"><svg><use href="#i-share"/></svg></button>
+      </div>
+    </div>
+
+    <div class="seg"><button class="on">总览</button><button>成员数据</button><button>预警</button></div>
+
+    <section class="card hero">
+      <div class="htop">
+        <div>
+          <div class="cap">本月场数</div>
+          <div class="big">4<span>场</span></div>
+        </div>
+        <div class="ring">
+          <svg width="84" height="84" viewBox="0 0 84 84">
+            <circle cx="42" cy="42" r="36" fill="none" stroke="#EDEFF2" stroke-width="7"/>
+            <circle cx="42" cy="42" r="36" fill="none" stroke="#2563EB" stroke-width="7" stroke-linecap="round"
+              stroke-dasharray="226.2" stroke-dashoffset="8.1" transform="rotate(-90 42 42)"/>
+          </svg>
+          <div class="rc"><b>96.4%</b><span>进攻率</span></div>
+        </div>
+      </div>
+      <div class="divider" style="margin:16px 0 0"></div>
+      <div class="duo">
+        <div><div class="cap">三星率</div><div class="num">23.5<span>%</span></div></div>
+        <div class="vline"></div>
+        <div><div class="cap">场均摧毁率</div><div class="num">74.7<span>%</span></div></div>
+      </div>
+    </section>
+
+    <div class="sectionhead"><span>逐场</span><span class="meta">星数为有效贡献</span></div>
+
+    <section class="card tight" style="margin-top:-2px">
+      <div class="row compact">
+        <div class="row-main"><div class="mt">第 4 场</div><div class="ms">2026-11-14</div></div>
+        <div class="metric"><b>56</b><span>星</span><div class="row-sub" style="margin-top:2px">三星 3 · 进攻 30</div></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row compact">
+        <div class="row-main"><div class="mt">第 3 场 <span class="chip">联赛</span></div><div class="ms">2026-11-12</div></div>
+        <div class="metric"><b>54</b><span>星</span><div class="row-sub" style="margin-top:2px">三星 2 · 进攻 30</div></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row compact">
+        <div class="row-main"><div class="mt">第 2 场</div><div class="ms">2026-11-09</div></div>
+        <div class="metric"><b>57</b><span>星</span><div class="row-sub" style="margin-top:2px">三星 4 · 进攻 30</div></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tab"><svg><use href="#i-list"/></svg><span>战报</span></div>
+    <div class="tab on"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-plus"/></svg><span>导入</span></div>
+    <div class="tab"><svg><use href="#i-user"/></svg><span>成员</span></div>
+    <div class="tab"><svg><use href="#i-tune"/></svg><span>设置</span></div>
+  </nav>
+  <div class="homebar"><i></i></div>
+</div>
+<figcaption>02 统计 · 三视图</figcaption>
+</figure>
+
+<!-- ============ 3 导入 截图模式 ============ -->
+<figure data-idx="3">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="appbar sub">
+    <button class="iconbtn"><svg><use href="#i-x"/></svg></button>
+    <div class="t">导入</div>
+    <div style="width:40px"></div>
+  </div>
+
+  <div class="content col">
+    <div class="steps">
+      <div class="step on"><i>1</i><span>选图</span></div><div class="stepline"></div>
+      <div class="step"><i>2</i><span>识别</span></div><div class="stepline"></div>
+      <div class="step"><i>3</i><span>校验</span></div><div class="stepline"></div>
+      <div class="step"><i>4</i><span>保存</span></div>
+    </div>
+
+    <div class="seg"><button class="on">截图</button><button>CSV</button></div>
+
+    <section class="card mat">
+      <div class="mat-head">
+        <span class="cap">本场类型</span>
+        <div class="chips"><span class="chip on">部落战</span><span class="chip">联赛</span></div>
+      </div>
+      <div class="divider" style="margin:14px -16px 0"></div>
+      <div class="mat-body">
+        <div class="thumbs">
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th more">+2</div>
+        </div>
+      </div>
+      <div class="mat-foot">
+        <div class="mat-text">
+          <div class="mat-title">最新一批 · 6 张</div>
+          <div class="mat-sub">今天 20:31 · 来自截图库</div>
+        </div>
+        <div class="mat-action">更换</div>
+      </div>
+    </section>
+
+    <button class="btn-primary">识别并预览</button>
+    <div class="route">当前：App 内识别（DeepSeek）· <a>改用外部 AI</a></div>
+    <div class="tips">
+      <b>一批截图只导入一场</b>
+      <p>导入成功后这批标记为「已导入 · 第 3 场」；删除战报会自动解除。</p>
+    </div>
+    <div class="footnote">最近导入：第 3 场 · 昨天 21:04</div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>03 导入 · 截图模式</figcaption>
+</figure>
+
+<!-- ============ 4 导入 空态 ============ -->
+<figure data-idx="4">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="appbar sub">
+    <button class="iconbtn"><svg><use href="#i-x"/></svg></button>
+    <div class="t">导入</div>
+    <div style="width:40px"></div>
+  </div>
+
+  <div class="content col">
+    <div class="steps">
+      <div class="step on"><i>1</i><span>选图</span></div><div class="stepline"></div>
+      <div class="step"><i>2</i><span>识别</span></div><div class="stepline"></div>
+      <div class="step"><i>3</i><span>校验</span></div><div class="stepline"></div>
+      <div class="step"><i>4</i><span>保存</span></div>
+    </div>
+
+    <div class="seg"><button class="on">截图</button><button>CSV</button></div>
+
+    <section class="card mat">
+      <div class="mat-head">
+        <span class="cap">本场类型</span>
+        <div class="chips"><span class="chip on">部落战</span><span class="chip">联赛</span></div>
+      </div>
+      <div class="divider" style="margin:14px -16px 0"></div>
+      <div class="empty">
+        <div class="empty-ic"><svg><use href="#i-camera"/></svg></div>
+        <div class="empty-title">还没有截图</div>
+        <div class="empty-sub">在战报页点「去截屏」，<br>在游戏里长按悬浮球截屏</div>
+        <button class="btn-secondary">选择图片</button>
+      </div>
+    </section>
+
+    <button class="btn-primary off">识别并预览</button>
+    <div class="route">从系统相册导入的图片会存进截图库</div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>04 导入 · 无截图</figcaption>
+</figure>
+
+<!-- ============ 5 成员 ============ -->
+<figure data-idx="5">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="content">
+    <div class="appbar incontent">
+      <div class="t">成员</div>
+      <div class="a"><button class="iconbtn"><svg><use href="#i-search"/></svg></button></div>
+    </div>
+
+    <div class="chiprow">
+      <span class="chip on">在册 15</span><span class="chip">首领 1</span><span class="chip">副首领 2</span><span class="chip">长老 3</span>
+    </div>
+
+    <section class="card tight">
+      <div class="mrow">
+        <div class="member-avatar">墨</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">墨白 <span class="chip">首领</span></div>
+          <div class="ms">本月 3 场 · 出刀 6 · 14 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow">
+        <div class="member-avatar">阿</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">阿骨 <span class="chip">副首领</span></div>
+          <div class="ms">本月 3 场 · 出刀 6 · 16 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow">
+        <div class="member-avatar">G</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">GuoAn <span class="chip">成员</span></div>
+          <div class="ms">本月 2 场 · 出刀 4 · 9 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow">
+        <div class="member-avatar">M</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">MaNgo <span class="chip">成员</span></div>
+          <div class="ms">本月 3 场 · 出刀 5 · 11 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow">
+        <div class="member-avatar">小</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">小满 <span class="chip">成员</span></div>
+          <div class="ms">本月 1 场 · 出刀 2 · 4 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow">
+        <div class="member-avatar">铁</div>
+        <div style="flex:1;min-width:0">
+          <div class="mt">铁锤 <span class="chip">成员</span></div>
+          <div class="ms">本月 3 场 · 出刀 6 · 15 星</div>
+        </div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tab"><svg><use href="#i-list"/></svg><span>战报</span></div>
+    <div class="tab"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-plus"/></svg><span>导入</span></div>
+    <div class="tab on"><svg><use href="#i-user"/></svg><span>成员</span></div>
+    <div class="tab"><svg><use href="#i-tune"/></svg><span>设置</span></div>
+  </nav>
+  <div class="homebar"><i></i></div>
+</div>
+<figcaption>05 成员 · 在册名单</figcaption>
+</figure>
+
+<!-- ============ 6 成员详情 ============ -->
+<figure data-idx="6">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="appbar sub">
+    <button class="iconbtn"><svg><use href="#i-back"/></svg></button>
+    <div class="t">成员</div>
+    <div style="width:40px"></div>
+  </div>
+
+  <div class="content detail">
+    <div class="profile">
+      <div class="pavatar">墨</div>
+      <h2>墨白</h2>
+      <div class="pchips"><span class="chip">首领</span><span class="chip">在册</span><span class="chip">#A2Q8</span></div>
+    </div>
+
+    <div class="sectionhead" style="margin-top:2px"><span>本月表现</span><span class="meta">2026 年 11 月</span></div>
+    <section class="card" style="margin-top:-2px">
+      <div class="grid2">
+        <div class="kv"><div class="cap">参战场次</div><div class="v">3<span>场</span></div></div>
+        <div class="kv"><div class="cap">出刀</div><div class="v">6<span>刀</span></div></div>
+        <div class="kv"><div class="cap">空刀</div><div class="v">0<span>刀</span></div></div>
+        <div class="kv"><div class="cap">有效贡献</div><div class="v">14<span>星</span></div></div>
+      </div>
+      <div class="divider" style="margin-top:16px"></div>
+      <div class="rate"><span class="cap">三星率</span><span style="font-size:16px;font-weight:700;letter-spacing:-.3px">33.3%</span></div>
+      <div class="bar"><i></i></div>
+    </section>
+
+    <div class="sectionhead"><span>最近 5 场</span><span class="meta">出刀 6 · 空刀 0</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="row compact" style="height:60px">
+        <div class="row-main"><div class="mt">第 4 场 <span class="chip">部落战</span></div><div class="ms">2026-11-14</div></div>
+        <div class="metric"><b>3</b><span>星</span><div class="row-sub" style="margin-top:2px">2 / 2 刀</div></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row compact" style="height:60px">
+        <div class="row-main"><div class="mt">第 3 场 <span class="chip">联赛</span></div><div class="ms">2026-11-12</div></div>
+        <div class="metric"><b>2</b><span>星</span><div class="row-sub" style="margin-top:2px">2 / 2 刀</div></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="row compact" style="height:60px">
+        <div class="row-main"><div class="mt">第 2 场</div><div class="ms">2026-11-09</div></div>
+        <div class="metric"><b>3</b><span>星</span><div class="row-sub" style="margin-top:2px">2 / 2 刀</div></div>
+      </div>
+    </section>
+
+    <section class="card tight" style="margin-top:14px">
+      <div class="danger-row">移出花名册</div>
+    </section>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>06 成员详情</figcaption>
+</figure>
+
+<!-- ============ 7 设置 ============ -->
+<figure data-idx="7">
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sb-right">
+    <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>
+    <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg>
+  </span></div>
+
+  <div class="content">
+    <div class="appbar incontent"><div class="t">设置</div></div>
+
+    <section class="card backup">
+      <div>
+        <div class="bl">上次备份</div>
+        <div class="bv">23 天前</div>
+        <div class="bs">建议每月备份一次</div>
+      </div>
+      <button class="btn-ink-sm">立即备份</button>
+    </section>
+
+    <div class="group-title">数据与安全</div>
+    <section class="card tight">
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-db"/></svg></div>
+        <div class="st"><b>备份与恢复</b><p>ZIP 备份 · 换机迁移的唯一后路</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-copy"/></svg></div>
+        <div class="st"><b>CSV 导出</b></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-hdd"/></svg></div>
+        <div class="st"><b>本机占用</b><p>数据库 · 备份 · 截图 42.6 MB</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-grid"/></svg></div>
+        <div class="st"><b>数据概览</b><p>4 场战报 · 15 位成员 · 15 在册</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+
+    <div class="group-title">身份与改名</div>
+    <section class="card tight">
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-idcard"/></svg></div>
+        <div class="st"><b>待确认身份</b></div>
+        <span class="badge">3</span>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-user"/></svg></div>
+        <div class="st"><b>合并建议</b></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+
+    <div class="group-title">截图与识别</div>
+    <section class="card tight">
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-camera"/></svg></div>
+        <div class="st"><b>悬浮球与截屏</b><p>已开启 · 长按悬浮球截屏</p></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow">
+        <div class="sicon"><svg><use href="#i-image"/></svg></div>
+        <div class="st"><b>截图图库</b></div>
+        <svg class="chev"><use href="#i-chev"/></svg>
+      </div>
+    </section>
+    <div class="fade"></div>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tab"><svg><use href="#i-list"/></svg><span>战报</span></div>
+    <div class="tab"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-plus"/></svg><span>导入</span></div>
+    <div class="tab"><svg><use href="#i-user"/></svg><span>成员</span></div>
+    <div class="tab on"><svg><use href="#i-tune"/></svg><span>设置</span></div>
+  </nav>
+  <div class="homebar"><i></i></div>
+</div>
+<figcaption>07 设置 · 备份与分组</figcaption>
+</figure>
+
+<!-- ============ 8 导入 CSV ============ -->
+<figure data-idx="8">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-x"/></svg></button><div class="t">导入</div><div style="width:40px"></div></div>
+  <div class="content col">
+    <div class="steps">
+      <div class="step on"><i>1</i><span>粘贴</span></div><div class="stepline"></div>
+      <div class="step"><i>2</i><span>解析</span></div><div class="stepline"></div>
+      <div class="step"><i>3</i><span>校验</span></div><div class="stepline"></div>
+      <div class="step"><i>4</i><span>保存</span></div>
+    </div>
+    <div class="seg"><button>截图</button><button class="on">CSV</button></div>
+    <section class="card mat">
+      <div class="mat-head"><span class="cap">本场类型</span><div class="chips"><span class="chip on">部落战</span><span class="chip">联赛</span></div></div>
+      <div class="divider" style="margin:14px -16px 0"></div>
+      <div style="padding-top:14px">
+        <div class="btn-row"><button class="btn-ghost">从剪贴板粘贴</button><button class="btn-ghost">选择 .csv 文件</button></div>
+        <div class="csvbox"><span class="h">成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号</span>
+墨白,1,4,100,72,12,11
+阿骨,2,5,100,100,11,10
+小满,3,2,84,,10,
+GuoAn,4,3,91,55,9,8
+MaNgo,5,1,63,,8,</div>
+        <div class="rowmeta"><span>已读取 50 行 · 列序校验通过</span><a>清空</a></div>
+      </div>
+    </section>
+    <button class="btn-primary">解析并预览</button>
+    <div class="route">CSV 与截图识别走同一条校验流程</div>
+    <div class="tips"><b>列序是冻结的</b><p>表头必须与使用说明一致，否则在解析阶段就报错，不会写进库。</p></div>
+    <div class="footnote">最近导入：第 3 场 · 昨天 21:04</div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>08 导入 · CSV 模式</figcaption>
+</figure>
+
+<!-- ============ 9 识别失败 ============ -->
+<figure data-idx="9">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-x"/></svg></button><div class="t">导入</div><div style="width:40px"></div></div>
+  <div class="content col">
+    <div class="steps">
+      <div class="step on"><i>1</i><span>选图</span></div><div class="stepline"></div>
+      <div class="step"><i>2</i><span>识别</span></div><div class="stepline"></div>
+      <div class="step"><i>3</i><span>校验</span></div><div class="stepline"></div>
+      <div class="step"><i>4</i><span>保存</span></div>
+    </div>
+    <div class="seg"><button class="on">截图</button><button>CSV</button></div>
+    <section class="card mat">
+      <div class="mat-head"><span class="cap">本场类型</span><div class="chips"><span class="chip on">部落战</span><span class="chip">联赛</span></div></div>
+      <div class="divider" style="margin:14px -16px 0"></div>
+      <div class="mat-body">
+        <div class="thumbs">
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th"><i></i><i></i><i></i></div>
+          <div class="th more">+2</div>
+        </div>
+      </div>
+      <div class="mat-foot">
+        <div class="mat-text"><div class="mat-title">最新一批 · 6 张</div><div class="mat-sub">今天 20:31 · 来自截图库</div></div>
+        <div class="mat-action">更换</div>
+      </div>
+    </section>
+    <div class="err">
+      <div class="eh">
+        <svg class="ei"><use href="#i-alert"/></svg>
+        <div>
+          <b>识别失败</b>
+          <p>网络连接失败，请检查网络后重试。本批截图仍保存在截图库，不会丢。</p>
+        </div>
+      </div>
+      <div class="ea"><button class="pp">重试</button><button class="ss">改用 CSV 粘贴</button></div>
+    </div>
+    <div class="footnote">最近导入：第 3 场 · 昨天 21:04</div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>09 导入 · 识别失败</figcaption>
+</figure>
+
+<!-- ============ 10 预览校验 ============ -->
+<figure data-idx="10">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">校验</div><div style="width:40px"></div></div>
+  <div class="content col" style="padding-bottom:92px">
+    <div class="steps">
+      <div class="step done"><i>✓</i><span>选图</span></div><div class="stepline"></div>
+      <div class="step done"><i>✓</i><span>识别</span></div><div class="stepline"></div>
+      <div class="step on"><i>3</i><span>校验</span></div><div class="stepline"></div>
+      <div class="step"><i>4</i><span>保存</span></div>
+    </div>
+    <section class="card summary">
+      <div class="l1">第 4 场 <span class="chip">部落战</span></div>
+      <div class="l2">2026-11-14 · 15 人 · 56 星 · 30 刀</div>
+      <div class="l3"><span class="tag">原图对照 6 张</span><span class="tag">已识别 50 行</span></div>
+    </section>
+    <div style="display:flex;gap:8px;align-items:center;margin:14px 4px 8px;font-size:12px;color:var(--warn)">
+      <svg width="16" height="16" style="flex:0 0 16px"><use href="#i-alert"/></svg>
+      <span>2 名成员身份待确认，保存后会标为「待纠正」</span>
+    </div>
+    <section class="card tight" style="margin-top:0">
+      <div class="prow"><div class="rk">1</div><div class="nm"><b>墨白</b><em>出刀 2 · 摧毁 100% / 72%</em></div><div class="st">4<i>星</i></div><span class="tag ok">已匹配</span></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">2</div><div class="nm"><b>阿骨</b><em>出刀 2 · 摧毁 100% / 100%</em></div><div class="st">5<i>星</i></div><span class="tag ok">已匹配</span></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">3</div><div class="nm"><b>小满</b><em>出刀 1 · 摧毁 84%</em></div><div class="st">2<i>星</i></div><span class="tag warn">待确认</span></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">4</div><div class="nm"><b>GuoAn</b><em>出刀 2 · 摧毁 91% / 55%</em></div><div class="st">3<i>星</i></div><span class="tag">新成员</span></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">5</div><div class="nm"><b>MaNgo</b><em>出刀 1 · 摧毁 63%</em></div><div class="st">1<i>星</i></div><span class="tag warn">待确认</span></div>
+    </section>
+  </div>
+  <div class="actions"><button class="s">返回修改</button><button class="p">保存导入</button></div>
+</div>
+<figcaption>10 校验 · 预览与身份确认</figcaption>
+</figure>
+
+<!-- ============ 11 赛季 ============ -->
+<figure data-idx="11">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">赛季</div><div style="width:40px"></div></div>
+  <div class="content">
+    <div class="monthbar">
+      <div class="ico"><svg><use href="#i-back"/></svg></div>
+      <div class="m">2026 年 11 月</div>
+      <div class="ico"><svg style="transform:rotate(180deg)"><use href="#i-back"/></svg></div>
+    </div>
+    <section class="card hero2">
+      <div class="cap">本月 Hero · 联赛</div>
+      <div class="nmrow">
+        <div class="avatar">墨</div>
+        <div class="who"><b>墨白</b><span>出战 3 场 · 满勤</span></div>
+        <div class="big2">14<span>星</span></div>
+      </div>
+    </section>
+    <div class="sectionhead"><span>场次总览</span><span class="meta">3 / 7 场</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="roundrow"><div class="l">第 1 场 <span class="d">11-03</span></div><div class="r">57 星 · 30 刀</div></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="roundrow"><div class="l">第 2 场 <span class="d">11-06</span></div><div class="r">54 星 · 30 刀</div></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="roundrow"><div class="l">第 3 场 <span class="d">11-09</span></div><div class="r">57 星 · 30 刀</div></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="roundrow off"><div class="l">第 4 场 <span class="d">11-15</span></div><div class="r">未开始</div></div>
+    </section>
+    <div class="sectionhead"><span>成员轮换</span><span class="meta">12 / 15 人已出战</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="prow"><div class="rk">1</div><div class="nm"><b>阿骨</b><em>出战 3 / 3 场</em></div><div class="st">16<i>星</i></div></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">2</div><div class="nm"><b>墨白</b><em>出战 3 / 3 场</em></div><div class="st">14<i>星</i></div></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">3</div><div class="nm"><b>小满 <span class="tag warn">建议轮换</span></b><em>出战 1 / 3 场</em></div><div class="st">4<i>星</i></div></div>
+    </section>
+    <div class="fade"></div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>11 赛季 · Hero / 场次 / 轮换</figcaption>
+</figure>
+
+<!-- ============ 12 权限引导 ============ -->
+<figure data-idx="12">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">截图工具</div><div style="width:40px"></div></div>
+  <div class="content">
+    <p class="intro">去截屏需要两项系统权限。开启后回到本页，状态会自动更新。</p>
+    <section class="perm">
+      <div class="ph">
+        <div class="pt"><span class="pi"><svg><use href="#i-window"/></svg></span>悬浮窗</div>
+        <span class="tag ok">已开启</span>
+      </div>
+      <p>让悬浮球显示在游戏画面上，点一下可直接启动游戏。</p>
+      <div class="pb"><button class="ghost">关闭</button></div>
+    </section>
+    <section class="perm warn">
+      <div class="ph">
+        <div class="pt"><span class="pi"><svg><use href="#i-access"/></svg></span>无障碍截屏</div>
+        <span class="tag warn">未开启</span>
+      </div>
+      <p>长按悬浮球时自动滚动并连续截图。系统不允许 App 自行开启，必须由你手动打开。</p>
+      <div class="pb"><button class="go">前往开启</button></div>
+    </section>
+    <div class="hintline">
+      <svg width="14" height="14" style="flex:0 0 14px;margin-top:2px"><use href="#i-info"/></svg>
+      <span>在系统「无障碍」列表里找到「COC 战报工具」并打开；系统页无法高亮具体条目。</span>
+    </div>
+    <section class="perm">
+      <div class="ph">
+        <div class="pt"><span class="pi"><svg><use href="#i-camera"/></svg></span>先试截一张</div>
+      </div>
+      <p>开启后先在这里自检，确认「能截、能存」，再去游戏里用悬浮球。</p>
+      <div class="pb"><button class="ghost">自检</button></div>
+    </section>
+    <button class="big-cta off">启动游戏截屏</button>
+    <div class="footnote">两项权限都开启后才能开始截屏</div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>12 截图工具 · 权限引导</figcaption>
+</figure>
+
+<!-- ============ 13 花名册识别确认 ============ -->
+<figure data-idx="13">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar"><div class="t">成员</div><div class="a"><button class="iconbtn"><svg><use href="#i-search"/></svg></button></div></div>
+  <div class="content">
+    <div class="chiprow"><span class="chip on">在册 15</span><span class="chip">首领 1</span><span class="chip">副首领 2</span><span class="chip">长老 3</span></div>
+    <section class="card tight">
+      <div class="mrow"><div class="member-avatar">墨</div><div style="flex:1;min-width:0"><div class="mt">墨白 <span class="chip">首领</span></div><div class="ms">本月 3 场 · 出刀 6 · 14 星</div></div></div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow"><div class="member-avatar">阿</div><div style="flex:1;min-width:0"><div class="mt">阿骨 <span class="chip">副首领</span></div><div class="ms">本月 3 场 · 出刀 6 · 16 星</div></div></div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow"><div class="member-avatar">G</div><div style="flex:1;min-width:0"><div class="mt">GuoAn <span class="chip">成员</span></div><div class="ms">本月 2 场 · 出刀 4 · 9 星</div></div></div>
+      <div class="divider" style="margin-left:68px"></div>
+      <div class="mrow"><div class="member-avatar">M</div><div style="flex:1;min-width:0"><div class="mt">MaNgo <span class="chip">成员</span></div><div class="ms">本月 3 场 · 出刀 5 · 11 星</div></div></div>
+    </section>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><svg><use href="#i-list"/></svg><span>战报</span></div>
+    <div class="tab"><svg><use href="#i-chart"/></svg><span>统计</span></div>
+    <div class="tab"><svg><use href="#i-plus"/></svg><span>导入</span></div>
+    <div class="tab on"><svg><use href="#i-user"/></svg><span>成员</span></div>
+    <div class="tab"><svg><use href="#i-tune"/></svg><span>设置</span></div>
+  </nav>
+  <div class="homebar"><i></i></div>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="sheet-title">识别花名册截图</div>
+    <p class="sheet-body">将把 6 张截图上传到 <b>DeepSeek</b>（你配置的服务商）识别成员名单。</p>
+    <ul class="sheet-list">
+      <li>只发送这 6 张截图，不发送本机其他数据</li>
+      <li>识别结果先进入「批量更新」预览，确认后才写入</li>
+      <li>可随时在 设置 → 云端识别 关闭这条通道</li>
+    </ul>
+    <div class="sheet-actions"><button class="s">取消</button><button class="p">上传并识别</button></div>
+  </div>
+</div>
+<figcaption>13 花名册识别 · 上传确认</figcaption>
+</figure>
+
+<!-- ============ 14 批量更新差异 ============ -->
+<figure data-idx="14">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">批量更新</div><div style="width:40px"></div></div>
+  <div class="content" style="padding-bottom:92px">
+    <section class="card">
+      <div class="cap">比对 50 行</div>
+      <div style="font-size:17px;font-weight:600;letter-spacing:-.2px;margin-top:6px">发现 6 项变化</div>
+      <div class="mini4">
+        <div class="k"><b>3</b><span>新增</span></div>
+        <div class="k"><b>2</b><span>改名</span></div>
+        <div class="k"><b>1</b><span>职位</span></div>
+        <div class="k"><b>0</b><span>移出</span></div>
+      </div>
+    </section>
+    <div class="sectionhead"><span>新增成员</span><span class="meta">3</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="diff"><div class="new">小满</div><span class="tag">新成员</span></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="diff"><div class="new">铁锤</div><span class="tag">新成员</span></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="diff"><div class="new">清风</div><span class="tag">新成员</span></div>
+    </section>
+    <div class="sectionhead"><span>改名</span><span class="meta">2</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="diff"><span class="old">墨白2</span><span class="ar">→</span><span class="new">墨白</span><span class="tag">改名</span></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="diff"><span class="old">guoan</span><span class="ar">→</span><span class="new">GuoAn</span><span class="tag">改名</span></div>
+    </section>
+    <div class="sectionhead"><span>职位变更</span><span class="meta">1</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="diff"><span class="new">阿骨</span><span class="old">成员</span><span class="ar">→</span><span class="new">副首领</span><span class="tag">职位</span></div>
+    </section>
+  </div>
+  <div class="actions"><button class="s">取消</button><button class="p">应用 6 项</button></div>
+</div>
+<figcaption>14 批量更新 · 差异预览</figcaption>
+</figure>
+
+<!-- ============ 15 身份管理 ============ -->
+<figure data-idx="15">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">身份与改名</div><div style="width:40px"></div></div>
+  <div class="content">
+    <div class="seg"><button class="on">待确认 3</button><button>合并建议 2</button><button>操作记录</button></div>
+    <div class="sectionhead" style="margin-top:18px"><span>待确认</span><span class="meta">不影响已存战报</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="prow"><div class="rk">1</div><div class="nm"><b>墨白2</b><em>来自 第 4 场 · 2026-11-14</em></div><span class="tag warn">待确认</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">2</div><div class="nm"><b>骨哥</b><em>来自 第 3 场 · 2026-11-12</em></div><span class="tag warn">待确认</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:44px"></div>
+      <div class="prow"><div class="rk">3</div><div class="nm"><b>小滿</b><em>来自 第 2 场 · 2026-11-09</em></div><span class="tag warn">待确认</span><svg class="chev"><use href="#i-chev"/></svg></div>
+    </section>
+    <div class="sectionhead"><span>合并建议</span><span class="meta">名字相似</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="prow"><div class="rk"><svg width="14" height="14"><use href="#i-user"/></svg></div><div class="nm"><b>阿骨 <span style="color:var(--t3);font-weight:400">↔</span> 骨哥</b><em>相似度 92% · 同场出现过 1 次</em></div><span class="tag">查看</span></div>
+    </section>
+    <div class="tips"><b>确认后可随时撤销</b><p>身份合并与改名都会写入操作记录，可在「操作记录」里回溯或撤销。</p></div>
+  </div>
+</div>
+<figcaption>15 身份与改名 · 待确认</figcaption>
+</figure>
+
+<!-- ============ 16 截图图库 ============ -->
+<figure data-idx="16">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">截图图库</div><div class="a"><button class="iconbtn" style="font-size:14px;font-weight:600;width:auto;padding:0 10px">选择</button></div></div>
+  <div class="content">
+    <div class="ghead"><span>今天 20:31</span><span class="meta">6 张 · 一次滚动截屏</span></div>
+    <div class="grid3">
+      <div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="ghead"><span>昨天 21:04</span><span class="meta">4 张 · 已用于第 3 场</span></div>
+    <div class="grid3">
+      <div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="shot"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="fade"></div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>16 截图图库 · 按批次分组</figcaption>
+</figure>
+
+<!-- ============ 17 云端识别设置 ============ -->
+<figure data-idx="17">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">云端识别</div><div style="width:40px"></div></div>
+  <div class="content">
+    <section class="card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div>
+          <div class="cap">当前服务商</div>
+          <div style="font-size:17px;font-weight:600;margin-top:4px">DeepSeek</div>
+          <div class="cap" style="margin-top:8px">deepseek-chat · 只在点「识别」时上传</div>
+        </div>
+        <span class="tag ok">可用</span>
+      </div>
+    </section>
+    <div class="group-title">配置</div>
+    <section class="card tight">
+      <div class="srow"><div class="sicon"><svg><use href="#i-cloud"/></svg></div><div class="st"><b>服务商</b></div><span class="tag">DeepSeek</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow"><div class="sicon"><svg><use href="#i-grid"/></svg></div><div class="st"><b>模型</b></div><span class="tag">deepseek-chat</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow"><div class="sicon"><svg><use href="#i-idcard"/></svg></div><div class="st"><b>API Key</b></div><span class="tag ok">已保存</span><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow"><div class="sicon"><svg><use href="#i-book"/></svg></div><div class="st"><b>识别提示词</b><p>已自定义 · 会附带在册名单 15 人</p></div><svg class="chev"><use href="#i-chev"/></svg></div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow"><div class="sicon"><svg><use href="#i-image"/></svg></div><div class="st"><b>自动裁剪</b><p>上传前裁掉非表格区域</p></div><span class="tag ok">开</span></div>
+      <div class="divider" style="margin-left:62px"></div>
+      <div class="srow"><div class="sicon"><svg><use href="#i-check"/></svg></div><div class="st"><b>测试连接</b></div><svg class="chev"><use href="#i-chev"/></svg></div>
+    </section>
+    <div class="hintline">
+      <svg width="14" height="14" style="flex:0 0 14px;margin-top:2px"><use href="#i-info"/></svg>
+      <span>不配置也能用：导入页可以改用「分享给外部 AI」，本机仍然完全离线。</span>
+    </div>
+    <div class="fade"></div>
+  </div>
+  <div class="homebar float"><i></i></div>
+</div>
+<figcaption>17 云端识别 · 配置</figcaption>
+</figure>
+
+<!-- ============ 18 通知 ============ -->
+<figure data-idx="18">
+<div class="phone">
+  <div class="lock">
+    <div class="statusbar" style="color:#fff"></div>
+    <div class="clock"><b>9:41</b><span>11 月 14 日 星期五</span></div>
+    <div class="notif">
+      <div class="h"><span class="ic">战</span><span>COC 战报工具</span><span style="margin-left:auto">现在</span></div>
+      <div class="t">已截 6 张战报截图</div>
+      <div class="b">点击导入并识别这批截图</div>
+    </div>
+    <div style="display:flex;justify-content:center;padding-bottom:10px"><span style="width:134px;height:5px;border-radius:3px;background:#fff;opacity:.85"></span></div>
+  </div>
+</div>
+<figcaption>18 通知 · 截屏完成</figcaption>
+</figure>
+
+<!-- ============ 19 备份导入冲突 ============ -->
+<figure data-idx="19">
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="appbar sub"><button class="iconbtn"><svg><use href="#i-back"/></svg></button><div class="t">导入备份</div><div style="width:40px"></div></div>
+  <div class="content" style="padding-bottom:92px">
+    <section class="card">
+      <div class="cap">备份包含 6 场 · 本机已有 4 场</div>
+      <div style="font-size:17px;font-weight:600;letter-spacing:-.2px;margin-top:6px">2 场内容不一致</div>
+      <div class="mini4">
+        <div class="k"><b>2</b><span>新增</span></div>
+        <div class="k"><b>2</b><span>冲突</span></div>
+        <div class="k"><b>2</b><span>相同</span></div>
+        <div class="k"><b>0</b><span>跳过</span></div>
+      </div>
+    </section>
+    <div class="sectionhead"><span>冲突场次</span><span class="meta">默认保留本机</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="conflict">
+        <div class="top"><div class="tt">第 4 场 · 2026-11-14</div><span class="tag warn">冲突</span></div>
+        <div class="cmp"><span>本机 <b>56</b> 星 · 15 人</span><span>备份 <b>57</b> 星 · 15 人</span></div>
+        <div class="radio"><label><span class="dot on"></span>保留本机</label><label><span class="dot"></span>采用备份</label></div>
+      </div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="conflict">
+        <div class="top"><div class="tt">第 3 场 · 2026-11-12</div><span class="tag warn">冲突</span></div>
+        <div class="cmp"><span>本机 <b>54</b> 星 · 15 人</span><span>备份 <b>57</b> 星 · 15 人</span></div>
+        <div class="radio"><label><span class="dot on"></span>保留本机</label><label><span class="dot"></span>采用备份</label></div>
+      </div>
+    </section>
+    <div class="sectionhead"><span>其余</span><span class="meta">不会覆盖本机</span></div>
+    <section class="card tight" style="margin-top:-2px">
+      <div class="diff"><div class="new">备份独有 2 场</div><span class="tag">将新增</span></div>
+      <div class="divider" style="margin-left:16px"></div>
+      <div class="diff"><div class="new">内容相同 2 场</div><span class="tag">跳过</span></div>
+    </section>
+  </div>
+  <div class="actions"><button class="s">全部保留本机</button><button class="p">继续导入</button></div>
+</div>
+<figcaption>19 备份导入 · 冲突处理</figcaption>
+</figure>
+
+<script>
+var SB = '<span>9:41</span><span class="sb-right">' +
+ '<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" y="0" width="3" height="11" rx="1"/></svg>' +
+ '<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.2 4.4a10 10 0 0 1 13.6 0"/><path d="M3.8 7.1a6.3 6.3 0 0 1 8.4 0"/><path d="M6.4 9.7a2.6 2.6 0 0 1 3.2 0"/></svg>' +
+ '<svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".7" y=".7" width="20.6" height="10.6" rx="3.2" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15.6" height="7" rx="2" fill="currentColor"/><path d="M23 4.2v3.6c1-.3 1.6-.9 1.6-1.8S24 4.5 23 4.2Z" fill="currentColor" fill-opacity=".45"/></svg></span>';
+document.querySelectorAll('.statusbar').forEach(function (el) { if (!el.children.length) el.innerHTML = SB; });
+const s = new URLSearchParams(location.search).get('s');
+if (s) {
+  document.body.className = 'single';
+  document.querySelectorAll('figure').forEach(function (f) {
+    if (f.dataset.idx !== s) f.remove();
+  });
+}
+</script>
+</body>
+</html>

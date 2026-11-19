@@ -2,7 +2,9 @@ package com.cocwar.next.feature.backup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +16,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.StatusChip
@@ -29,7 +32,7 @@ import com.cocwar.next.core.ui.theme.pageHorizontalPadding
  * 而不是导入完了才发现少了场次。异常场整场跳过（半场数据会让参战率算错）。
  *
  * v2.0：说明收进一张白卡，警告语气只落在 `StatusChip` 上，不做整屏红底；
- * 两个按钮留在内容流末尾，主操作（跳过异常并导入）全宽。
+ * 两个按钮留在内容流末尾，左右排列：取消在左、确认在右，且都用浅色系（主操作 tonal）。
  */
 @Composable
 internal fun BackupSkipConfirmPane(
@@ -95,16 +98,24 @@ internal fun BackupSkipConfirmPane(
                 )
             }
         }
-        PrimaryButton(
-            text = stringResource(R.string.backup_skip_confirm, page.kept),
-            onClick = onConfirm,
-            fillMaxWidth = true,
-        )
-        SecondaryButton(
-            text = stringResource(R.string.backup_skip_cancel),
-            onClick = onCancel,
-            fillMaxWidth = true,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x3),
+        ) {
+            SecondaryButton(
+                text = stringResource(R.string.backup_skip_cancel),
+                onClick = onCancel,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+            )
+            PrimaryButton(
+                text = stringResource(R.string.backup_skip_confirm, page.kept),
+                onClick = onConfirm,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+                tone = PrimaryButtonTone.Tonal,
+            )
+        }
     }
 }
 

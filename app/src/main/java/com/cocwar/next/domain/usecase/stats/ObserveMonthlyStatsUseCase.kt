@@ -1,5 +1,6 @@
 package com.cocwar.next.domain.usecase.stats
 
+import com.cocwar.next.domain.di.DefaultDispatcher
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.stats.AlertStatsCalculator
 import com.cocwar.next.domain.rule.stats.MemberStatsCalculator
@@ -10,8 +11,10 @@ import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 
 /**
  * 统计页数据编排（PRD FR-4 / 6.10）。
@@ -28,6 +31,7 @@ class ObserveMonthlyStatsUseCase @Inject constructor(
     private val warEventRepository: WarEventRepository,
     private val memberRepository: MemberRepository,
     private val rosterRepository: RosterRepository,
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) {
 
     /** 统计页数据流；月份固定按东八区自然月由 Repository 过滤（PRD 6.10），此处不回落。 */
@@ -54,6 +58,6 @@ class ObserveMonthlyStatsUseCase @Inject constructor(
                 globalEventCount = globalEventCount,
                 monthEventCountAllTypes = monthEvents.size,
             )
-        }
+        }.flowOn(defaultDispatcher)
     }
 }

@@ -71,6 +71,31 @@ interface WarEventDao {
     suspend fun countByTypeAndRange(type: String, startInclusive: Long, endExclusive: Long): Int
 
     /**
+     * 成员详情页月度轻量读（FR-6.5）：只取该成员参战的场次（JOIN `war_members` 过滤
+     * `member_id`），顺序与统计读一致（`createdAt` 升序、同刻按主键升序）。
+     */
+    @Query(
+        "SELECT war_events.* FROM war_events " +
+            "INNER JOIN war_members ON war_members.event_id = war_events.id " +
+            "WHERE war_members.member_id = :memberId AND war_events.type = :type " +
+            "AND war_events.created_at >= :startInclusive AND war_events.created_at < :endExclusive " +
+            "ORDER BY war_events.created_at ASC, war_events.id ASC",
+    )
+    fun observeByMemberAndTypeRangeAscending(
+        memberId: Long,
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<WarEventEntity>>
+
+    /** 同 [countByTypeAndRange] 的响应式版本（该类型当月总场次 = 成员参与率分母）。 */
+    @Query(
+        "SELECT COUNT(*) FROM war_events WHERE type = :type " +
+            "AND created_at >= :startInclusive AND created_at < :endExclusive",
+    )
+    fun observeCountByTypeAndRange(type: String, startInclusive: Long, endExclusive: Long): Flow<Int>
+
+    /**
      * 一次性读取某月窗口内的全部事件（导入按 4.3 取号用：需要当月全部战报名）。
      * 与 [observeInRange] 的区别只是「一次读取」而不是「持续观察」。
      */
@@ -79,6 +104,15 @@ interface WarEventDao {
             "ORDER BY created_at ASC",
     )
     suspend fun getInRange(startInclusive: Long, endExclusive: Long): List<WarEventEntity>
+
+    /**
+     * 阶段3A：全部战报，`createdAt` 升序（同一时刻再按主键升序，保证顺序稳定）。
+     *
+     * 供「批次 → 第 N 场」计算用：[source_batch_id] 的场次号是**同类型同月内的自然序号**，
+     * 没有批次的场次同样占一个序号，因此不能只查 `source_batch_id IS NOT NULL` 的行。
+     */
+    @Query("SELECT * FROM war_events ORDER BY created_at ASC, id ASC")
+    suspend fun getAllAscending(): List<WarEventEntity>
 
     @Query("SELECT COUNT(*) FROM war_events")
     fun observeCount(): Flow<Int>
@@ -92,6 +126,13 @@ interface WarEventDao {
     /** 重复导入幂等判断：`externalKey` 即备份里的「事件ID」（PRD 4.2.1 / FR-8.2）。 */
     @Query("SELECT * FROM war_events WHERE external_key = :externalKey LIMIT 1")
     suspend fun getByExternalKey(externalKey: String): WarEventEntity?
+
+    /**
+     * 阶段3B：截图批次是否已经落库（一个批次最多一场，由 `source_batch_id` 的 UNIQUE 索引兜底）。
+     * 返回整行是因为失败提示要带上「已导入那场的战报名」。
+     */
+    @Query("SELECT * FROM war_events WHERE source_batch_id = :sourceBatchId LIMIT 1")
+    suspend fun getBySourceBatchId(sourceBatchId: String): WarEventEntity?
 
     /** 返回 rowid；`war_events` 主键是 TEXT，Repository 不使用该返回值。 */
     @Insert

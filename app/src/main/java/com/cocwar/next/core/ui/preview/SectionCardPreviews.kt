@@ -2,6 +2,7 @@ package com.cocwar.next.core.ui.preview
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -71,6 +72,22 @@ private fun SectionCardSample() {
                     color = colors.textSecondary,
                 )
             }
+        }
+
+        SectionCard(contentPadding = PaddingValues()) {
+            Text(
+                text = "行间分隔线内缩 16dp",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x2),
+            )
+            SectionDivider(inset = true)
+            Text(
+                text = "行自带内边距、容器零内边距的列表用 inset = true；页面级分割线保持默认拉满",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textTertiary,
+                modifier = Modifier.padding(horizontal = spacing.x4, vertical = spacing.x2),
+            )
         }
     }
 }

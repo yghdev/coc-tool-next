@@ -32,7 +32,7 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
  * 其余步用第三档灰 `textTertiary`，**不做大色块进度条**，避免抢走预览表的主体地位。
  * 整行高度取 `chipHeight`（26dp），满足「≤32dp」的紧凑要求。
  *
- * 步骤与页面状态一一对应：[ImportUiState.Editing] 选择 → [ImportUiState.Parsing] 识别
+ * 步骤与页面状态一一对应：[ImportUiState.Editing] 选择 → [ImportUiState.Parsing] 解析
  * → [ImportUiState.Preview] 校验 → [ImportUiState.Saving] 保存。
  */
 @Composable
@@ -49,7 +49,7 @@ internal fun ImportStepTrail(
     ImportStepRow(
         steps = listOf(
             stringResource(R.string.imports_step_select),
-            stringResource(R.string.imports_step_recognize),
+            stringResource(R.string.imports_step_parse),
             stringResource(R.string.imports_step_verify),
             stringResource(R.string.imports_step_save),
         ),

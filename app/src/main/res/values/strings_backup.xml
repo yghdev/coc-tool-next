@@ -95,8 +95,21 @@
     <string name="backup_result_done">完成</string>
 
     <!-- 设置页入口（SettingsScreen 新增分组；文案按任务要求也放在本文件） -->
-    <string name="settings_data_section">数据</string>
-    <string name="settings_data_management_title">数据管理</string>
+    <string name="settings_data_section">数据与安全</string>
+    <string name="settings_identity_section">身份与改名</string>
+    <string name="settings_appearance_about_title">外观与关于</string>
+    <string name="settings_backup_card_title">备份是唯一后路</string>
+    <string name="settings_backup_never">还没有备份过，建议现在导出一次。</string>
+    <string name="settings_backup_today">上次备份：今天。</string>
+    <string name="settings_backup_days">上次备份：%1$d 天前。</string>
+    <string name="settings_backup_stale">上次备份：%1$d 天前，超过 14 天建议重新备份。</string>
+    <string name="settings_backup_action">立即备份</string>
+    <string name="settings_debug_section">调试（仅 debug 构建）</string>
+    <string name="settings_debug_seed_title">写入示例数据</string>
+    <string name="settings_debug_seed_description">8 场战报 + 20 名成员，用来对照设计稿</string>
+    <string name="settings_data_overview_title">数据概览</string>
+    <string name="settings_data_overview_description">战报 / 成员身份 / 在册 的本机计数</string>
+    <string name="settings_data_management_title">备份与恢复</string>
     <string name="settings_data_management_description">备份导出 / 导入</string>
 
     <!-- 本机占用（FR-8.7） -->
@@ -110,6 +123,6 @@
     <string name="backup_skip_detail_title">异常场次（整场跳过，避免半场数据让参战率算错）：</string>
     <string name="backup_skip_item">· %1$s：%2$s</string>
     <string name="backup_skip_more">…另有 %1$d 场异常已省略</string>
-    <string name="backup_skip_confirm">跳过异常，导入 %1$d 场</string>
-    <string name="backup_skip_cancel">取消，不导入</string>
+    <string name="backup_skip_confirm">仍然导入 %1$d 场</string>
+    <string name="backup_skip_cancel">取消</string>
 </resources>

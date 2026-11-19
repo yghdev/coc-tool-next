@@ -26,6 +26,7 @@ internal object TestEntities {
         isSample: Boolean = false,
         createdAt: Long = TestData.MARCH_2026_START,
         importedAt: Long = createdAt,
+        sourceBatchId: String? = null,
     ): WarEventEntity = WarEventEntity(
         id = id,
         externalKey = externalKey,
@@ -37,6 +38,7 @@ internal object TestEntities {
         isSample = isSample,
         createdAt = createdAt,
         importedAt = importedAt,
+        sourceBatchId = sourceBatchId,
     )
 
     fun member(

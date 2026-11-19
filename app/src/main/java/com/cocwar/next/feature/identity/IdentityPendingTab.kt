@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
@@ -142,6 +143,7 @@ private fun PendingBatchBar(
                     onClick = actions.onOpenPendingTargetPicker,
                     enabled = selectedCount > 0 && !content.busy,
                     fillMaxWidth = true,
+                    tone = PrimaryButtonTone.Tonal,
                 )
             }
         }

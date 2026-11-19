@@ -138,6 +138,32 @@ class ImportPromptBuilderTest {
     }
 
     // ------------------------------------------------------------------
+    // 上下文隔离（PRD FR-9）：两种提示词都要首尾各压一次
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `两种提示词都以隔离声明开头并以复核结尾`() {
+        val war = ImportPromptBuilder.warReportPrompt(WarType.WAR, listOf("张三"))
+        val roster = ImportPromptBuilder.rosterPrompt(listOf("张三"))
+
+        listOf(war to "战报", roster to "花名册").forEach { (prompt, label) ->
+            val firstLine = prompt.lineSequence().first { it.isNotBlank() }
+            assertTrue("$label 提示词第一条必须是隔离声明，实际是：$firstLine", firstLine == ImportPromptBuilder.ISOLATION_HEADER)
+            val lastLine = prompt.lineSequence().last { it.isNotBlank() }
+            assertTrue("$label 提示词最后一条必须是隔离复核，实际是：$lastLine", lastLine == ImportPromptBuilder.ISOLATION_TAIL)
+            assertTrue("$label 隔离声明要写明忽略历史消息", prompt.contains("历史"))
+        }
+    }
+
+    @Test
+    fun `隔离声明不影响名单与易混名段的结构`() {
+        val prompt = ImportPromptBuilder.warReportPrompt(WarType.WAR, roster(7))
+
+        assertEquals("名单仍然每行 6 个", 2, nameLines(prompt).size)
+        assertTrue("名单段仍完整", prompt.contains("【在册名单（共 7 个"))
+    }
+
+    // ------------------------------------------------------------------
     // ImportPromptContext 重载（UI 直接调用）
     // ------------------------------------------------------------------
 

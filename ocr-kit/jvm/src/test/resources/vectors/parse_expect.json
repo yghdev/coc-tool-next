@@ -1,0 +1,1275 @@
+[
+ {
+  "file": "Screenshot_20261104_212559_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "1. 270 耀城 第1次进攻 22. 云边镇身边人 100% ★★★ 6★\n第2次进攻 24. 盗墓笔记 100% ★★★ 6★\n\n2. 199 无道 第1次进攻 11. 21iJD03 100% ★★★ 6★\n副首领 第2次进攻 12. F4 100% ★★★ 6★\n\n3. 219 子然一身 第1次进攻 未使用 第2次进攻 未使用 0★ 未使用\n\n4. 188 混子祭天 第1次进攻 未使用 第2次进攻 未使用 0★ 未使用\n\n5. 237 海阔天空 第1次进攻 1. darkinght back 100% ★★★ 2★\n第2次进攻 4. 巴黎世家 100% ★★★ 2★\n\n6. 183 挂水的观赏鱼 第1次进攻 13. 关关雎鸠 100% ★★★ 4★\n第2次进攻 17. Neverland.x 100% ★★★ 4★",
+  "rows": [
+   [
+    {
+     "rank": 1,
+     "name": "耀城",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "22",
+     "a2t": "24",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 2,
+     "name": "无道",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "11",
+     "a2t": "12",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 3,
+     "name": "子然一身",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 4,
+     "name": "混子祭天",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 5,
+     "name": "海阔天空",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "1",
+     "a2t": "4",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 6,
+     "name": "挂水的观赏鱼",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "13",
+     "a2t": "17",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212616_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "<table>\n  <tr>\n    <td rowspan=\"2\">7.</td>\n    <td rowspan=\"2\">209<br>妄司逸</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">8.</td>\n    <td rowspan=\"2\">214<br>GuoAn</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">9.</td>\n    <td rowspan=\"2\">204<br>牛。<br>副首领</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">10.</td>\n    <td rowspan=\"2\">210<br>不用醉微醺就好啦</td>\n    <td>第1次进攻</td>\n    <td>14. 凄凉 100% ★★★</td>\n    <td rowspan=\"2\">6★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>16. sir 100% ★★★</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">11.</td>\n    <td rowspan=\"2\">153<br>混子</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">12.</td>\n    <td rowspan=\"2\">187<br>爸爸</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 7,
+     "name": "妄司逸",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 8,
+     "name": "GuoAn",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 9,
+     "name": "牛",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 10,
+     "name": "不用醉微醺就好啦",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "14",
+     "a2t": "16",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 11,
+     "name": "混子",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 12,
+     "name": "爸爸",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212622_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "<table>\n<tr><td>13.</td><td>176</td><td>荟萃</td><td>第1次进攻</td><td>25. 风蚀旧垒</td><td>100%</td><td>★★★</td><td>6★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>26. 二号机</td><td>100%</td><td>★★★</td><td></td></tr>\n<tr><td>14.</td><td>207</td><td>淡定</td><td>第1次进攻</td><td>未使用</td><td></td><td></td><td>0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td><td></td><td></td><td></td></tr>\n<tr><td>15.</td><td>180</td><td>掉下去</td><td>第1次进攻</td><td>15. 梦中不识她</td><td>100%</td><td>★★★</td><td>6★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>23. 好喜欢肉肉</td><td>100%</td><td>★★★</td><td></td></tr>\n<tr><td>16.</td><td>193</td><td>天庭</td><td>第1次进攻</td><td>32. rFjy</td><td>100%</td><td>★★★</td><td>5★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>40. 君品...魔战</td><td>100%</td><td>★★★</td><td></td></tr>\n<tr><td>17.</td><td>155</td><td>爱新觉罗飞飞</td><td>第1次进攻</td><td>未使用</td><td></td><td></td><td>0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td><td></td><td></td><td></td></tr>\n<tr><td>18.</td><td>172</td><td>醉梦天下</td><td>第1次进攻</td><td>5. 何燕玲是猪</td><td>100%</td><td>★★★</td><td>6★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>8. 虎贲</td><td>100%</td><td>★★★</td><td></td></tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 13,
+     "name": "荟萃",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "25",
+     "a2t": "26",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 14,
+     "name": "淡定",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 15,
+     "name": "掉下去",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "15",
+     "a2t": "23",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 16,
+     "name": "天庭",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "32",
+     "a2t": "40",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 17,
+     "name": "爱新觉罗飞飞",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 18,
+     "name": "醉梦天下",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "5",
+     "a2t": "8",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212630_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "<table>\n<tr><td rowspan=\"2\">19.</td><td rowspan=\"2\">201</td><td>愿好</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td></tr>\n<tr><td></td><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td rowspan=\"2\">20.</td><td rowspan=\"2\">189</td><td rowspan=\"2\">小样，我就这样</td><td>第1次进攻</td><td>21. 魏武遗风 100% ★★☆</td><td rowspan=\"2\">6★</td></tr>\n<tr><td>第2次进攻</td><td>19. 为伊人独醉 100% ★★☆</td></tr>\n<tr><td rowspan=\"2\">21.</td><td rowspan=\"2\">170</td><td rowspan=\"2\">桑残</td><td>第1次进攻</td><td>38. 三木哥哥 100% ★★☆</td><td rowspan=\"2\">6★</td></tr>\n<tr><td>第2次进攻</td><td>36. 王童爸爸 100% ★★☆</td></tr>\n<tr><td rowspan=\"2\">22.</td><td rowspan=\"2\">176</td><td rowspan=\"2\">牛角村</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td></tr>\n<tr><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td rowspan=\"2\">23</td><td rowspan=\"2\">167</td><td rowspan=\"2\">Lovoe</td><td>第1次进攻</td><td>37. 三尾小狐儿 100% ★★☆</td><td rowspan=\"2\">6★</td></tr>\n<tr><td>第2次进攻</td><td>30. 鬼三常 100% ★★☆</td></tr>\n<tr><td rowspan=\"2\">24</td><td rowspan=\"2\">202</td><td rowspan=\"2\">一讓我彌補、你丟失的幸福</td><td>第1次进攻</td><td>29. 听：雨 100% ★★☆</td><td rowspan=\"2\">3★</td></tr>\n<tr><td>第2次进攻</td><td>33. 厄运 100% ★★☆</td></tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 19,
+     "name": "愿好",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 20,
+     "name": "小样，我就这样",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "21",
+     "a2t": "19",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 21,
+     "name": "桑残",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "38",
+     "a2t": "36",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 22,
+     "name": "牛角村",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 23,
+     "name": "Lovoe",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "37",
+     "a2t": "30",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 24,
+     "name": "一讓我彌補、你丟失的幸福",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "29",
+     "a2t": "33",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212639_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "25. 175 部落冲突 第1次进攻 未使用 第2次进攻 未使用 0★\n26. 188 汐汐的城堡 35. 薇尔莉特-伊芙加登 100% ★★★ 6★\n第1次进攻 34. 熏染 100% ★★★ 第2次进攻 100% ★★★\n27. 木头 第1次进攻 未使用 第2次进攻 未使用\n28. 131 龙蛋 27. 向往 100% ★★★ 28. 歪比巴卜 100% ★★★ 6★\n29. 182 非小凡 13. 关关雎鸠 97% ★★★ 5★\n第1次进攻 31. 罪与罚烟与酒 100% ★★★ 第2次进攻 100% ★★★\n30. 149 我真的是唯一吗？ 第1次进攻 未使用 第2次进攻 未使用 0★",
+  "rows": [
+   [
+    {
+     "rank": 25,
+     "name": "部落冲突",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 26,
+     "name": "汐汐的城堡",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "34",
+     "a2t": "",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "MISSING_TARGET_A2"
+     ]
+    },
+    {
+     "rank": 27,
+     "name": "木头",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 28,
+     "name": "龙蛋",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "27",
+     "a2t": "28",
+     "a1u": false,
+     "a2u": false,
+     "labels": 0,
+     "layout": "B",
+     "issues": []
+    },
+    {
+     "rank": 29,
+     "name": "非小凡",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "31",
+     "a2t": "",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "MISSING_TARGET_A2"
+     ]
+    },
+    {
+     "rank": 30,
+     "name": "我真的是唯一吗",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212645_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "<table>\n<tr><td>32.</td><td>181 夜雨微澜</td><td>第1次进攻</td><td>4. 巴黎世家</td><td>94%</td><td>★★★</td><td rowspan=\"2\">5★</td></tr>\n<tr><td></td><td></td><td>第2次进攻</td><td>6. 很萌很好推</td><td>100%</td><td>★★★</td></tr>\n<tr><td>33.</td><td>132 余味</td><td>第1次进攻</td><td>18. 浪神涛涛</td><td>100%</td><td>★★★</td><td rowspan=\"2\">6★</td></tr>\n<tr><td></td><td></td><td>第2次进攻</td><td>20. 飞雪</td><td>100%</td><td>★★★</td></tr>\n<tr><td>34.</td><td>180 哥布林大队</td><td>第1次进攻</td><td>1. darkinght back</td><td>89%</td><td>★★★</td><td rowspan=\"2\">5★</td></tr>\n<tr><td></td><td></td><td>第2次进攻</td><td>2. 荣耀 酒庄</td><td>100%</td><td>★★★</td></tr>\n<tr><td>35.</td><td>179 watermelon</td><td>第1次进攻</td><td>7. 浅碎时光</td><td>100%</td><td>★★★</td><td rowspan=\"2\">6★</td></tr>\n<tr><td></td><td></td><td>第2次进攻</td><td>8. 时光如梭hzw</td><td>100%</td><td>★★★</td></tr>\n<tr><td>36.</td><td>148 Mango</td><td>第1次进攻</td><td>9. 祖国第一炮dl</td><td>100%</td><td>★★★</td><td rowspan=\"2\">6★</td></tr>\n<tr><td></td><td></td><td>第2次进攻</td><td>10. 淘金者</td><td>100%</td><td>★★★</td></tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 32,
+     "name": "夜雨微澜",
+     "a1p": 94,
+     "a2p": 100,
+     "a1t": "4",
+     "a2t": "6",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 33,
+     "name": "余味",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "18",
+     "a2t": "20",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 34,
+     "name": "哥布林大队",
+     "a1p": 89,
+     "a2p": 100,
+     "a1t": "1",
+     "a2t": "2",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 35,
+     "name": "watermelon",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "7",
+     "a2t": "8",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 36,
+     "name": "Mango",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "9",
+     "a2t": "10",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "Screenshot_20261104_212651_com.tencent.tmgp.supercell.clashofclans.txt",
+  "text": "<table>\n  <tr>\n    <td>35.</td>\n    <td>179</td>\n    <td>watermelon</td>\n    <td>第1次进攻</td>\n    <td>7. 浅碎时光</td>\n    <td>100%</td>\n    <td>★★★</td>\n    <td>4★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>8. 时光如梭</td>\n    <td>hzw</td>\n    <td>100%</td>\n    <td>★★★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td>36.</td>\n    <td>148</td>\n    <td>Mango</td>\n    <td>第1次进攻</td>\n    <td>9. 祖国第一炮</td>\n    <td>dl</td>\n    <td>100%</td>\n    <td>★★★</td>\n    <td>4★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>10. 淘金者</td>\n    <td>100%</td>\n    <td>★★★</td>\n    <td>4★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td>37.</td>\n    <td>132</td>\n    <td>咪西咪西</td>\n    <td>第1次进攻</td>\n    <td>40. 君品…魔战</td>\n    <td>80%</td>\n    <td>★★★</td>\n    <td>3★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>39. 风之茗</td>\n    <td>100%</td>\n    <td>★★★</td>\n    <td>3★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>38.</td>\n    <td>122</td>\n    <td>牛年</td>\n    <td>第1次进攻</td>\n    <td>29. 听：雨</td>\n    <td>56%</td>\n    <td>★★★</td>\n    <td>3★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>33. 厄运</td>\n    <td>64%</td>\n    <td>★★★</td>\n    <td>3★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>39.</td>\n    <td>150</td>\n    <td>misna</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td></td>\n    <td>0★</td>\n    <td>0★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>40.</td>\n    <td>150</td>\n    <td>misna</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td></td>\n    <td>0★</td>\n    <td>0★</td>\n    <td>0★</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 35,
+     "name": "watermelon",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "7",
+     "a2t": "8",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 36,
+     "name": "Mango",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "9",
+     "a2t": "10",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 37,
+     "name": "咪西咪西",
+     "a1p": 80,
+     "a2p": 100,
+     "a1t": "40",
+     "a2t": "39",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 38,
+     "name": "牛年",
+     "a1p": 56,
+     "a2p": 64,
+     "a1t": "29",
+     "a2t": "33",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 39,
+     "name": "misna",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 40,
+     "name": "misna",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_01.txt",
+  "text": "20\n力拔山兮气盖世\n#2LL0C00JG\n\n系列部落『戰營』✦欢迎常驻✦\n部落戰连开 | 联赛 | 突袭 | 竞赛✦\n\n部落对战联赛 水晶杯联赛2\n部落位置： 中国\n聊天语言： 简体中文\n类型： 只有被批准才能加入\n联赛最低要求： 未进入联赛\n建筑大师基地联赛最低要求：木头5\n所需大本营等级： 16\n繁荣度： 32852864\n\n部落对战日志\n创建群聊\n\n成员 49/50\n\n1. 270 龍城\n\n第1次进攻 6. 静静的听风 100% ★★★\n第2次进攻 5. 新哥 91% ★★\n\n4★",
+  "rows": [
+   [
+    {
+     "rank": 1,
+     "name": "龍城",
+     "a1p": 100,
+     "a2p": 91,
+     "a1t": "6",
+     "a2t": "5",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_02.txt",
+  "text": "1. 270 龍城 第1次进攻 6. 静静的听风 100% ★★★ 4★\n第2次进攻 5. 新哥 91% ★★★\n\n2. 199 无道 第1次进攻 未使用 0★\n副首领 第2次进攻 未使用\n\n3. 219 子然一身 第1次进攻 未使用 0★\n第2次进攻 未使用\n\n4. 239 海阔天空 第1次进攻 1. 快乐 100% ★★★ 6★\n副首领 第2次进攻 2. 末日审判 龙 100% ★★★ 6★\n\n5. 188 混子祭天 第1次进攻 未使用 0★\n长老 第2次进攻 未使用\n\n6. 188 挂水的观赏鱼 第1次进攻 3. 暮雪 琪答 87% ★★★ 4★\n第2次进攻 4. 丢亚米 100% ★★★ 4★",
+  "rows": [
+   [
+    {
+     "rank": 1,
+     "name": "龍城",
+     "a1p": 100,
+     "a2p": 91,
+     "a1t": "6",
+     "a2t": "5",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 2,
+     "name": "无道",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 3,
+     "name": "子然一身",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 4,
+     "name": "海阔天空",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "1",
+     "a2t": "2",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 5,
+     "name": "混子祭天",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 6,
+     "name": "挂水的观赏鱼",
+     "a1p": 87,
+     "a2p": 100,
+     "a1t": "3",
+     "a2t": "4",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_03.txt",
+  "text": "<table>\n  <tr>\n    <td>6.</td>\n    <td>188 挂水的观赏鱼</td>\n    <td>第1次进攻<br>3. 暮雪 琪啓<br>第2次进攻<br>4. 丢亚米 100%<br>★★★</td>\n    <td>4★</td>\n  </tr>\n  <tr>\n    <td>7.</td>\n    <td>210 安司逸<br>首领</td>\n    <td>第1次进攻<br>未使用<br>第2次进攻<br>未使用</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>8.</td>\n    <td>215 GuOAn</td>\n    <td>第1次进攻<br>36. 至尊 100%<br>★★★<br>第2次进攻<br>34. 婷X 65% ★★★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td>9.</td>\n    <td>205 牛。<br>副首领</td>\n    <td>第1次进攻<br>5. 新哥 83% ★★★<br>第2次进攻<br>3. 暮雪 琪啓 100% ★★★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td>10.</td>\n    <td>190 爸爸</td>\n    <td>第1次进攻<br>10. 末日审判 龙 100% ★★★<br>第2次进攻<br>8. 星昧 100% ★★★</td>\n    <td>6★</td>\n  </tr>\n  <tr>\n    <td>11.</td>\n    <td>211 不用醉微醺就好啦</td>\n    <td>第1次进攻<br>24. 天空中的霸王 100% ★★★<br>第2次进攻<br>28. 子少吊 100% ★★★</td>\n    <td>2★</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 6,
+     "name": "挂水的观赏鱼",
+     "a1p": null,
+     "a2p": 100,
+     "a1t": "3",
+     "a2t": "4",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "MISSING_PCT_A1"
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "安司逸",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 8,
+     "name": "GuOAn",
+     "a1p": 100,
+     "a2p": 65,
+     "a1t": "36",
+     "a2t": "34",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 9,
+     "name": "牛",
+     "a1p": 83,
+     "a2p": 100,
+     "a1t": "5",
+     "a2t": "3",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 10,
+     "name": "爸爸",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "10",
+     "a2t": "8",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 11,
+     "name": "不用醉微醺就好啦",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "24",
+     "a2t": "28",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_04.txt",
+  "text": "<table>\n  <tr>\n    <td>11.</td>\n    <td>211</td>\n    <td>不用醉微醺就好啦</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>24. 天空中的霸王<br>28. 子少吊</td>\n    <td>100%<br>100%</td>\n    <td>★★★<br>★★★</td>\n    <td>2★</td>\n  </tr>\n  <tr>\n    <td>12.</td>\n    <td>153</td>\n    <td>混子</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>未使用<br>未使用</td>\n    <td></td>\n    <td></td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>13.</td>\n    <td>176</td>\n    <td>醉梦天下<br>副首领</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>1. 快乐<br>2. 末日审判 龙</td>\n    <td>6%<br>32%</td>\n    <td>★★★<br>★★★</td>\n    <td>0★</td>\n  </tr>\n  <tr>\n    <td>14.</td>\n    <td>213</td>\n    <td>古朴、城</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>26. Destiny</td>\n    <td>100%<br>100%</td>\n    <td>★★★<br>★★★</td>\n    <td>5★</td>\n  </tr>\n  <tr>\n    <td>15.</td>\n    <td>196</td>\n    <td>天庭</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>23. songs<br>24. 天空中的霸王</td>\n    <td>95%<br>60%</td>\n    <td>★★★<br>★★★</td>\n    <td>4★</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 11,
+     "name": "不用醉微醺就好啦",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "24",
+     "a2t": "28",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 12,
+     "name": "混子",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 13,
+     "name": "醉梦天下",
+     "a1p": 6,
+     "a2p": 32,
+     "a1t": "1",
+     "a2t": "2",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 14,
+     "name": "古朴、城",
+     "a1p": 100,
+     "a2p": null,
+     "a1t": "26",
+     "a2t": "",
+     "a1u": false,
+     "a2u": false,
+     "labels": 1,
+     "layout": "T",
+     "issues": [
+      "MISSING_A2"
+     ]
+    },
+    {
+     "rank": 15,
+     "name": "天庭",
+     "a1p": 95,
+     "a2p": 60,
+     "a1t": "23",
+     "a2t": "24",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_05.txt",
+  "text": "<table>\n  <tr>\n    <td rowspan=\"2\">16.</td>\n    <td rowspan=\"2\">178</td>\n    <td rowspan=\"2\">荟萃</td>\n    <td>第1次进攻</td>\n    <td>19. 叔叔的庄</td>\n    <td>100% ★★★</td>\n    <td rowspan=\"2\">4★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>25. 云深处</td>\n    <td>92% ★★★</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">17.</td>\n    <td rowspan=\"2\">207</td>\n    <td rowspan=\"2\">淡定</td>\n    <td>第1次进攻</td>\n    <td>23. songs</td>\n    <td>93% ★★★</td>\n    <td rowspan=\"2\">1★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>25. 云深处</td>\n    <td>96% ★★★</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">18.</td>\n    <td rowspan=\"2\">203</td>\n    <td rowspan=\"2\">愿好</td>\n    <td>第1次进攻</td>\n    <td>29. 醉闻晚风 - 弈棋</td>\n    <td>100% ★★★</td>\n    <td rowspan=\"2\">3★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>15. 没有名字的部落</td>\n    <td>98% ★★★</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">19.</td>\n    <td rowspan=\"2\">182</td>\n    <td rowspan=\"2\">掉下去</td>\n    <td>第1次进攻</td>\n    <td>5. 新哥</td>\n    <td>55% ★★★</td>\n    <td rowspan=\"2\">3★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>27. 团子</td>\n    <td>100% ★★★</td>\n  </tr>\n  <tr>\n    <td rowspan=\"2\">20.</td>\n    <td rowspan=\"2\">158</td>\n    <td rowspan=\"2\">爱新觉罗飞飞</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td rowspan=\"2\">0★</td>\n    <td rowspan=\"2\"></td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 16,
+     "name": "荟萃",
+     "a1p": 100,
+     "a2p": 92,
+     "a1t": "19",
+     "a2t": "25",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 17,
+     "name": "淡定",
+     "a1p": 93,
+     "a2p": 96,
+     "a1t": "23",
+     "a2t": "25",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 18,
+     "name": "愿好",
+     "a1p": 100,
+     "a2p": 98,
+     "a1t": "29",
+     "a2t": "15",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 19,
+     "name": "掉下去",
+     "a1p": 55,
+     "a2p": 100,
+     "a1t": "5",
+     "a2t": "27",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 20,
+     "name": "爱新觉罗飞飞",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_06.txt",
+  "text": "<table>\n  <tr>\n    <td rowspan=\"2\">21.</td>\n    <td rowspan=\"2\">192<br>小样，我就这样</td>\n    <td>第1次进攻</td>\n    <td>16. 秋染</td>\n    <td>100% ★★★</td>\n    <td rowspan=\"2\">6★</td>\n  </tr>\n  <tr>\n    <td>第2次进攻</td>\n    <td>17. 一眼万年</td>\n    <td>100% ★★★</td>\n  </tr>\n  <tr>\n    <td>22.</td>\n    <td>186<br>AUHN</td>\n    <td>第1次进攻</td>\n    <td>24. 天空中的霸王</td>\n    <td>57% ★★★</td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n    <td></td>\n  </tr>\n  <tr>\n    <td>23.</td>\n    <td>164<br>？？</td>\n    <td>第1次进攻</td>\n    <td>未使用</td>\n    <td></td>\n    <td rowspan=\"2\">0★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>未使用</td>\n    <td></td>\n  </tr>\n  <tr>\n    <td>24.</td>\n    <td>203<br>一讓我彌補、你丟失的幸福</td>\n    <td>第1次进攻</td>\n    <td>22. 霎天魔霎</td>\n    <td>100% ★★★</td>\n    <td rowspan=\"2\">6★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>18. 皖北大砍刀</td>\n    <td>100% ★★★</td>\n  </tr>\n  <tr>\n    <td>25.</td>\n    <td>182<br>watermelon</td>\n    <td>第1次进攻</td>\n    <td>12. 深海中的霸王</td>\n    <td>100% ★★★</td>\n    <td rowspan=\"2\">6★</td>\n  </tr>\n  <tr>\n    <td></td>\n    <td></td>\n    <td>第2次进攻</td>\n    <td>13. 进击的巨人鲁</td>\n    <td>100% ★★★</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 21,
+     "name": "小样，我就这样",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "16",
+     "a2t": "17",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 22,
+     "name": "AUHN",
+     "a1p": 57,
+     "a2p": 0,
+     "a1t": "24",
+     "a2t": "",
+     "a1u": false,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 23,
+     "name": "？？",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 24,
+     "name": "一讓我彌補、你丟失的幸福",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "22",
+     "a2t": "18",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 25,
+     "name": "watermelon",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "12",
+     "a2t": "13",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_07.txt",
+  "text": "26. 169 Lovoe 第1次进攻 32. 老部落首领 100% ★★★ 6★\n第2次进攻 33. llx... 100% ★★★ 2★\n\n27. 134 龙蛋 第1次进攻 30. 小耶🔥 100% ★★★ 2★\n第2次进攻 25. 云深处 100% ★★★ 0★\n\n28. 184 哥布林大队 第1次进攻 5. 新哥 77% ★★★ 0★\n第2次进攻 7. 会员 75% ★★★ 0★\n\n29. 172 桑残 第1次进攻 31. 龙哥 100% ★★★ 5★\n第2次进攻 28. 子少吊 63% ★★★ 5★\n\n30. 178 牛角村 第1次进攻 35. 占之杨 100% ★★★ 5★\n第2次进攻 30. 小耶🔥 79% ★★★ 5★",
+  "rows": [
+   [
+    {
+     "rank": 26,
+     "name": "Lovoe",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "32",
+     "a2t": "33",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 27,
+     "name": "龙蛋",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "30",
+     "a2t": "25",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 28,
+     "name": "哥布林大队",
+     "a1p": 77,
+     "a2p": 75,
+     "a1t": "5",
+     "a2t": "7",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 29,
+     "name": "桑残",
+     "a1p": 100,
+     "a2p": 63,
+     "a1t": "31",
+     "a2t": "28",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    },
+    {
+     "rank": 30,
+     "name": "牛角村",
+     "a1p": 100,
+     "a2p": 79,
+     "a1t": "35",
+     "a2t": "30",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_08.txt",
+  "text": "<table>\n  <tr>\n    <td>31.</td>\n    <td>150</td>\n    <td>Mango</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>7. 会员<br>23. songs</td>\n    <td>68%<br>100%</td>\n    <td>★★★<br>★</td>\n    <td>1★</td>\n  </tr>\n  <tr>\n    <td>32.</td>\n    <td>185</td>\n    <td>非小凡</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>20. 末日审判龙<br>21. 哈哈哈哈哈哈哈</td>\n    <td>100%<br>100%</td>\n    <td>★★★<br>★★★</td>\n    <td>6★</td>\n  </tr>\n  <tr>\n    <td>33.</td>\n    <td>189</td>\n    <td>汐汐的城堡<br>长老</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>39. 地面中的霸王<br>36. 至尊</td>\n    <td>100%<br>68%</td>\n    <td>★★★<br>★★★</td>\n    <td>3★</td>\n  </tr>\n  <tr>\n    <td>34.</td>\n    <td>191</td>\n    <td>夜雨微澜</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>11. 袁勇<br>9. 我是吗？</td>\n    <td>100%<br>100%</td>\n    <td>★★★<br>★★★</td>\n    <td>6★</td>\n  </tr>\n  <tr>\n    <td>35.</td>\n    <td>150</td>\n    <td>我真的是唯一吗？</td>\n    <td>第1次进攻<br>第2次进攻</td>\n    <td>未使用<br>未使用</td>\n    <td>0★<br>0★</td>\n    <td>0★<br>0★</td>\n    <td>0</td>\n  </tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 31,
+     "name": "Mango",
+     "a1p": 68,
+     "a2p": 100,
+     "a1t": "7",
+     "a2t": "23",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 32,
+     "name": "非小凡",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "20",
+     "a2t": "21",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 33,
+     "name": "汐汐的城堡",
+     "a1p": 100,
+     "a2p": 68,
+     "a1t": "39",
+     "a2t": "36",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 34,
+     "name": "夜雨微澜",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "11",
+     "a2t": "9",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 35,
+     "name": "我真的是唯一吗？",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ },
+ {
+  "file": "shot_1794752300036_09.txt",
+  "text": "<table>\n<tr><td>35.</td><td>150</td><td>我真的是唯一吗？</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td>36.</td><td>134</td><td>余味</td><td>第1次进攻</td><td>14. 去码头整点薯条 100% ★★★</td><td rowspan=\"2\">6★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>15. 没有名字的部落 100% ★★★</td></tr>\n<tr><td>37.</td><td>134</td><td>咪西咪西</td><td>第1次进攻</td><td>38. 一剑镇山河 100% ★★★</td><td rowspan=\"2\">6★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>37. 末日审判 龙 100% ★★★</td></tr>\n<tr><td>38.</td><td>124</td><td>牛年</td><td>第1次进攻</td><td>40. 天道又如何，那便战吧 100% ★★★</td><td rowspan=\"2\">5★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>39. 地面中的霸王 88% ★★★</td></tr>\n<tr><td>39.</td><td>151</td><td>Misna</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td>40.</td><td>81</td><td>汤狗文</td><td>第1次进攻</td><td>第1次进攻</td><td>0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td><td></td></tr>\n</table>",
+  "rows": [
+   [
+    {
+     "rank": 35,
+     "name": "我真的是唯一吗？",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 36,
+     "name": "余味",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "14",
+     "a2t": "15",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 37,
+     "name": "咪西咪西",
+     "a1p": 100,
+     "a2p": 100,
+     "a1t": "38",
+     "a2t": "37",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 38,
+     "name": "牛年",
+     "a1p": 100,
+     "a2p": 88,
+     "a1t": "40",
+     "a2t": "39",
+     "a1u": false,
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 39,
+     "name": "Misna",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    },
+    {
+     "rank": 40,
+     "name": "汤狗文",
+     "a1p": 0,
+     "a2p": 0,
+     "a1t": "",
+     "a2t": "",
+     "a1u": true,
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": []
+    }
+   ],
+   [],
+   []
+  ]
+ }
+]

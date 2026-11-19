@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cocwar.next.domain.export.CsvExportFormatter
 import com.cocwar.next.domain.export.CsvExportRepository
+import com.cocwar.next.domain.di.DefaultDispatcher
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.RosterMember
@@ -24,6 +25,7 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -56,6 +59,7 @@ class EventDetailViewModel @Inject constructor(
     memberRepository: MemberRepository,
     rosterRepository: RosterRepository,
     private val csvExportRepository: CsvExportRepository,
+    @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val eventId = MutableStateFlow<String?>(null)
@@ -87,6 +91,8 @@ class EventDetailViewModel @Inject constructor(
                 ) { detail, roster, members -> buildState(detail, roster, members) }
             }
         }
+        // 状态合并与三态换算搬离主线程，首帧组合不再与重计算抢 Main。
+        .flowOn(defaultDispatcher)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

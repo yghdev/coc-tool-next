@@ -19,6 +19,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
@@ -250,8 +252,10 @@ internal fun createStatsUseCase(
     warEventRepository: FakeStatsWarEventRepository,
     memberRepository: FakeStatsMemberRepository,
     rosterRepository: FakeStatsRosterRepository,
+    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ): ObserveMonthlyStatsUseCase = ObserveMonthlyStatsUseCase(
     warEventRepository = warEventRepository,
     memberRepository = memberRepository,
     rosterRepository = rosterRepository,
+    defaultDispatcher = defaultDispatcher,
 )

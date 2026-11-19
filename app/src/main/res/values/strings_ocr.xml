@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 在线识别（v3.5 FR-7）：设置页 Key 管理与导入页识别过程文案。 -->
+<resources>
+    <string name="settings_ocr_title">在线识别 Key</string>
+    <string name="settings_ocr_keys_summary">配置云端识别战报截图用的 API Key</string>
+    <string name="ocr_dashscope_label">百炼（DASHSCOPE）API Key</string>
+    <string name="ocr_deepseek_label">DeepSeek API Key</string>
+    <string name="ocr_key_hint">输入 API Key，只保存在本机加密存储</string>
+    <string name="ocr_configured">已配置</string>
+    <string name="ocr_not_configured">未配置</string>
+    <string name="ocr_save">保存</string>
+    <string name="ocr_clear">清除</string>
+    <string name="ocr_saved">已保存</string>
+    <string name="ocr_cleared">已清除</string>
+    <string name="ocr_key_invalid">Key 不能为空</string>
+    <string name="ocr_key_save_failed">保存失败：本机安全存储不可用</string>
+    <string name="ocr_engine_hint">任一引擎配置后即可识别；两个都配置时用百炼识别、DeepSeek 兜底。</string>
+</resources>

@@ -71,8 +71,8 @@ fun ConfirmDialog(
                 modifier = Modifier.heightIn(min = sizes.buttonHeight),
                 shape = LocalCocWarShapes.current.button,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (destructive) scheme.error else scheme.primary,
-                    contentColor = if (destructive) scheme.onError else scheme.onPrimary,
+                    containerColor = if (destructive) scheme.error else scheme.secondary,
+                    contentColor = if (destructive) scheme.onError else scheme.onSecondary,
                 ),
             ) {
                 Text(

@@ -3,6 +3,7 @@ package com.cocwar.next.feature.backup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
@@ -212,8 +214,7 @@ private fun ConflictsCard(
 /**
  * 确认动作区：内容流末尾的一整块，1px 上边线代替投影。
  *
- * 主操作 [PrimaryButton] 全宽；「取消」放在主操作上方，
- * 避免和主按钮左右并排时窄屏挤成两行。
+ * 取消 / 确认导入左右排列：次要在左、主操作（tonal）在右，两者等宽。
  */
 @Composable
 private fun PreviewActionBar(
@@ -224,24 +225,27 @@ private fun PreviewActionBar(
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionDivider()
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
                         horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
                         vertical = spacing.x3,
                     ),
-                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+                horizontalArrangement = Arrangement.spacedBy(spacing.x3),
             ) {
                 SecondaryButton(
                     text = stringResource(R.string.backup_cancel),
                     onClick = onCancel,
                     fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
                 )
                 PrimaryButton(
                     text = stringResource(R.string.backup_confirm_import),
                     onClick = onConfirmImport,
                     fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
+                    tone = PrimaryButtonTone.Tonal,
                 )
             }
         }

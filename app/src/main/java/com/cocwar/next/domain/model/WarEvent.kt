@@ -31,6 +31,12 @@ data class WarEvent(
     val createdAt: Long,
     /** epoch millis：录入时刻，仅诊断用，不参与备份。 */
     val importedAt: Long,
+    /**
+     * 截图批次 id（阶段3：一个批次最多落一场，1:1）。
+     *
+     * 可空：CSV 导入 / 本机新建 / 备份恢复都没有批次来源；不参与备份 ZIP（PRD 7.8）。
+     */
+    val sourceBatchId: String? = null,
 ) {
     init {
         require(id.isNotBlank()) { "WarEvent.id 不能为空" }
@@ -61,6 +67,7 @@ data class WarEvent(
             createdAt: Long,
             importedAt: Long = System.currentTimeMillis(),
             isSample: Boolean = false,
+            sourceBatchId: String? = null,
         ): WarEvent {
             val id = UUID.randomUUID().toString()
             return WarEvent(
@@ -74,6 +81,7 @@ data class WarEvent(
                 isSample = isSample,
                 createdAt = createdAt,
                 importedAt = importedAt,
+                sourceBatchId = sourceBatchId,
             )
         }
     }

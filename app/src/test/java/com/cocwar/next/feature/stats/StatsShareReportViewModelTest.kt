@@ -140,6 +140,7 @@ class StatsShareReportViewModelTest {
             warEventRepository = warEventRepository,
             memberRepository = memberRepository,
             rosterRepository = rosterRepository,
+            defaultDispatcher = mainDispatcher,
         )
         val filterStore = FakeStatsFilterGateway()
         return StatsViewModel(observeMonthlyStats = useCase, filterStore = filterStore)

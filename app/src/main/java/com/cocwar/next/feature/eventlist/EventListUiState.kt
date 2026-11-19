@@ -103,6 +103,13 @@ data class EventListUiState(
     val isLoading: Boolean = true,
     val items: List<EventListItem> = emptyList(),
     val leagueGroup: EventListLeagueGroup? = null,
+
+    /**
+     * 当月联赛已录场次（与筛选类型无关）：列表顶部「本月赛季」行的数据来源。
+     *
+     * 与 [leagueGroup] 的区别：分组头只在「联赛视图」出现，本字段任何视图都反映当月联赛进度。
+     */
+    val monthLeagueCount: Int = 0,
     val emptyState: EventListEmptyState? = null,
     val pendingDelete: EventListItem? = null,
     val userMessage: EventListUserMessage? = null,

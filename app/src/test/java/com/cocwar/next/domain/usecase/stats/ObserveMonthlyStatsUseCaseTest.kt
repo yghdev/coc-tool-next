@@ -2,6 +2,7 @@ package com.cocwar.next.domain.usecase.stats
 
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.stats.fixtures.StatsFixture20
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -32,6 +33,7 @@ class ObserveMonthlyStatsUseCaseTest {
         warEventRepository = warRepository,
         memberRepository = FakeStatsMemberRepository(StatsFixture20.members),
         rosterRepository = FakeStatsRosterRepository(StatsFixture20.roster),
+        defaultDispatcher = Dispatchers.Default,
     )
 
     @Test

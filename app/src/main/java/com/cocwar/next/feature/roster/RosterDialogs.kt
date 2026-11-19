@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as SemanticsRole
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.ConfirmDialog
-import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.PrimaryButton
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
@@ -31,8 +30,10 @@ import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.roster.RosterAddOutcome
 
 /**
- * 花名册的四个弹层（PRD FR-6.2 / 6.3 / 6.4 / 6.5）：
- * 手动加人、改职位、移出确认、成员详情。
+ * 花名册的三个弹层（PRD FR-6.2 / 6.3 / 6.4）：手动加人、改职位、移出确认。
+ *
+ * 成员详情已升为二级页（[MemberDetailScreen]，UI-DESIGN-SPEC §7.5），不再使用弹层：
+ * 历史数据与逐场记录需要整页空间，弹层装不下。
  *
  * 全部只渲染 ViewModel 给出的状态；不在此计算排序、差异或统计。
  */
@@ -226,129 +227,4 @@ internal fun RosterRemoveConfirmDialog(
         onDismiss = onDismiss,
         destructive = true,
     )
-}
-
-/** 成员详情弹层（FR-6.5）：职位 / 入册时间（含推导标注）/ 参战场次 / 待确认记录。 */
-@Composable
-internal fun RosterMemberDetailDialog(
-    state: RosterMemberDetailState,
-    onDismiss: () -> Unit,
-    onRequestRemove: (memberId: Long, memberName: String, role: Role) -> Unit = { _, _, _ -> },
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = LocalCocWarColors.current.surfaceElevated,
-        title = {
-            Text(
-                text = stringResource(R.string.roster_detail_title, state.memberName),
-                style = MaterialTheme.typography.titleLarge,
-            )
-        },
-        text = {
-            when (state) {
-                is RosterMemberDetailState.Loading -> LoadingState(
-                    message = stringResource(R.string.roster_detail_loading),
-                    compact = true,
-                )
-
-                is RosterMemberDetailState.Failed -> Text(
-                    text = stringResource(R.string.roster_detail_failed),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LocalCocWarColors.current.error,
-                )
-
-                is RosterMemberDetailState.Ready -> RosterMemberDetailBody(state = state)
-            }
-        },
-        confirmButton = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // 左滑移出之外的可见入口（无障碍红线：手势不能是唯一路径）。
-                val ready = state as? RosterMemberDetailState.Ready
-                if (ready != null) {
-                    TextButton(
-                        onClick = {
-                            onDismiss()
-                            onRequestRemove(
-                                ready.detail.member.id,
-                                ready.detail.member.canonicalName,
-                                ready.detail.rosterEntry?.role ?: Role.MEMBER,
-                            )
-                        },
-                    ) {
-                        Text(
-                            text = stringResource(R.string.roster_detail_remove_action),
-                            color = LocalCocWarColors.current.error,
-                        )
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(text = stringResource(R.string.roster_close))
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun RosterMemberDetailBody(state: RosterMemberDetailState.Ready) {
-    val spacing = LocalSpacing.current
-    val colors = LocalCocWarColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
-        DetailRow(
-            label = stringResource(R.string.roster_detail_role),
-            value = state.detail.rosterEntry?.role?.let { roleLabel(it) }
-                ?: stringResource(R.string.roster_detail_role_unknown),
-        )
-        DetailRow(
-            label = stringResource(R.string.roster_detail_joined),
-            value = joinedAtText(state.joinedAt),
-        )
-        DetailRow(
-            label = stringResource(R.string.roster_detail_war_count),
-            value = stringResource(
-                R.string.roster_detail_war_count_value,
-                state.detail.warRecordCount,
-            ),
-        )
-        DetailRow(
-            label = stringResource(R.string.roster_detail_pending_count),
-            value = stringResource(
-                R.string.roster_detail_pending_count_value,
-                state.detail.pendingWarRecordCount,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun joinedAtText(joinedAt: RosterJoinedAtDisplay): String = when (joinedAt) {
-    is RosterJoinedAtDisplay.Recorded -> RosterFormat.formatInstant(joinedAt.epochMillis)
-    is RosterJoinedAtDisplay.DerivedFromFirstWar -> stringResource(
-        R.string.roster_detail_joined_derived,
-        RosterFormat.formatInstant(joinedAt.epochMillis),
-    )
-    RosterJoinedAtDisplay.None -> stringResource(R.string.roster_detail_joined_unknown)
-}
-
-@Composable
-private fun DetailRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalCocWarColors.current.textSecondary,
-            modifier = Modifier.padding(end = LocalSpacing.current.x3),
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
 }

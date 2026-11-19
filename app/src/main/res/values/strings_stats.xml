@@ -36,6 +36,7 @@
     <string name="stats_overview_section_title">战报情况</string>
     <string name="stats_overview_section_subtitle">共 %1$d 场</string>
     <string name="stats_overview_event_stars">总星数</string>
+    <string name="stats_overview_open_event_detail">查看第 %1$d 场战报详情</string>
     <string name="stats_overview_event_three_star">三星次数</string>
     <string name="stats_overview_event_used_attacks">使用进攻</string>
     <string name="stats_overview_event_star_unit">星</string>
@@ -48,9 +49,11 @@
     <string name="stats_members_summary_not_participated">未参战</string>
     <string name="stats_members_summary_unit">人</string>
     <string name="stats_members_section_title">成员数据</string>
-    <string name="stats_members_section_subtitle">出刀场次 ↓ → 三星率 ↓ → 场均摧毁率 ↓</string>
+    <string name="stats_members_section_subtitle">按出刀场次 ↓ · 三星率 ↓ · 场均摧毁率 ↓</string>
     <string name="stats_members_not_participated_chip">未参战</string>
-    <string name="stats_members_participated">参战/总场</string>
+    <string name="stats_members_attacked_participated">出刀/参战</string>
+    <string name="stats_members_column_name">昵称</string>
+    <string name="stats_members_column_role">职位</string>
     <string name="stats_members_participated_value">%1$d/%2$d</string>
     <string name="stats_members_attacked">出刀场次</string>
     <string name="stats_members_missed">空刀场次</string>

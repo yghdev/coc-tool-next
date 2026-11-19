@@ -57,7 +57,7 @@ class DatabaseSchemaTest {
     }
 
     @Test
-    fun `数据库版本为 2`() {
+    fun `数据库版本与常量一致`() {
         assertEquals(WarToolDatabase.VERSION, db.openHelper.readableDatabase.version)
     }
 
@@ -80,6 +80,7 @@ class DatabaseSchemaTest {
     fun `唯一索引按 PRD 4_2_6 落库`() {
         val uniqueIndices = setOf(
             "index_war_events_external_key",
+            "index_war_events_source_batch_id",
             "index_members_key",
             "index_members_canonical_name",
             "index_war_members_event_id_rank",

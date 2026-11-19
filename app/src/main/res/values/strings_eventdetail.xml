@@ -42,10 +42,14 @@
     <!-- 成员表（FR-3.3） -->
     <string name="eventdetail_members_title">成员</string>
     <string name="eventdetail_members_empty">本场没有成员记录</string>
-    <string name="eventdetail_column_rank">#</string>
-    <string name="eventdetail_column_name">成员</string>
-    <string name="eventdetail_column_stars">星数</string>
-    <string name="eventdetail_column_stars_caption">有效贡献</string>
+    <string name="eventdetail_column_rank">序号</string>
+    <string name="eventdetail_column_name">昵称</string>
+    <string name="eventdetail_column_role">职位</string>
+    <string name="eventdetail_attack_first">第一次进攻</string>
+    <string name="eventdetail_attack_second">第二次进攻</string>
+    <string name="eventdetail_attack_order">第 %1$d 次进攻</string>
+    <string name="eventdetail_member_no_attacks">本场无进攻记录</string>
+    <string name="eventdetail_member_stars_content_description">有效贡献 %1$d 星</string>
     <string name="eventdetail_role_leader">首领</string>
     <string name="eventdetail_role_co_leader">副首领</string>
     <string name="eventdetail_role_elder">长老</string>

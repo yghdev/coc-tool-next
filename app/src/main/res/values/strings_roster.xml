@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 花名册（PRD FR-6.1 ~ FR-6.5 / 6.8 / 6.9） -->
-    <string name="roster_title">花名册</string>
+    <string name="roster_title">成员</string>
+    <string name="roster_more_actions">更多操作</string>
     <string name="roster_subtitle">在册 %1$d / 50 人</string>
     <string name="roster_add">添加成员</string>
     <string name="roster_filter_clear">清除筛选</string>
@@ -13,6 +14,7 @@
     <string name="roster_search_close">退出搜索</string>
 
     <!-- 职位（PRD 附录 A：只用「职位」） -->
+    <string name="roster_filter_all">在册 %1$d</string>
     <string name="roster_role_leader">首领</string>
     <string name="roster_role_co_leader">副首领</string>
     <string name="roster_role_elder">长老</string>
@@ -22,7 +24,7 @@
 
     <!-- 列表空态（FR-6.1） -->
     <string name="roster_empty_title">花名册为空</string>
-    <string name="roster_empty_description">导入战报时名单外的成员会自动入册，也可以点右上角「+」手动添加。</string>
+    <string name="roster_empty_description">导入战报时名单外的成员会自动入册，也可以用右上角「⋮ → 添加成员」手动添加。</string>
     <string name="roster_filter_empty_title">没有符合条件的成员</string>
     <string name="roster_filter_empty_description">换一个名字再试，或清除筛选。</string>
 
@@ -53,7 +55,6 @@
     <string name="roster_add_result">已添加 %1$d 人</string>
 
     <!-- 成员详情（FR-6.5） -->
-    <string name="roster_detail_title">「%1$s」成员详情</string>
     <string name="roster_detail_loading">正在读取成员详情…</string>
     <string name="roster_detail_failed">成员详情读取失败，请重试</string>
     <string name="roster_detail_role">职位</string>
@@ -68,7 +69,7 @@
 
     <!-- 批量更新（FR-6.8 / 6.9） -->
     <string name="roster_batch_title">批量更新花名册</string>
-    <string name="roster_batch_description">粘贴游戏内成员列表：每行「名字,职位」或只有名字。应用后以新名单硬替换在册集合，Member 身份不会被删除。</string>
+    <string name="roster_batch_description">粘贴游戏内成员列表：每行「名字,职位」或只有名字；外部 AI 返回的名单文本也可以直接粘进来。应用后以新名单硬替换在册集合，Member 身份不会被删除。</string>
     <string name="roster_batch_input_label">成员列表</string>
     <string name="roster_batch_hint">例如：\n阿蛮,首领\n小北,长老\n余味</string>
     <string name="roster_batch_preview">预览差异</string>
@@ -91,16 +92,34 @@
     <string name="roster_batch_entry_item">%1$s（%2$s）</string>
     <string name="roster_batch_new_identity">新建身份</string>
     <string name="roster_batch_remove_item">%1$s（%2$s）</string>
-    <string name="roster_batch_copy_prompt">复制识别提示词</string>
-    <string name="roster_batch_prompt_copied">识别提示词已复制</string>
+    <string name="roster_batch_copy_prompt">复制花名册提示词</string>
+    <string name="roster_batch_prompt_copied">提示词已复制</string>
 
-    <!-- 批量更新 · 云端截图识别（M4 收尾） -->
-    <string name="roster_cloud_action">从截图识别（云端）</string>
-    <string name="roster_cloud_hint">把花名册截图交给云端 OCR，识别结果会填入下方输入框并预览差异；需先在设置里配置供应商与 API Key。</string>
-    <string name="roster_cloud_privacy_title">上传花名册截图到云端？</string>
-    <string name="roster_cloud_privacy_message">将把 %1$d 张截图上传到「%2$s」的模型 %3$s 做识别，仅用于本次批量更新。</string>
-    <string name="roster_cloud_error_title">云端识别失败</string>
-    <string name="roster_cloud_ok">知道了</string>
+    <!-- 成员详情页（FR-6.5 / UI-DESIGN-SPEC §7.5）：从弹层升为二级页 -->
+    <string name="member_detail_title">成员详情</string>
+    <string name="member_detail_section_basic">基本信息</string>
+    <string name="member_detail_section_month">%1$s 表现</string>
+    <string name="member_detail_section_records">%1$s 逐场记录</string>
+    <string name="member_detail_section_manage">成员管理</string>
+    <string name="member_detail_status_in_roster">在册</string>
+    <string name="member_detail_status_left">已离队</string>
+    <string name="member_detail_role_unknown">职位未知</string>
+    <string name="member_detail_month_label">%1$d-%2$02d</string>
+    <string name="member_detail_prev_month">上一个月</string>
+    <string name="member_detail_next_month">下一个月</string>
+    <string name="member_detail_month_empty">这个月没有部落战或联赛战报。</string>
+    <string name="member_detail_month_no_participation">当月未参战</string>
+    <string name="member_detail_records_empty">本月没有参战记录。</string>
+    <string name="member_detail_records_count">共 %1$d 场</string>
+    <string name="member_detail_change_role">修改职位</string>
+    <string name="member_detail_remove">移出花名册</string>
+    <string name="member_detail_removed_hint">已移出花名册：历史战报与成员身份保留，5 秒内可撤销。</string>
+    <string name="member_detail_type_war">部落战</string>
+    <string name="member_detail_type_league">联赛</string>
+    <string name="member_detail_row_participated">参战 %1$d/%2$d 场</string>
+    <string name="member_detail_row_stars">有效贡献 %1$d 星</string>
+    <string name="member_detail_row_three_star">三星率 %1$s</string>
+    <string name="member_detail_row_missed">空刀 %1$d 场</string>
 
     <!-- 通用 -->
     <string name="roster_failed_title">花名册读取失败</string>

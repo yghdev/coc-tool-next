@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.components.StatusChip
@@ -146,6 +147,20 @@ private fun PrimaryButtonStates() {
         enabled = false,
         fillMaxWidth = true,
     )
+    PreviewLabel(text = "二级页浅色主操作（tonal）")
+    PreviewRow {
+        PrimaryButton(
+            text = "浅色主操作",
+            onClick = {},
+            tone = PrimaryButtonTone.Tonal,
+        )
+        PrimaryButton(
+            text = "浅色主操作（禁用）",
+            onClick = {},
+            enabled = false,
+            tone = PrimaryButtonTone.Tonal,
+        )
+    }
 }
 
 @Preview(name = "PrimaryButton · 浅色", showBackground = true, widthDp = 411, heightDp = 260)

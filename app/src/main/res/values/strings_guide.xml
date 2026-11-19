@@ -8,7 +8,7 @@
     <string name="guide_title">使用说明</string>
 
     <!-- 设置页入口（放在「关于」区块上方；FR-12.1：全应用唯一入口） -->
-    <string name="settings_guide_section">帮助</string>
-    <string name="settings_guide_title">使用说明</string>
-    <string name="settings_guide_description">功能说明、字段释义与统计口径</string>
+    <string name="settings_guide_section">使用说明</string>
+    <string name="settings_guide_title">功能说明与统计口径</string>
+    <string name="settings_guide_description">字段释义、常见流程与术语</string>
 </resources>

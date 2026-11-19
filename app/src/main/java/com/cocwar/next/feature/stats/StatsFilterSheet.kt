@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.ChoiceChip
 import com.cocwar.next.core.ui.components.FilterSheet
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
@@ -87,23 +88,10 @@ private fun FilterSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** 类型胶囊：选中态用强调色容器，未选中只用描边（同一时刻只有一个选中）。 */
+/** 类型胶囊：选中 = 墨黑填充（v2.4 A 方案），未选中只用描边（同一时刻只有一个选中）。 */
 @Composable
 private fun WarTypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                softWrap = false,
-            )
-        },
-        shape = LocalCocWarShapes.current.tag,
-        modifier = Modifier.heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-    )
+    ChoiceChip(label = label, selected = selected, onClick = onClick)
 }
 
 /** 月份胶囊：只负责打开共享 `MonthPickerDialog`，不代用户猜「有数据的月份」。 */

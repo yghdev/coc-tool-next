@@ -80,6 +80,14 @@ class WarEventRepositoryImpl @Inject constructor(
         warEventDao.getByExternalKey(externalKey)?.let(WarEventMapper::toDomain)
 
     /**
+     * 阶段3A：截图批次 → 「第 N 场」只读映射（口径见 [ImportedBatchOrdinals]）。
+     *
+     * 单表只读查询，不需要事务；`source_batch_id` 上有 UNIQUE 索引，天然「一批次一场」。
+     */
+    override suspend fun importedBatches(): Map<String, Int> =
+        ImportedBatchOrdinals.compute(warEventDao.getAllAscending())
+
+    /**
      * 导入查重签名（PRD FR-1.7）：同类型、同东八区自然日的已有战报 + 本场成员原始名。
      * 只读查询；查重阈值与 Jaccard 计算在 domain 纯规则中。
      */

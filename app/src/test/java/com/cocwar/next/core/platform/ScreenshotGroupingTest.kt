@@ -39,8 +39,10 @@ class ScreenshotGroupingTest {
     @Test
     fun `generated name round trips and sorts by frame index`() {
         val names = (1..12).map { ScreenshotGrouping.fileName(groupId = 1_794_305_898_512L, index = it) }
-        assertEquals("shot_1794305898512_01.jpg", names.first())
-        assertEquals("shot_1794305898512_12.jpg", names.last())
+        assertEquals("shot_1794305898512_01.png", names.first())
+        assertEquals("shot_1794305898512_12.png", names.last())
+        // 旧版 .jpg 仍能被解析（升级不丢历史截图）。
+        assertEquals(7, ScreenshotGrouping.parse("shot_1794305898512_07.jpg")?.index)
         assertEquals(names, names.sorted())
         assertEquals((1..12).toList(), names.map { ScreenshotGrouping.parse(it)!!.index })
     }

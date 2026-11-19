@@ -20,6 +20,10 @@ import kotlin.math.roundToInt
  * （最多 12 对，PRD FR-9.2）。
  *
  * 注入上限：名单最多 60 个名字，每行展示 6 个（PRD FR-9.3）。
+ *
+ * 上下文隔离（PRD FR-9）：外部 AI 常被复用在同一个长对话里，历史截图与旧表格会污染本次输出
+ * （漏行、照抄旧表头、沿用旧结论）。两种提示词都在**首尾各声明一次**「只处理本次截图」——
+ * 分享落点由目标 App 决定，App 无法指定「新建对话」，这是唯一的防污染手段。
  */
 object ImportPromptBuilder {
 
@@ -42,6 +46,15 @@ object ImportPromptBuilder {
     /** 易混名对的相似度下限，与 FR-1.5 的确认闸门同值。 */
     const val CONFUSABLE_THRESHOLD: Double = 0.5
 
+    /** 上下文隔离声明（放在提示词最前）：先让模型把历史消息当噪声。 */
+    const val ISOLATION_HEADER: String =
+        "【独立任务·先读这条】本对话此前的消息与本次无关：不要参考、不要沿用历史回复里的表格、" +
+            "列序或结论，也不要因为历史里出现过战报就跳过本次截图。只依据本次分享的截图和下面的规则输出。"
+
+    /** 上下文隔离复核（放在提示词最后）：长提示词中途容易"忘"，结尾再压一次。 */
+    const val ISOLATION_TAIL: String =
+        "【再次确认】只处理本次分享的截图；历史消息里的表格、名单与结论一律忽略。"
+
     // ---------------------------------------------------------------------
     // 战报提示词
     // ---------------------------------------------------------------------
@@ -62,6 +75,8 @@ object ImportPromptBuilder {
         }
 
         return buildString {
+            appendLine(ISOLATION_HEADER)
+            appendLine()
             appendLine("你是 COC（部落冲突）战报识别助手。请把截图中的我方战报逐行转录为 CSV，只输出 CSV 文本，不要 Markdown 表格、不要解释。")
             appendLine()
             appendLine("【输出格式】")
@@ -93,6 +108,8 @@ object ImportPromptBuilder {
             appendNamesBlock(this, names)
             appendLine()
             appendLine("名单仅用于校对错别字；截图里没有的名字不要凭空补。")
+            appendLine()
+            appendLine(ISOLATION_TAIL)
         }
     }
 
@@ -110,6 +127,8 @@ object ImportPromptBuilder {
         val confusablePairs = confusablePairs(names)
 
         return buildString {
+            appendLine(ISOLATION_HEADER)
+            appendLine()
             appendLine("你是 COC（部落冲突）花名册识别助手。请把截图中的部落成员名单逐行转录为 CSV，只输出 CSV 文本，不要 Markdown 表格、不要解释。")
             appendLine()
             appendLine("【输出格式】")
@@ -131,6 +150,8 @@ object ImportPromptBuilder {
                     appendLine("${index + 1}. 「${pair.first}」 与 「${pair.second}」（相似度 ${formatSimilarity(pair.third)}）")
                 }
             }
+            appendLine()
+            appendLine(ISOLATION_TAIL)
         }
     }
 

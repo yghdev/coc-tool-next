@@ -41,20 +41,13 @@ import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.roster.RosterReplaceOutcome
-import com.cocwar.next.feature.roster.cloud.CloudRosterCaptureSection
-import com.cocwar.next.feature.roster.cloud.CloudRosterImportUiState
-import com.cocwar.next.feature.roster.cloud.CloudRosterOverlays
 
 /**
  * 批量更新全屏弹层（PRD FR-6.8 / 6.9）：
- * 粘贴名单（或从截图云端识别）→ 解析 → 四类差异预览 → 应用。
+ * 粘贴名单（外部 AI 或其他工具返回的文本都可以）→ 解析 → 四类差异预览 → 应用。
  *
- * 云端截图只是「另一种输入方式」：识别结果仍然写进同一个输入框，
- * 走 `onTextChange + onPreview` 的既有四类差异预览，不新造保存链路。
- *
- * @param cloudState 云识别状态；Idle 时弹层不可见，不影响原有粘贴流程
- * @param onCloudPick 相册多选入口（由 RosterScreen 接线 SAF）
- * @param onOpenCloudSettings 去云端 OCR 设置；默认空实现，导航由 app/ 层注入
+ * 输入只有文本一条路：v3.4 起 App 内不再做截图识别，需要 AI 帮忙就把名单
+ * 交给外部 AI，再把结果粘进输入框；仍然走 `onTextChange + onPreview` 的既有链路。
  */
 @Composable
 internal fun RosterBatchUpdateDialog(
@@ -63,12 +56,6 @@ internal fun RosterBatchUpdateDialog(
     onPreview: () -> Unit,
     onApply: () -> Unit,
     onDismiss: () -> Unit,
-    cloudState: CloudRosterImportUiState = CloudRosterImportUiState.Idle,
-    onCloudPick: () -> Unit = {},
-    onCloudPrivacyConfirm: () -> Unit = {},
-    onCloudPrivacyCancel: () -> Unit = {},
-    onOpenCloudSettings: () -> Unit = {},
-    onCloudErrorDismiss: () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
     val configuration = LocalConfiguration.current
@@ -128,24 +115,13 @@ internal fun RosterBatchUpdateDialog(
                         } else {
                             BatchInputAndPreview(
                                 state = state,
-                                cloudState = cloudState,
                                 onTextChange = onTextChange,
                                 onPreview = onPreview,
                                 onApply = onApply,
-                                onCloudPick = onCloudPick,
                             )
                         }
                     }
                 }
-
-                // 云识别弹层/进度遮罩与批量弹层同窗口，避免被系统 Dialog 层级盖住。
-                CloudRosterOverlays(
-                    state = cloudState,
-                    onPrivacyConfirm = onCloudPrivacyConfirm,
-                    onPrivacyCancel = onCloudPrivacyCancel,
-                    onOpenCloudSettings = onOpenCloudSettings,
-                    onErrorDismiss = onCloudErrorDismiss,
-                )
             }
         }
     }
@@ -154,11 +130,9 @@ internal fun RosterBatchUpdateDialog(
 @Composable
 private fun BatchInputAndPreview(
     state: RosterBatchUpdateState,
-    cloudState: CloudRosterImportUiState,
     onTextChange: (String) -> Unit,
     onPreview: () -> Unit,
     onApply: () -> Unit,
-    onCloudPick: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
     val shapes = LocalCocWarShapes.current
@@ -188,12 +162,6 @@ private fun BatchInputAndPreview(
             )
         }
     }
-
-    // M4：截图云端识别 → 结果自动填入下方输入框并触发四类差异预览。
-    CloudRosterCaptureSection(
-        onCloudPick = onCloudPick,
-        cloudBusy = cloudState.isBusy || state.isApplying,
-    )
 
     OutlinedTextField(
         value = state.rawText,

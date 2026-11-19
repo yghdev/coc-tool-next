@@ -54,6 +54,17 @@ class DesignTokenTest {
     }
 
     @Test
+    fun `light onSecondary on secondary meets WCAG AA 4_5`() {
+        // v3.1 主按钮改用墨玉 secondary：浅色深玉底白字。
+        assertContrastAtLeast(
+            foreground = LightCocWarColorScheme.onSecondary,
+            background = LightCocWarColorScheme.secondary,
+            minRatio = WCAG_AA_BODY,
+            label = "light onSecondary/secondary",
+        )
+    }
+
+    @Test
     fun `light textSecondary on surfaceSecondary meets WCAG AA 4_5 with float tolerance`() {
         // #66705F on #F0EFE8 ≈ 4.50：WCAG AA 4.5，浮点容差 0.01。
         assertContrastAtLeast(
@@ -93,6 +104,17 @@ class DesignTokenTest {
             background = DarkCocWarColorScheme.primary,
             minRatio = WCAG_AA_BODY,
             label = "dark onPrimary/primary",
+        )
+    }
+
+    @Test
+    fun `dark onSecondary on secondary meets WCAG AA 4_5`() {
+        // v3.1 主按钮改用墨玉 secondary：深色浅玉底深字。
+        assertContrastAtLeast(
+            foreground = DarkCocWarColorScheme.onSecondary,
+            background = DarkCocWarColorScheme.secondary,
+            minRatio = WCAG_AA_BODY,
+            label = "dark onSecondary/secondary",
         )
     }
 

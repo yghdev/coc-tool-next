@@ -2,6 +2,7 @@ package com.cocwar.next.core.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,6 +53,40 @@ class DesignSystemInteractionTest {
 
         composeRule.onNodeWithText("正在导出…").performClick()
         composeRule.runOnIdle { assertEquals(0, clicks) }
+    }
+
+    @Test
+    fun `tonal primary button click invokes callback`() {
+        var clicks = 0
+        composeRule.setContent {
+            CocWarPreviewTheme(darkTheme = false) {
+                PrimaryButton(
+                    text = "导出备份",
+                    onClick = { clicks++ },
+                    tone = PrimaryButtonTone.Tonal,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("导出备份").performClick()
+        composeRule.runOnIdle { assertEquals(1, clicks) }
+    }
+
+    @Test
+    fun `choice chip exposes selected state and click callback`() {
+        var clicks = 0
+        composeRule.setContent {
+            CocWarPreviewTheme(darkTheme = false) {
+                ChoiceChip(
+                    label = "首领",
+                    selected = true,
+                    onClick = { clicks++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("首领").assertIsSelected().performClick()
+        composeRule.runOnIdle { assertEquals(1, clicks) }
     }
 
     @Test

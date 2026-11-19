@@ -1,5 +1,8 @@
 package com.cocwar.next.core.ui.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -18,10 +21,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * 5 槽底部导航渲染、交互与无障碍语义（UI-DESIGN-SPEC v2.0 §6.1 / §6.2 / §10）。
+ * 5 槽底部导航渲染、交互与无障碍语义（UI-DESIGN-SPEC v2.4 §6.1 / §6.2 / §10）。
  *
  * 覆盖：
- * 1. 五个槽位文案（首页 / 战报 / 导入 / 成员 / 更多）都在；
+ * 1. 五个槽位文案（战报 / 统计 / 导入 / 成员 / 设置）都在；
  * 2. 点击其它 tab 只回调一次；
  * 3. 点击当前 tab 不重复回调；
  * 4. 点击中心「导入」只触发 onImport、不改选中态；
@@ -36,7 +39,7 @@ class AppBottomBarTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `五个槽位文案全部显示`() {
+    fun 五个槽位文案全部显示() {
         setContent()
 
         FIVE_LABELS.forEach { label ->
@@ -45,19 +48,19 @@ class AppBottomBarTest {
     }
 
     @Test
-    fun `选中项暴露选中语义`() {
+    fun 选中项暴露选中语义() {
         setContent(selected = AppBottomNavDestination.WARS)
 
         composeRule.onNodeWithText("战报").assertIsSelected()
-        composeRule.onNodeWithText("首页").assertIsNotSelected()
+        composeRule.onNodeWithText("统计").assertIsNotSelected()
         composeRule.onNodeWithText("成员").assertIsNotSelected()
-        composeRule.onNodeWithText("更多").assertIsNotSelected()
+        composeRule.onNodeWithText("设置").assertIsNotSelected()
     }
 
     @Test
-    fun `点击其它 tab 只回调一次`() {
+    fun 点击其它tab只回调一次() {
         val selections = mutableListOf<AppBottomNavDestination>()
-        setContent(selected = AppBottomNavDestination.HOME, onSelect = { selections += it })
+        setContent(selected = AppBottomNavDestination.STATS, onSelect = { selections += it })
 
         composeRule.onNodeWithText("战报").performClick()
 
@@ -65,7 +68,7 @@ class AppBottomBarTest {
     }
 
     @Test
-    fun `点击当前 tab 不重复回调`() {
+    fun 点击当前tab不重复回调() {
         val selections = mutableListOf<AppBottomNavDestination>()
         setContent(selected = AppBottomNavDestination.MEMBERS, onSelect = { selections += it })
 
@@ -75,11 +78,11 @@ class AppBottomBarTest {
     }
 
     @Test
-    fun `点击中心导入只触发 onImport 且不改变选中`() {
+    fun 点击中心导入只触发onImport且不改变选中() {
         var importClicks = 0
         val selections = mutableListOf<AppBottomNavDestination>()
         setContent(
-            selected = AppBottomNavDestination.HOME,
+            selected = AppBottomNavDestination.WARS,
             onSelect = { selections += it },
             onImport = { importClicks++ },
         )
@@ -89,23 +92,23 @@ class AppBottomBarTest {
 
         assertEquals(1, importClicks)
         assertEquals(emptyList<AppBottomNavDestination>(), selections)
-        composeRule.onNodeWithText("首页").assertIsSelected()
+        composeRule.onNodeWithText("战报").assertIsSelected()
     }
 
     @Test
-    fun `深色主题可渲染`() {
-        setContent(selected = AppBottomNavDestination.MORE, darkTheme = true)
+    fun 深色主题可渲染() {
+        setContent(selected = AppBottomNavDestination.SETTINGS, darkTheme = true)
 
         FIVE_LABELS.forEach { label ->
             composeRule.onNodeWithText(label).assertIsDisplayed()
         }
-        composeRule.onNodeWithText("更多").assertIsSelected()
+        composeRule.onNodeWithText("设置").assertIsSelected()
     }
 
     @Test
     @Config(sdk = [35], qualifiers = "w320dp-h891dp")
-    fun `320dp 宽度下五项都在屏幕内`() {
-        setContent(selected = AppBottomNavDestination.HOME)
+    fun 窄屏下五项都在屏幕内() {
+        setContent(selected = AppBottomNavDestination.WARS)
 
         // boundsInRoot 是像素 Rect（Float），直接与根节点 bounds 比较，不混用 Dp。
         val rootBounds = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
@@ -123,24 +126,26 @@ class AppBottomBarTest {
     }
 
     private fun setContent(
-        selected: AppBottomNavDestination = AppBottomNavDestination.HOME,
+        selected: AppBottomNavDestination = AppBottomNavDestination.WARS,
         darkTheme: Boolean = false,
         onSelect: (AppBottomNavDestination) -> Unit = {},
         onImport: () -> Unit = {},
     ) {
         composeRule.setContent {
             CocWarToolTheme(darkTheme = darkTheme) {
-                AppBottomBar(
-                    selected = selected,
-                    onSelect = onSelect,
-                    onImport = onImport,
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AppBottomBar(
+                        selected = selected,
+                        onSelect = onSelect,
+                        onImport = onImport,
+                    )
+                }
             }
         }
     }
 
     private companion object {
-        /** 槽位顺序：首页 / 战报 / 导入 / 成员 / 更多。 */
-        val FIVE_LABELS = listOf("首页", "战报", "导入", "成员", "更多")
+        /** v2.4 槽位顺序：战报 / 统计 / 导入（动作） / 成员 / 设置。 */
+        val FIVE_LABELS = listOf("战报", "统计", "导入", "成员", "设置")
     }
 }

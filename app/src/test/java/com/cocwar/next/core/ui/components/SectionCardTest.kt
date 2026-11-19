@@ -7,7 +7,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cocwar.next.core.ui.theme.CocWarSpacingDefault
 import com.cocwar.next.core.ui.theme.CocWarToolTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -78,6 +80,29 @@ class SectionCardTest {
         }
 
         composeRule.onNodeWithText("内嵌说明").assertIsDisplayed()
+    }
+
+    @Test
+    fun `列表行间分隔线左内缩 16dp、页面级分割线拉满`() {
+        // UI-DESIGN-SPEC 4.1.1 / 7.8：行间 1px 分隔线内缩，页面级分割线不内缩。
+        assertEquals(16.dp, rowDividerStartInset(inset = true, spacing = CocWarSpacingDefault))
+        assertEquals(0.dp, rowDividerStartInset(inset = false, spacing = CocWarSpacingDefault))
+    }
+
+    @Test
+    fun `inset row divider renders between rows in dark theme`() {
+        composeRule.setContent {
+            CocWarToolTheme(darkTheme = true) {
+                SectionCard(title = "分组") {
+                    Text(text = "第一行")
+                    SectionDivider(inset = true)
+                    Text(text = "第二行")
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("第一行").assertIsDisplayed()
+        composeRule.onNodeWithText("第二行").assertIsDisplayed()
     }
 
     @Test

@@ -3,8 +3,8 @@ package com.cocwar.next.core.platform.capture
 /**
  * 一次滚动截屏产出的多张图 → 一个分组。
  *
- * 文件名约定：`shot_<批次时间戳>_<帧序号>.jpg`（帧序号从 01 起，按截图顺序）。
- * 老版本的单张截图是 `shot_<时间戳>.jpg`，解析为「只有 1 帧的分组」，
+ * 文件名约定：`shot_<批次时间戳>_<帧序号>.png`（帧序号从 01 起，按截图顺序）。
+ * 老版本存的是 `.jpg`（有损），解析同时认两种扩展名，旧图不会消失，只是各自成组。
  * 因此升级后旧图不会消失，只是各自成组。
  */
 data class ScreenshotGroup(
@@ -77,7 +77,7 @@ object ScreenshotGrouping {
 
     /** 生成滚动截屏的文件名（帧序号两位，保证字典序 = 顺序）。 */
     fun fileName(groupId: Long, index: Int): String =
-        "${PREFIX}_${groupId}_${index.toString().padStart(2, '0')}.jpg"
+        "${PREFIX}_${groupId}_${index.toString().padStart(2, '0')}.png"
 
     data class ParsedName(val groupId: String, val index: Int)
 

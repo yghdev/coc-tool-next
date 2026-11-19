@@ -2,6 +2,7 @@ package com.cocwar.next.core.datastore
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import javax.inject.Inject
@@ -12,10 +13,28 @@ import kotlinx.coroutines.flow.map
 /** Preferences DataStore 里主题模式的键。键名属于持久化契约，改名会让已有偏好失效。 */
 internal val ThemeModePreferenceKey = stringPreferencesKey("theme_mode")
 
+/** 导入页模式（截图 / CSV）的键；v2.4 新增，属于 UI 偏好。 */
+internal val ImportModePreferenceKey = stringPreferencesKey("import_mode")
+
 /**
- * UI 偏好的唯一读写入口（当前只有主题模式）。
+ * 是否已经为「去截屏」问过一次通知权限（PRD FR-11.6）。
  *
- * 为什么单独一层：UI 偏好不是业务数据，不写 Room、不进备份（PRD 7.8）；
+ * 问过就不再反复弹系统授权框：被拒后改走「截图工具」页的兜底卡，
+ * 用户想再开可以点那里的「开启通知」。
+ */
+internal val CaptureNotificationPromptedKey = booleanPreferencesKey("capture_notification_prompted")
+
+/**
+ * 在线识别 API Key 的密文键（前缀 + 引擎标识：ocr_dashscope_key / ocr_deepseek_key）。
+ *
+ * 存的是 OcrKeyVault 加密后的密文，不是明文；这些键不进备份（PRD 7.8）。
+ */
+internal fun ocrKeyBlobKey(engine: String) = stringPreferencesKey("ocr_" + engine + "_key")
+
+/**
+ * UI 偏好与轻量持久状态（主题 / 导入模式 / 通知授权 / OCR Key 密文）的唯一读写入口。
+ *
+ * 为什么单独一层：这些不是业务数据，不写 Room、不进备份（PRD 7.8）；
  * 屏幕与 ViewModel 只依赖本类，不直接碰 DataStore API。
  *
  * 持久化文件由 [SettingsDataStoreModule] 提供，进程内单例（DataStore 同一文件只允许一个实例）。
@@ -34,6 +53,42 @@ class SettingsDataStore @Inject constructor(
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[ThemeModePreferenceKey] = mode.wireValue
+        }
+    }
+
+    /** 上次使用的导入模式（原始值）；从未设置过为 null。 */
+    val importMode: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[ImportModePreferenceKey]
+    }
+
+    /** 记忆导入模式；返回即代表写入完成。 */
+    suspend fun setImportMode(mode: String) {
+        dataStore.edit { preferences ->
+            preferences[ImportModePreferenceKey] = mode
+        }
+    }
+
+    /** 是否已经问过通知权限；从未问过为 false（FR-11.6 只在首次点击时申请）。 */
+    val captureNotificationPrompted: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[CaptureNotificationPromptedKey] ?: false
+    }
+
+    /** 记下「问过通知权限」；返回即代表写入完成。 */
+    suspend fun markCaptureNotificationPrompted() {
+        dataStore.edit { preferences ->
+            preferences[CaptureNotificationPromptedKey] = true
+        }
+    }
+
+    /** 指定引擎的 OCR Key 密文流；未设置过为 null（密文原始值，给 KeyVault 解密用）。 */
+    fun ocrKeyBlob(engine: String): Flow<String?> =
+        dataStore.data.map { preferences -> preferences[ocrKeyBlobKey(engine)] }
+
+    /** 写 / 清（null）指定引擎的 OCR Key 密文；返回即代表写入完成。 */
+    suspend fun setOcrKeyBlob(engine: String, blob: String?) {
+        dataStore.edit { preferences ->
+            val key = ocrKeyBlobKey(engine)
+            if (blob == null) preferences.remove(key) else preferences[key] = blob
         }
     }
 }

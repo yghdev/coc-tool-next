@@ -20,6 +20,13 @@ data class ImportCommitRequest(
      */
     val name: String? = null,
     val rows: List<ImportCommitRow>,
+    /**
+     * 截图批次 id（阶段3B）：从截屏通知进导入页并保存时带上，落库到 `war_events.source_batch_id`，
+     * 用来回答「这批截图是不是已经导入过」。手工 CSV / 备份恢复 / 本机新建为 null。
+     *
+     * 一个批次最多对应一场战报（DB 层 UNIQUE 索引兜底）。
+     */
+    val sourceBatchId: String? = null,
 ) {
     init {
         require(createdAt > 0L) { "createdAt 必须是正数毫秒时间戳" }
@@ -31,6 +38,7 @@ data class ImportCommitRequest(
             "同一场 playerName 必须唯一（消歧应已在预览层完成）"
         }
         require(name == null || name.isNotBlank()) { "自定义战报名不能为空串" }
+        require(sourceBatchId == null || sourceBatchId.isNotBlank()) { "截图批次 id 不能为空串" }
     }
 }
 

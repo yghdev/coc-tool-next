@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -165,6 +166,7 @@ private fun MonthCell(
         text = label,
         modifier = modifier
             .heightIn(min = sizes.minTouchTarget)
+            .clip(shapes.tag)
             .background(color = container, shape = shapes.tag)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = LocalSpacing.current.x3)

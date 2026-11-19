@@ -9,7 +9,7 @@ import android.graphics.Color
  * 用途只有一个 —— 判定「画面有没有变」（配合 [com.cocwar.next.domain.capture.FrameDiff]）。
  * 不锁定行位置，只做低频采样，所以位移不是采样步长整数倍时也能可靠判断。
  *
- * 早先这里还承担「多帧拼长图」，但云端识别对图片尺寸有上限、长图会被压缩丢细节，
+ * 早先这里还承担「多帧拼长图」，但外部 AI 对图片尺寸有上限、长图会被压缩丢细节，
  * 因此改为连续保存多张原图，拼接逻辑已移除（PRD FR-11.2 的实际形态）。
  */
 internal object ScreenshotGrid {

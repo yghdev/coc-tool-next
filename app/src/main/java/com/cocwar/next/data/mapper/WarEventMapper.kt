@@ -25,6 +25,7 @@ object WarEventMapper {
         isSample = entity.isSample,
         createdAt = entity.createdAt,
         importedAt = entity.importedAt,
+        sourceBatchId = entity.sourceBatchId,
     )
 
     fun toEntity(event: WarEvent): WarEventEntity = WarEventEntity(
@@ -38,6 +39,7 @@ object WarEventMapper {
         isSample = event.isSample,
         createdAt = event.createdAt,
         importedAt = event.importedAt,
+        sourceBatchId = event.sourceBatchId,
     )
 
     private fun warType(value: String): WarType = requireNotNull(WarType.fromWire(value)) {

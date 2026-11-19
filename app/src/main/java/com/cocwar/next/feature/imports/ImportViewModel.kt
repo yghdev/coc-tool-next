@@ -2,6 +2,7 @@ package com.cocwar.next.feature.imports
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cocwar.next.core.datastore.SettingsDataStore
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.scope.MonthWindow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -37,10 +39,54 @@ class ImportViewModel @Inject constructor(
     private val rosterRepository: RosterRepository,
     private val warEventRepository: WarEventRepository,
     private val warImportRepository: WarImportRepository,
+    private val settingsDataStore: SettingsDataStore,
 ) : ViewModel() {
 
     /** 业务时间来源；单测可替换成固定时钟（时间口径见 PRD 6.10）。 */
     internal var clock: () -> Long = { System.currentTimeMillis() }
+
+    /**
+     * 导入模式（v2.4）：记住上次选择，默认 CSV。
+     *
+     * 模式只影响「CSV 从哪来」，解析/预览/保存完全共用一条链路。
+     */
+    private val _importMode = MutableStateFlow(ImportMode.CSV)
+    val importMode: StateFlow<ImportMode> = _importMode.asStateFlow()
+
+    /** 模式是否已被调用方强制指定（FR-11.7 通知进入）；此时不再让持久化偏好覆盖。 */
+    private var importModeForced = false
+
+    init {
+        viewModelScope.launch {
+            settingsDataStore.importMode.first()?.let { wire ->
+                if (!importModeForced) _importMode.value = ImportMode.fromWireValue(wire)
+            }
+        }
+    }
+
+    /** 切模式并记忆；不改动已粘贴的 CSV，也不触发重新解析。 */
+    fun setImportMode(mode: ImportMode) {
+        if (_importMode.value == mode) return
+        _importMode.value = mode
+        viewModelScope.launch { settingsDataStore.setImportMode(mode.wireValue) }
+    }
+
+    /**
+     * 临时切换模式但**不写偏好**（PRD FR-11.7：从截屏完成通知进来）。
+     *
+     * 与 [setImportMode] 只差一点：不落 DataStore，用户上次选的模式保持不变。
+     * 同时锁住本 ViewModel，避免构造时刚发起的「读偏好」协程随后把模式覆盖回去。
+     */
+    fun forceImportMode(mode: ImportMode) {
+        importModeForced = true
+        _importMode.value = mode
+    }
+
+    /** 选中 / 清除当前截图批次（阶段3B）：保存时作为 `sourceBatchId` 写入。 */
+    fun onSourceBatchSelected(groupId: String?) = batchController.select(groupId)
+
+    /** 图库或导入结果变化后刷新「已导入」清单（选择器与材料卡都读它）。 */
+    fun refreshImportedBatches() = batchController.refresh()
 
     private val _state = MutableStateFlow<ImportUiState>(ImportUiState.Editing(type = WarType.WAR))
     val state: StateFlow<ImportUiState> = _state.asStateFlow()
@@ -71,11 +117,24 @@ class ImportViewModel @Inject constructor(
         proceed = { proceedSave(it) },
     )
 
+    /** 阶段3B：截图批次（选中项 → 保存时写 `source_batch_id`；已导入清单 → 选择器禁用）。 */
+    private val batchController = ImportBatchController(
+        warEventRepository = warEventRepository,
+        scope = viewModelScope,
+    )
+
+    /** 批次 id → 已导入那场的「第 N 场」；界面据此禁用已导入批次并显示「已导入 · 第 N 场」。 */
+    val importedBatches: StateFlow<Map<String, Int>> = batchController.importedBatches
+
+    /** 当前批次来源；保存时写进 `source_batch_id`（导入成功后自动清空，阶段3B）。 */
+    val selectedBatchId: StateFlow<String?> = batchController.selectedBatchId
+
     private val commitRunner = ImportCommitRunner(
         warImportRepository = warImportRepository,
         scope = viewModelScope,
         publish = { newState -> _state.value = newState },
         onImported = { eventId ->
+            batchController.onImportSucceeded()
             _imported.tryEmit(eventId)
         },
     )
@@ -90,6 +149,8 @@ class ImportViewModel @Inject constructor(
     }
 
     fun onClipboardLoaded(text: String) {
+        // 手工来源不带批次：避免把「别的截图批次」错记到这场战报上（阶段3B）。
+        batchController.select(null)
         val current = _state.value
         _state.value = ImportUiState.Editing(
             type = current.type,
@@ -115,6 +176,7 @@ class ImportViewModel @Inject constructor(
     }
 
     fun onFileLoaded(fileName: String, content: String) {
+        batchController.select(null)
         _state.value = ImportUiState.Editing(
             type = _state.value.type,
             csvText = content,
@@ -128,6 +190,21 @@ class ImportViewModel @Inject constructor(
             csvText = _state.value.csvText,
             failure = ImportFailure.FileRead,
         )
+    }
+
+    /**
+     * 在 App 内识别的完成回执（v3.5 FR-7）：成功 → CSV 文本填进输入框并切回
+     * CSV 模式（与分享回程同构，解析/预览/保存全部复用既有链路）；
+     * 失败不经过这里——协作者在自己的状态里就地展示。
+     */
+    fun onRecognitionFinished(outcome: RecognitionOutcome) {
+        val csv = (outcome as? RecognitionOutcome.Success)?.csvText ?: return
+        _state.value = ImportUiState.Editing(
+            type = _state.value.type,
+            csvText = csv,
+            notice = ImportNotice.Recognized,
+        )
+        setImportMode(ImportMode.CSV)
     }
 
     // ------------------------------------------------------------------
@@ -202,78 +279,18 @@ class ImportViewModel @Inject constructor(
     // 身份编辑（FR-1.5 / FR-1.10）
     // ------------------------------------------------------------------
 
-    fun onSelectSuggested(rank: Int) {
-        updateRow(rank) { row ->
-            val suggestion = row.match.bestSuggestion ?: return@updateRow row
-            row.copy(
-                identity = RowIdentityChoice.UseExisting(
-                    memberId = suggestion.memberId,
-                    memberName = suggestion.canonicalName,
-                    linkStatus = LinkStatus.CONFIRMED,
-                ),
-            )
-        }
-    }
+    /** 身份编辑的实际变换在 [ImportIdentityEditor]；这里只做转接，保持对界面稳定的 API。 */
+    private val identityEditor = ImportIdentityEditor(
+        state = { _state.value },
+        publish = { _state.value = it },
+    )
 
-    fun onSelectExistingMember(rank: Int, memberId: Long) {
-        updatePreview { data ->
-            val candidate = data.candidates.firstOrNull { it.memberId == memberId }
-                ?: return@updatePreview data
-            val usedByOtherRow = data.rows.any { other ->
-                other.rank != rank &&
-                    (other.identity as? RowIdentityChoice.UseExisting)?.memberId == memberId
-            }
-            if (usedByOtherRow) return@updatePreview data
-            data.copy(
-                rows = data.rows.map { row ->
-                    if (row.rank == rank) {
-                        row.copy(
-                            identity = RowIdentityChoice.UseExisting(
-                                memberId = candidate.memberId,
-                                memberName = candidate.canonicalName,
-                                linkStatus = LinkStatus.CONFIRMED,
-                            ),
-                        )
-                    } else {
-                        row
-                    }
-                },
-                saveFailure = null,
-            )
-        }
-    }
+    fun onSelectSuggested(rank: Int) = identityEditor.selectSuggested(rank)
 
-    fun onCreateNewMember(rank: Int, name: String) {
-        val trimmed = name.trim()
-        if (trimmed.isEmpty()) return
-        updatePreview { data ->
-            val duplicateOfOtherNew = data.rows.any { other ->
-                other.rank != rank &&
-                    (other.identity as? RowIdentityChoice.CreateNew)?.canonicalName == trimmed
-            }
-            if (duplicateOfOtherNew) return@updatePreview data
-            data.copy(
-                rows = data.rows.map { row ->
-                    if (row.rank == rank) row.copy(identity = RowIdentityChoice.CreateNew(trimmed)) else row
-                },
-                saveFailure = null,
-            )
-        }
-    }
+    fun onSelectExistingMember(rank: Int, memberId: Long) =
+        identityEditor.selectExistingMember(rank, memberId)
 
-    private fun updateRow(rank: Int, transform: (ImportRowUi) -> ImportRowUi) {
-        updatePreview { data ->
-            data.copy(
-                rows = data.rows.map { if (it.rank == rank) transform(it) else it },
-                saveFailure = null,
-            )
-        }
-    }
-
-    private fun updatePreview(transform: (ImportPreviewData) -> ImportPreviewData) {
-        val current = _state.value as? ImportUiState.Preview ?: return
-        _state.value = current.copy(data = transform(current.data))
-    }
+    fun onCreateNewMember(rank: Int, name: String) = identityEditor.createNewMember(rank, name)
 
     // ------------------------------------------------------------------
     // 保存与确认（FR-1.4 / FR-1.5 / FR-1.6）
@@ -347,7 +364,7 @@ class ImportViewModel @Inject constructor(
     }
 
     private fun commit(preview: ImportUiState.Preview) {
-        commitRunner.run(preview, preview.data)
+        commitRunner.run(preview, preview.data, batchController.selectedBatchId.value)
     }
 
     // ------------------------------------------------------------------

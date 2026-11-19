@@ -22,12 +22,22 @@ import com.cocwar.next.domain.model.WarType
  */
 internal object ImportRequestBuilder {
 
-    /** 构建保存请求；预览数据必须已通过 `WarType` 槽位校验（解析器保证）。 */
-    fun build(data: ImportPreviewData, type: WarType): ImportCommitRequest =
+    /**
+     * 构建保存请求；预览数据必须已通过 `WarType` 槽位校验（解析器保证）。
+     *
+     * [sourceBatchId] 非空表示「这份 CSV 来自某一批截图」（阶段3B）：随事务写入
+     * `war_events.source_batch_id`，之后选择器据此显示「已导入 · 第 N 场」。
+     */
+    fun build(
+        data: ImportPreviewData,
+        type: WarType,
+        sourceBatchId: String? = null,
+    ): ImportCommitRequest =
         ImportCommitRequest(
             type = type,
             createdAt = data.draft.createdAt,
             name = null,
+            sourceBatchId = sourceBatchId,
             rows = data.rows.map { row ->
                 val identity = row.identity
                 ImportCommitRow(

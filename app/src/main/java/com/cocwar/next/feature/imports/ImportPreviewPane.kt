@@ -3,6 +3,7 @@ package com.cocwar.next.feature.imports
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,10 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -32,7 +29,7 @@ import com.cocwar.next.domain.model.WarType
 
 /**
  * 预览态（PRD FR-1.3 / 1.4 / 1.5 / 1.8 / 1.10）：
- * 类型切换、看不清提示、自动取名预告、原图对照、解析提示、逐行身份 + 保存动作。
+ * 类型切换、看不清提示、自动取名预告、解析提示、逐行身份 + 保存动作。
  *
  * v2.0 结构：`SectionCard` 分组 + **卡内行 + 1px 分隔线**，不再给每一行包一张卡；
  * 语义色只出现在 [StatusChip] 上（看不清 = warning、联赛已满 = danger）。
@@ -45,8 +42,6 @@ internal fun ImportPreviewPane(
     type: WarType,
     data: ImportPreviewData,
     saving: Boolean,
-    /** OCR 原图（spec 7.7）；手输 / CSV 通道为空，此时不显示原图区。 */
-    sourceImages: List<android.net.Uri> = emptyList(),
     onTypeSelected: (WarType) -> Unit,
     onSave: () -> Unit,
     onBackToInput: () -> Unit,
@@ -54,7 +49,6 @@ internal fun ImportPreviewPane(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
-    var viewerIndex by remember { mutableStateOf<Int?>(null) }
     Column(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -95,17 +89,6 @@ internal fun ImportPreviewPane(
                     onEditIdentity = onEditIdentity,
                 )
             }
-            if (sourceImages.isNotEmpty()) {
-                item(key = "source-images") {
-                    // 原图对照（spec 7.7）：先看原图，再核对下面的表格数据。
-                    SectionCard {
-                        SourceImageStrip(
-                            uris = sourceImages,
-                            onOpen = { index -> viewerIndex = index },
-                        )
-                    }
-                }
-            }
             if (data.warnings.isNotEmpty()) {
                 item(key = "warnings") { PreviewWarningsCard(warnings = data.warnings) }
             }
@@ -119,14 +102,6 @@ internal fun ImportPreviewPane(
             saveEnabled = !data.leagueFull,
             onSave = onSave,
             onBackToInput = onBackToInput,
-        )
-    }
-    val openIndex = viewerIndex
-    if (openIndex != null) {
-        SourceImageViewer(
-            uris = sourceImages,
-            initialIndex = openIndex,
-            onDismiss = { viewerIndex = null },
         )
     }
 }
@@ -190,7 +165,7 @@ private fun PreviewWarningsCard(warnings: List<String>) {
 /**
  * 保存动作区：内容流末尾的一整块，用 1px 上边线代替投影。
  *
- * 主操作 [PrimaryButton] 全宽、次操作在上面一行；两者仍是页面内的普通元素，
+ * 返回修改 / 保存战报左右排列：次要在左、最终提交在右；两者仍是页面内的普通元素，
  * 不悬浮到列表中间，也不会遮挡最后一行数据。
  */
 @Composable
@@ -204,20 +179,21 @@ private fun PreviewActionBar(
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SectionDivider()
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
                         horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
                         vertical = spacing.x3,
                     ),
-                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+                horizontalArrangement = Arrangement.spacedBy(spacing.x3),
             ) {
                 SecondaryButton(
                     text = stringResource(R.string.imports_back_to_input),
                     onClick = onBackToInput,
                     enabled = !saving,
                     fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
                 )
                 PrimaryButton(
                     text = if (saving) {
@@ -229,6 +205,7 @@ private fun PreviewActionBar(
                     enabled = saveEnabled,
                     loading = saving,
                     fillMaxWidth = true,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

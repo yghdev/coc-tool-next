@@ -7,8 +7,7 @@ import com.cocwar.next.domain.model.WarType
  * 导入通道产出的唯一中间契约（PRD FR-1.1 / FR-7.5）。
  *
  * 五段式「通道 → 解析 → 预览 → 确认 → 保存」里，**预览与保存只认本类型**，
- * 不得出现 `if (source == OCR)` 之类分支。本阶段只有 CSV 文本/文件两个通道，
- * 后续 OCR 通道也必须产出同形草稿。
+ * 不得出现 `if (source == X)` 之类分支：v3.4 起导入只有 CSV 文本/文件两个通道。
  *
  * 注意：`-1` 是**输入态标记**（「看不清」），不是业务数据；保存前由预览层归零，
  * 库内永不出现负值（PRD FR-1.4 / RL-4）。
@@ -66,7 +65,7 @@ data class ImportDraftAttack(
     val destruction: Int,
     /** 对手序号；null = 未记录（按对位处理）。 */
     val opponentRank: Int?,
-    /** 本次进攻原始星数；CSV 通道拿不到，固定 null；OCR 通道后续可填。 */
+    /** 本次进攻原始星数；CSV 通道拿不到，固定 null。 */
     val rawStars: Int? = null,
 ) {
     init {
@@ -113,7 +112,7 @@ data class ImportParseResult(
  * 解析器契约（PRD FR-1.1：唯一契约、可替换层）。
  *
  * 实现必须是纯函数：不碰 UI、不碰数据库、不读偏好；相同输入永远得到相同输出。
- * 第一阶段只实现 CSV 文本解析；OCR 识别器产出 `RawRows` 后同样走这里的语义。
+ * 只有 CSV 文本解析这一条输入；任何来源都必须先变成 CSV 文本再走这里。
  */
 interface ImportParser {
     fun parse(csvText: String, type: WarType, createdAt: Long): ImportParseResult

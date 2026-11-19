@@ -1,5 +1,6 @@
 package com.cocwar.next.feature.stats
 
+import com.cocwar.next.core.ui.format.PercentFormat
 import java.util.Locale
 
 /**
@@ -10,8 +11,7 @@ import java.util.Locale
 object StatsFormat {
 
     /** 比率 0..1 → `"62.5%"`。 */
-    fun formatRatio(ratio: Double): String =
-        String.format(Locale.ROOT, "%.1f%%", (ratio * 100).coerceIn(0.0, 100.0))
+    fun formatRatio(ratio: Double): String = PercentFormat.ratio(ratio)
 
     /** 已是百分数 0..100 → `"87.5%"`。 */
     fun formatPercent(percent: Double): String =

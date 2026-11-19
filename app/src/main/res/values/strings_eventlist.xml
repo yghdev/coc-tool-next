@@ -3,6 +3,13 @@
     <!-- 战报列表（PRD FR-2.1 / FR-2.2 / FR-2.3） -->
     <string name="eventlist_title">战报</string>
     <string name="eventlist_import">导入战报</string>
+    <string name="eventlist_capture">去截屏</string>
+    <string name="eventlist_capture_description">去截屏：启动悬浮球后在游戏里截取战报</string>
+
+    <!-- 本月赛季行（v2.4：入口从联赛分组头移到列表顶部） -->
+    <string name="eventlist_season_entry">本月赛季</string>
+    <string name="eventlist_season_progress">已录 %1$d / %2$d 场</string>
+    <string name="eventlist_season_empty">本月还没有联赛战报</string>
 
     <!-- 类型筛选（互斥，默认部落战） -->
     <string name="eventlist_type_war">部落战</string>

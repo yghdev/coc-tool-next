@@ -3,7 +3,6 @@ package com.cocwar.next.feature.eventdetail
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +17,6 @@ import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
-import com.cocwar.next.core.ui.theme.LocalSpacing
 
 /**
  * 空刀公示（PRD FR-3.5）：按 rank 升序的无卡行 + 1px 分隔线（最后一行不画）。
@@ -33,7 +31,6 @@ internal fun EmptyAttackersSection(
 ) {
     val colors = LocalCocWarColors.current
     val sizes = LocalCocWarSizes.current
-    val spacing = LocalSpacing.current
 
     SectionCard(
         modifier = modifier,
@@ -72,7 +69,7 @@ internal fun EmptyAttackersSection(
                 )
             }
             if (index != emptyAttackers.lastIndex) {
-                SectionDivider(modifier = Modifier.padding(horizontal = spacing.x1))
+                SectionDivider()
             }
         }
     }

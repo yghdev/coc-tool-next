@@ -1,0 +1,1806 @@
+{
+ "roster_rowid": [
+  "龘城",
+  "海阔天空",
+  "挂水的观赏鱼",
+  "妄司逸",
+  "无道",
+  "孑然一身",
+  "GuoAn",
+  "混子祭天",
+  "牛。",
+  "爸爸",
+  "古朴、城",
+  "落霞",
+  "小样，我就这样",
+  "醉梦天下",
+  "愿好",
+  "夜雨微澜",
+  "不用醉微醺就好啦",
+  "淡定",
+  "非小凡",
+  "荟萃",
+  "爱新觉罗飞飞",
+  "waterMelon",
+  "混子",
+  "巴菲特是个外行",
+  "桑残",
+  "掉下去",
+  "汐汐的城堡",
+  "ー讓我彌補丶你丟失的幸福",
+  "dfkN",
+  "AUHN",
+  "看上扣扣",
+  "??",
+  "Mango",
+  "部落冲突",
+  "哥布林大队",
+  "Lovoe",
+  "天庭",
+  "龙蛋",
+  "将就aim",
+  "牛角村",
+  "我真的是唯一吗？",
+  "徐机机",
+  "余味",
+  "Misna",
+  "咪西咪西",
+  "泠千泠",
+  "牛年",
+  "汤狗文",
+  "古朴丶城"
+ ],
+ "runs": [
+  {
+   "tag": "war1",
+   "frames": [
+    {
+     "id": "212559",
+     "file": "Screenshot_20261104_212559_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212616",
+     "file": "Screenshot_20261104_212616_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212622",
+     "file": "Screenshot_20261104_212622_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212630",
+     "file": "Screenshot_20261104_212630_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212639",
+     "file": "Screenshot_20261104_212639_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212645",
+     "file": "Screenshot_20261104_212645_com.tencent.tmgp.supercell.clashofclans.jpg"
+    },
+    {
+     "id": "212651",
+     "file": "Screenshot_20261104_212651_com.tencent.tmgp.supercell.clashofclans.jpg"
+    }
+   ],
+   "fallback": {
+    "212630": "当前对战\n\n<table>\n<tr><td colspan=\"3\">部落对战统计数据</td><td>对战事件</td><td>我方战队</td><td>敌方战队</td><td>X</td></tr>\n<tr><td colspan=\"3\"></td><td>进攻</td><td>防守</td><td></td><td></td></tr>\n<tr><td>19.</td><td>201</td><td>愿好</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td><td rowspan=\"2\"></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td>20.</td><td>189</td><td>小样，我就这样</td><td>第1次进攻</td><td>21. 魏武遗风 100% ★★★</td><td>6★</td><td></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>19. 为伊人独醉 100% ★★★</td><td></td><td></td></tr>\n<tr><td>21.</td><td>170</td><td>桑残</td><td>第1次进攻</td><td>38. 三木哥哥 100% ★★★</td><td>6★</td><td></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>36. 王童爸爸 100% ★★★</td><td></td><td></td></tr>\n<tr><td>22.</td><td>176</td><td>牛角村</td><td>第1次进攻</td><td>未使用</td><td rowspan=\"2\">0★</td><td rowspan=\"2\"></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td></tr>\n<tr><td>23.</td><td>167</td><td>Lovoe</td><td>第1次进攻</td><td>37. 三尾小狐儿 100% ★★★</td><td>6★</td><td></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>30. 鬼三常 100% ★★★</td><td></td><td></td></tr>\n<tr><td>24.</td><td>202</td><td>一让我彌補、你丢失的幸福</td><td>第1次进攻</td><td>29. 听：雨 100% ★★★</td><td>3★</td><td></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>33. 厄运 100% ★★★</td><td></td><td></td></tr>\n</table>\n\n对战详细信息",
+    "212639": "当前对战\n\n<table>\n<tr><td>部落对战统计数据</td><td>对战事件</td><td>我方战队</td><td>敌方战队</td></tr>\n</table>\n\n<table>\n<tr><td>进攻</td><td>防守</td></tr>\n<tr><td>25. 175 部落冲突</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n<tr><td>26. 188 汐汐的城堡 长老</td><td>第1次进攻 35. 薇尔莉特-伊芙加登 100% ★★★ 第2次进攻 34. 熏染 100% ★★★</td><td>6★</td></tr>\n<tr><td>27. 木头</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n<tr><td>28. 131 龙蛋</td><td>第1次进攻 27. 向往 100% ★★★ 第2次进攻 28. 亚比巴卜 100% ★★★</td><td>6★</td></tr>\n<tr><td>29. 182 非小凡</td><td>第1次进攻 13. 关关雎鸠 97% ★★★ 第2次进攻 31. 罪与罚烟与酒 100% ★★★</td><td>5★</td></tr>\n<tr><td>30. 149 我真的是唯一吗？</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n</table>\n\n回营\n\n对战详细信息\n\n海河工厂店\n\n<table>\n<tr><td>进攻</td><td>防守</td></tr>\n<tr><td>25. 175 部落冲突</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n<tr><td>26. 188 汐汐的城堡 长老</td><td>第1次进攻 35. 薇尔莉特-伊芙加登 100% ★★★ 第2次进攻 34. 熏染 100% ★★★</td><td>6★</td></tr>\n<tr><td>27. 木头</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n<tr><td>28. 131 龙蛋</td><td>第1次进攻 27. 向往 100% ★★★ 第2次进攻 28. 亚比巴卜 100% ★★★</td><td>6★</td></tr>\n<tr><td>29. 182 非小凡</td><td>第1次进攻 13. 关关雎鸠 97% ★★★ 第2次进攻 31. 罪与罚烟与酒 100% ★★★</td><td>5★</td></tr>\n<tr><td>30. 149 我真的是唯一吗？</td><td>第1次进攻 未使用 第2次进攻 未使用</td><td>0★</td></tr>\n</table>\n\n<table>\n<tr><td>对战详细信息</td></tr>\n</table>"
+   },
+   "result": {
+    "1": {
+     "rank": 1,
+     "name": "龘城",
+     "name_raw": "耀城",
+     "name_dist": 1,
+     "a1p": 100,
+     "a1t": "22",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "24",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212559"
+     ]
+    },
+    "2": {
+     "rank": 2,
+     "name": "无道",
+     "name_raw": "无道",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "11",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "12",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212559"
+     ]
+    },
+    "3": {
+     "rank": 3,
+     "name": "孑然一身",
+     "name_raw": "子然一身",
+     "name_dist": 1,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212559"
+     ]
+    },
+    "4": {
+     "rank": 4,
+     "name": "混子祭天",
+     "name_raw": "混子祭天",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212559"
+     ]
+    },
+    "5": {
+     "rank": 5,
+     "name": "海阔天空",
+     "name_raw": "海阔天空",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "1",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "4",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 2,
+     "sources": [
+      "212559"
+     ]
+    },
+    "6": {
+     "rank": 6,
+     "name": "挂水的观赏鱼",
+     "name_raw": "挂水的观赏鱼",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "13",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "17",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 4,
+     "sources": [
+      "212559"
+     ]
+    },
+    "7": {
+     "rank": 7,
+     "name": "妄司逸",
+     "name_raw": "妄司逸",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212616"
+     ]
+    },
+    "8": {
+     "rank": 8,
+     "name": "GuoAn",
+     "name_raw": "GuoAn",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212616"
+     ]
+    },
+    "9": {
+     "rank": 9,
+     "name": "牛。",
+     "name_raw": "牛",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212616"
+     ]
+    },
+    "10": {
+     "rank": 10,
+     "name": "不用醉微醺就好啦",
+     "name_raw": "不用醉微醺就好啦",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "14",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "16",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212616"
+     ]
+    },
+    "11": {
+     "rank": 11,
+     "name": "混子",
+     "name_raw": "混子",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212616"
+     ]
+    },
+    "12": {
+     "rank": 12,
+     "name": "爸爸",
+     "name_raw": "爸爸",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212616"
+     ]
+    },
+    "13": {
+     "rank": 13,
+     "name": "荟萃",
+     "name_raw": "荟萃",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "25",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "26",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212622"
+     ]
+    },
+    "14": {
+     "rank": 14,
+     "name": "淡定",
+     "name_raw": "淡定",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212622"
+     ]
+    },
+    "15": {
+     "rank": 15,
+     "name": "掉下去",
+     "name_raw": "掉下去",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "15",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "23",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212622"
+     ]
+    },
+    "16": {
+     "rank": 16,
+     "name": "天庭",
+     "name_raw": "天庭",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "32",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "40",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 5,
+     "sources": [
+      "212622"
+     ]
+    },
+    "17": {
+     "rank": 17,
+     "name": "爱新觉罗飞飞",
+     "name_raw": "爱新觉罗飞飞",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212622"
+     ]
+    },
+    "18": {
+     "rank": 18,
+     "name": "醉梦天下",
+     "name_raw": "醉梦天下",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "5",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "8",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212622"
+     ]
+    },
+    "19": {
+     "rank": 19,
+     "name": "愿好",
+     "name_raw": "愿好",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212630"
+     ]
+    },
+    "20": {
+     "rank": 20,
+     "name": "小样，我就这样",
+     "name_raw": "小样，我就这样",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "21",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "19",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212630"
+     ]
+    },
+    "21": {
+     "rank": 21,
+     "name": "桑残",
+     "name_raw": "桑残",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "38",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "36",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212630"
+     ]
+    },
+    "22": {
+     "rank": 22,
+     "name": "牛角村",
+     "name_raw": "牛角村",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212630"
+     ]
+    },
+    "23": {
+     "rank": 23,
+     "name": "Lovoe",
+     "name_raw": "Lovoe",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "37",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "30",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212630"
+     ]
+    },
+    "24": {
+     "rank": 24,
+     "name": "ー讓我彌補丶你丟失的幸福",
+     "name_raw": "一讓我彌補、你丟失的幸福",
+     "name_dist": 2,
+     "a1p": 100,
+     "a1t": "29",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "33",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "212630"
+     ]
+    },
+    "25": {
+     "rank": 25,
+     "name": "部落冲突",
+     "name_raw": "部落冲突",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212639"
+     ]
+    },
+    "26": {
+     "rank": 26,
+     "name": "汐汐的城堡",
+     "name_raw": "汐汐的城堡",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "35",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "34",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212639"
+     ]
+    },
+    "27": {
+     "rank": 27,
+     "name": "木头",
+     "name_raw": "木头",
+     "name_dist": null,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212639"
+     ]
+    },
+    "28": {
+     "rank": 28,
+     "name": "龙蛋",
+     "name_raw": "龙蛋",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "27",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "28",
+     "a2u": false,
+     "labels": 0,
+     "layout": "B",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212639"
+     ]
+    },
+    "29": {
+     "rank": 29,
+     "name": "非小凡",
+     "name_raw": "非小凡",
+     "name_dist": 0,
+     "a1p": 97,
+     "a1t": "13",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "31",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 5,
+     "sources": [
+      "212639"
+     ]
+    },
+    "30": {
+     "rank": 30,
+     "name": "我真的是唯一吗？",
+     "name_raw": "我真的是唯一吗",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212639"
+     ]
+    },
+    "32": {
+     "rank": 32,
+     "name": "夜雨微澜",
+     "name_raw": "夜雨微澜",
+     "name_dist": 0,
+     "a1p": 94,
+     "a1t": "4",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "6",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 5,
+     "sources": [
+      "212645"
+     ]
+    },
+    "33": {
+     "rank": 33,
+     "name": "余味",
+     "name_raw": "余味",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "18",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "20",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212645"
+     ]
+    },
+    "34": {
+     "rank": 34,
+     "name": "哥布林大队",
+     "name_raw": "哥布林大队",
+     "name_dist": 0,
+     "a1p": 89,
+     "a1t": "1",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "2",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 5,
+     "sources": [
+      "212645"
+     ]
+    },
+    "35": {
+     "rank": 35,
+     "name": "waterMelon",
+     "name_raw": "watermelon",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "7",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "8",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212645",
+      "212651"
+     ]
+    },
+    "36": {
+     "rank": 36,
+     "name": "Mango",
+     "name_raw": "Mango",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "9",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "10",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "212645",
+      "212651"
+     ]
+    },
+    "37": {
+     "rank": 37,
+     "name": "咪西咪西",
+     "name_raw": "咪西咪西",
+     "name_dist": 0,
+     "a1p": 80,
+     "a1t": "40",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "39",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 4,
+     "sources": [
+      "212651"
+     ]
+    },
+    "38": {
+     "rank": 38,
+     "name": "牛年",
+     "name_raw": "牛年",
+     "name_dist": 0,
+     "a1p": 56,
+     "a1t": "29",
+     "a1u": false,
+     "a2p": 64,
+     "a2t": "33",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "212651"
+     ]
+    },
+    "39": {
+     "rank": 39,
+     "name": "Misna",
+     "name_raw": "misna",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212651"
+     ]
+    },
+    "40": {
+     "rank": 40,
+     "name": "Misna",
+     "name_raw": "misna",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "212651"
+     ]
+    }
+   },
+   "corrections": [
+    {
+     "rank": 1,
+     "from": "耀城",
+     "to": "龘城",
+     "d": 1
+    },
+    {
+     "rank": 3,
+     "from": "子然一身",
+     "to": "孑然一身",
+     "d": 1
+    },
+    {
+     "rank": 9,
+     "from": "牛",
+     "to": "牛。",
+     "d": 0
+    },
+    {
+     "rank": 24,
+     "from": "一讓我彌補、你丟失的幸福",
+     "to": "ー讓我彌補丶你丟失的幸福",
+     "d": 2
+    },
+    {
+     "rank": 30,
+     "from": "我真的是唯一吗",
+     "to": "我真的是唯一吗？",
+     "d": 0
+    },
+    {
+     "rank": 35,
+     "from": "watermelon",
+     "to": "waterMelon",
+     "d": 0
+    },
+    {
+     "rank": 39,
+     "from": "misna",
+     "to": "Misna",
+     "d": 0
+    },
+    {
+     "rank": 40,
+     "from": "misna",
+     "to": "Misna",
+     "d": 0
+    }
+   ],
+   "conflicts": []
+  },
+  {
+   "tag": "real",
+   "frames": [
+    {
+     "id": "752300036_01",
+     "file": "shot_1794752300036_01.png"
+    },
+    {
+     "id": "752300036_02",
+     "file": "shot_1794752300036_02.png"
+    },
+    {
+     "id": "752300036_03",
+     "file": "shot_1794752300036_03.png"
+    },
+    {
+     "id": "752300036_04",
+     "file": "shot_1794752300036_04.png"
+    },
+    {
+     "id": "752300036_05",
+     "file": "shot_1794752300036_05.png"
+    },
+    {
+     "id": "752300036_06",
+     "file": "shot_1794752300036_06.png"
+    },
+    {
+     "id": "752300036_07",
+     "file": "shot_1794752300036_07.png"
+    },
+    {
+     "id": "752300036_08",
+     "file": "shot_1794752300036_08.png"
+    },
+    {
+     "id": "752300036_09",
+     "file": "shot_1794752300036_09.png"
+    }
+   ],
+   "fallback": {
+    "752300036_04": "<table>\n<tr><td colspan=\"2\">部落对战统计数据</td><td>对战事件</td><td>我方战队</td><td>敌方战队</td><td>X</td></tr>\n<tr><td colspan=\"2\"></td><td></td><td></td><td></td><td></td></tr>\n<tr><td colspan=\"2\"></td><td>进攻</td><td>防守</td><td></td><td></td></tr>\n<tr><td>11.</td><td>211</td><td>不用醉微醺就好啦</td><td>第1次进攻</td><td>24. 天空中的霸王</td><td>100% ★★★</td><td>2★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>28. 子少吊</td><td>100% ★★★</td><td></td></tr>\n<tr><td>12.</td><td>153</td><td>混子</td><td>第1次进攻</td><td>未使用</td><td>0★</td><td></td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>未使用</td><td></td><td></td></tr>\n<tr><td>13.</td><td>176</td><td>醉梦天下<br>副首领</td><td>第1次进攻</td><td>1. 快乐</td><td>6% ★★★</td><td>0★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>2. 末日审判 龙</td><td>32% ★★★</td><td></td></tr>\n<tr><td>14.</td><td>213</td><td>古朴、城</td><td>第1次进攻</td><td>7. 会员</td><td>99% ★★★</td><td>5★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>26. Destiny</td><td>100% ★★★</td><td></td></tr>\n<tr><td>15.</td><td>196</td><td>天庭</td><td>第1次进攻</td><td>23. songs</td><td>95% ★★★</td><td>4★</td></tr>\n<tr><td></td><td></td><td></td><td>第2次进攻</td><td>24. 天空中的霸王</td><td>60% ★★★</td><td></td></tr>\n<tr><td>16.</td><td>178</td><td>荟萃</td><td>第1次进攻</td><td>19. 叔叔的庄</td><td>100% ★★★</td><td>4★</td></tr>\n</table>\n\n对战详细信息",
+    "752300036_06": "<table>\n<tr><td>部落对战统计数据</td><td>对战事件</td><td>我方战队</td><td>敌方战队</td></tr>\n<tr><td>进攻</td><td>防守</td></tr>\n<tr><td>第2次进攻</td><td>未使用</td><td>第1次进攻</td><td>未使用</td></tr>\n<tr><td>21. 192 小样，我就这样</td><td>第1次进攻 16. 秋染 100% ★★★ 17. 一眼万年 100% ★★★</td><td>6★</td></tr>\n<tr><td>22. 186 AUHN</td><td>第1次进攻 24. 天空中的霸王 57% ★★★ 第2次进攻 未使用 0★</td><td>0★</td></tr>\n<tr><td>23. 164 ? ?</td><td>第1次进攻 未使用 未使用 0★</td><td>0★</td></tr>\n<tr><td>24. 203 一让我彌補、你丢失的幸福</td><td>第1次进攻 22. 曇天魔賽 100% ★★★ 第2次进攻 18. 皖北大砍刀 100% ★★★</td><td>6★</td></tr>\n<tr><td>25. 182 waterMelon</td><td>第1次进攻 12. 深海中的霸王 100% ★★★ 第2次进攻 13. 进击的巨人鲁 100% ★★★</td><td>6★</td></tr>\n<tr><td>回营</td><td>第1次进攻 32. 老部落首领 100% ★★★ 6★</td><td></td></tr>\n</table>\n\n对战详细信息"
+   },
+   "result": {
+    "1": {
+     "rank": 1,
+     "name": "龘城",
+     "name_raw": "龍城",
+     "name_dist": 1,
+     "a1p": 100,
+     "a1t": "6",
+     "a1u": false,
+     "a2p": 91,
+     "a2t": "5",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 4,
+     "sources": [
+      "752300036_01",
+      "752300036_02"
+     ]
+    },
+    "2": {
+     "rank": 2,
+     "name": "无道",
+     "name_raw": "无道",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_02"
+     ]
+    },
+    "3": {
+     "rank": 3,
+     "name": "孑然一身",
+     "name_raw": "子然一身",
+     "name_dist": 1,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_02"
+     ]
+    },
+    "4": {
+     "rank": 4,
+     "name": "海阔天空",
+     "name_raw": "海阔天空",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "1",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "2",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_02"
+     ]
+    },
+    "5": {
+     "rank": 5,
+     "name": "混子祭天",
+     "name_raw": "混子祭天",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "A",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_02"
+     ]
+    },
+    "6": {
+     "rank": 6,
+     "name": "挂水的观赏鱼",
+     "name_raw": "挂水的观赏鱼",
+     "name_dist": 0,
+     "a1p": 87,
+     "a1t": "3",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "4",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": 4,
+     "sources": [
+      "752300036_02",
+      "752300036_03"
+     ]
+    },
+    "7": {
+     "rank": 7,
+     "name": "妄司逸",
+     "name_raw": "安司逸",
+     "name_dist": 1,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_03"
+     ]
+    },
+    "8": {
+     "rank": 8,
+     "name": "GuoAn",
+     "name_raw": "GuOAn",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "36",
+     "a1u": false,
+     "a2p": 65,
+     "a2t": "34",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "752300036_03"
+     ]
+    },
+    "9": {
+     "rank": 9,
+     "name": "牛。",
+     "name_raw": "牛",
+     "name_dist": 0,
+     "a1p": 83,
+     "a1t": "5",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "3",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "752300036_03"
+     ]
+    },
+    "10": {
+     "rank": 10,
+     "name": "爸爸",
+     "name_raw": "爸爸",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "10",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "8",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_03"
+     ]
+    },
+    "11": {
+     "rank": 11,
+     "name": "不用醉微醺就好啦",
+     "name_raw": "不用醉微醺就好啦",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "24",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "28",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 2,
+     "sources": [
+      "752300036_03",
+      "752300036_04"
+     ]
+    },
+    "12": {
+     "rank": 12,
+     "name": "混子",
+     "name_raw": "混子",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": -1,
+     "sources": [
+      "752300036_04"
+     ]
+    },
+    "13": {
+     "rank": 13,
+     "name": "醉梦天下",
+     "name_raw": "醉梦天下",
+     "name_dist": 0,
+     "a1p": 6,
+     "a1t": "1",
+     "a1u": false,
+     "a2p": 32,
+     "a2t": "2",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_04"
+     ]
+    },
+    "14": {
+     "rank": 14,
+     "name": "古朴、城",
+     "name_raw": "古朴、城",
+     "name_dist": 0,
+     "a1p": 99,
+     "a1t": "7",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "26",
+     "a2u": false,
+     "labels": 1,
+     "layout": "T",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_04"
+     ]
+    },
+    "15": {
+     "rank": 15,
+     "name": "天庭",
+     "name_raw": "天庭",
+     "name_dist": 0,
+     "a1p": 95,
+     "a1t": "23",
+     "a1u": false,
+     "a2p": 60,
+     "a2t": "24",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_04"
+     ]
+    },
+    "16": {
+     "rank": 16,
+     "name": "荟萃",
+     "name_raw": "荟萃",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "19",
+     "a1u": false,
+     "a2p": 92,
+     "a2t": "25",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 4,
+     "sources": [
+      "752300036_05"
+     ]
+    },
+    "17": {
+     "rank": 17,
+     "name": "淡定",
+     "name_raw": "淡定",
+     "name_dist": 0,
+     "a1p": 93,
+     "a1t": "23",
+     "a1u": false,
+     "a2p": 96,
+     "a2t": "25",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 1,
+     "sources": [
+      "752300036_05"
+     ]
+    },
+    "18": {
+     "rank": 18,
+     "name": "愿好",
+     "name_raw": "愿好",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "29",
+     "a1u": false,
+     "a2p": 98,
+     "a2t": "15",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "752300036_05"
+     ]
+    },
+    "19": {
+     "rank": 19,
+     "name": "掉下去",
+     "name_raw": "掉下去",
+     "name_dist": 0,
+     "a1p": 55,
+     "a1t": "5",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "27",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "752300036_05"
+     ]
+    },
+    "20": {
+     "rank": 20,
+     "name": "爱新觉罗飞飞",
+     "name_raw": "爱新觉罗飞飞",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_05"
+     ]
+    },
+    "21": {
+     "rank": 21,
+     "name": "小样，我就这样",
+     "name_raw": "小样，我就这样",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "16",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "17",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_06"
+     ]
+    },
+    "22": {
+     "rank": 22,
+     "name": "AUHN",
+     "name_raw": "AUHN",
+     "name_dist": 0,
+     "a1p": 57,
+     "a1t": "24",
+     "a1u": false,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 0,
+     "sources": [
+      "752300036_06"
+     ]
+    },
+    "23": {
+     "rank": 23,
+     "name": "？？",
+     "name_raw": "？？",
+     "name_dist": null,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_06"
+     ]
+    },
+    "24": {
+     "rank": 24,
+     "name": "ー讓我彌補丶你丟失的幸福",
+     "name_raw": "一讓我彌補、你丟失的幸福",
+     "name_dist": 2,
+     "a1p": 100,
+     "a1t": "22",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "18",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_06"
+     ]
+    },
+    "25": {
+     "rank": 25,
+     "name": "waterMelon",
+     "name_raw": "watermelon",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "12",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "13",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_06"
+     ]
+    },
+    "26": {
+     "rank": 26,
+     "name": "Lovoe",
+     "name_raw": "Lovoe",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "32",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "33",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_07"
+     ]
+    },
+    "27": {
+     "rank": 27,
+     "name": "龙蛋",
+     "name_raw": "龙蛋",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "30",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "25",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_07"
+     ]
+    },
+    "28": {
+     "rank": 28,
+     "name": "哥布林大队",
+     "name_raw": "哥布林大队",
+     "name_dist": 0,
+     "a1p": 77,
+     "a1t": "5",
+     "a1u": false,
+     "a2p": 75,
+     "a2t": "7",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_07"
+     ]
+    },
+    "29": {
+     "rank": 29,
+     "name": "桑残",
+     "name_raw": "桑残",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "31",
+     "a1u": false,
+     "a2p": 63,
+     "a2t": "28",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_07"
+     ]
+    },
+    "30": {
+     "rank": 30,
+     "name": "牛角村",
+     "name_raw": "牛角村",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "35",
+     "a1u": false,
+     "a2p": 79,
+     "a2t": "30",
+     "a2u": false,
+     "labels": 2,
+     "layout": "A",
+     "issues": [],
+     "stars": -1,
+     "sources": [
+      "752300036_07"
+     ]
+    },
+    "31": {
+     "rank": 31,
+     "name": "Mango",
+     "name_raw": "Mango",
+     "name_dist": 0,
+     "a1p": 68,
+     "a1t": "7",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "23",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 1,
+     "sources": [
+      "752300036_08"
+     ]
+    },
+    "32": {
+     "rank": 32,
+     "name": "非小凡",
+     "name_raw": "非小凡",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "20",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "21",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_08"
+     ]
+    },
+    "33": {
+     "rank": 33,
+     "name": "汐汐的城堡",
+     "name_raw": "汐汐的城堡",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "39",
+     "a1u": false,
+     "a2p": 68,
+     "a2t": "36",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 3,
+     "sources": [
+      "752300036_08"
+     ]
+    },
+    "34": {
+     "rank": 34,
+     "name": "夜雨微澜",
+     "name_raw": "夜雨微澜",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "11",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "9",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_08"
+     ]
+    },
+    "35": {
+     "rank": 35,
+     "name": "我真的是唯一吗？",
+     "name_raw": "我真的是唯一吗？",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_08",
+      "752300036_09"
+     ]
+    },
+    "36": {
+     "rank": 36,
+     "name": "余味",
+     "name_raw": "余味",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "14",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "15",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_09"
+     ]
+    },
+    "37": {
+     "rank": 37,
+     "name": "咪西咪西",
+     "name_raw": "咪西咪西",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "38",
+     "a1u": false,
+     "a2p": 100,
+     "a2t": "37",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 6,
+     "sources": [
+      "752300036_09"
+     ]
+    },
+    "38": {
+     "rank": 38,
+     "name": "牛年",
+     "name_raw": "牛年",
+     "name_dist": 0,
+     "a1p": 100,
+     "a1t": "40",
+     "a1u": false,
+     "a2p": 88,
+     "a2t": "39",
+     "a2u": false,
+     "labels": 2,
+     "layout": "T",
+     "issues": [],
+     "stars": 5,
+     "sources": [
+      "752300036_09"
+     ]
+    },
+    "39": {
+     "rank": 39,
+     "name": "Misna",
+     "name_raw": "Misna",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_09"
+     ]
+    },
+    "40": {
+     "rank": 40,
+     "name": "汤狗文",
+     "name_raw": "汤狗文",
+     "name_dist": 0,
+     "a1p": 0,
+     "a1t": "",
+     "a1u": true,
+     "a2p": 0,
+     "a2t": "",
+     "a2u": true,
+     "labels": 2,
+     "layout": "T",
+     "issues": [
+      "BOTH_UNUSED"
+     ],
+     "stars": 0,
+     "sources": [
+      "752300036_09"
+     ]
+    }
+   },
+   "corrections": [
+    {
+     "rank": 1,
+     "from": "龍城",
+     "to": "龘城",
+     "d": 1
+    },
+    {
+     "rank": 3,
+     "from": "子然一身",
+     "to": "孑然一身",
+     "d": 1
+    },
+    {
+     "rank": 7,
+     "from": "安司逸",
+     "to": "妄司逸",
+     "d": 1
+    },
+    {
+     "rank": 8,
+     "from": "GuOAn",
+     "to": "GuoAn",
+     "d": 0
+    },
+    {
+     "rank": 9,
+     "from": "牛",
+     "to": "牛。",
+     "d": 0
+    },
+    {
+     "rank": 24,
+     "from": "一讓我彌補、你丟失的幸福",
+     "to": "ー讓我彌補丶你丟失的幸福",
+     "d": 2
+    },
+    {
+     "rank": 25,
+     "from": "watermelon",
+     "to": "waterMelon",
+     "d": 0
+    }
+   ],
+   "conflicts": [
+    {
+     "rank": 6,
+     "field": "a1",
+     "chosen": "87/3",
+     "chosen_src": "752300036_02",
+     "others": [
+      "None/3@752300036_03"
+     ]
+    }
+   ]
+  }
+ ]
+}

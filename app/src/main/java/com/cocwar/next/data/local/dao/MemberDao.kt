@@ -24,6 +24,10 @@ interface MemberDao {
     @Query("SELECT * FROM members WHERE id = :memberId LIMIT 1")
     suspend fun getById(memberId: Long): MemberEntity?
 
+    /** 成员详情页月度轻量读用（FR-6.5）：观察单个身份行，全局改名实时跟随。 */
+    @Query("SELECT * FROM members WHERE id = :memberId LIMIT 1")
+    fun observeById(memberId: Long): Flow<MemberEntity?>
+
     @Query("SELECT * FROM members WHERE `key` = :key LIMIT 1")
     suspend fun getByKey(key: String): MemberEntity?
 

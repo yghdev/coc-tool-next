@@ -58,10 +58,12 @@ internal object ImportTestData {
         type: WarType = WarType.WAR,
         createdAt: Long = TestData.MARCH_2026_START,
         name: String? = null,
+        sourceBatchId: String? = null,
     ): ImportCommitRequest = ImportCommitRequest(
         type = type,
         createdAt = createdAt,
         name = name,
         rows = rows,
+        sourceBatchId = sourceBatchId,
     )
 }

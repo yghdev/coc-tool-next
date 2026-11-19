@@ -1,0 +1,972 @@
+{
+ "roster": [
+  "??",
+  "AUHN",
+  "GuoAn",
+  "Lovoe",
+  "Mango",
+  "Misna",
+  "dfkN",
+  "waterMelon",
+  "ー讓我彌補丶你丟失的幸福",
+  "不用醉微醺就好啦",
+  "余味",
+  "古朴、城",
+  "古朴丶城",
+  "咪西咪西",
+  "哥布林大队",
+  "夜雨微澜",
+  "天庭",
+  "妄司逸",
+  "孑然一身",
+  "将就aim",
+  "小样，我就这样",
+  "巴菲特是个外行",
+  "徐机机",
+  "愿好",
+  "我真的是唯一吗？",
+  "挂水的观赏鱼",
+  "掉下去",
+  "无道",
+  "桑残",
+  "汐汐的城堡",
+  "汤狗文",
+  "泠千泠",
+  "海阔天空",
+  "淡定",
+  "混子",
+  "混子祭天",
+  "爱新觉罗飞飞",
+  "爸爸",
+  "牛。",
+  "牛年",
+  "牛角村",
+  "看上扣扣",
+  "荟萃",
+  "落霞",
+  "部落冲突",
+  "醉梦天下",
+  "非小凡",
+  "龘城",
+  "龙蛋"
+ ],
+ "cases": [
+  {
+   "name": "??",
+   "kind": "exact",
+   "canon": "",
+   "matched": "??",
+   "dist": null
+  },
+  {
+   "name": "AUHN",
+   "kind": "exact",
+   "canon": "auhn",
+   "matched": "AUHN",
+   "dist": 0
+  },
+  {
+   "name": "GuoAn",
+   "kind": "exact",
+   "canon": "guoan",
+   "matched": "GuoAn",
+   "dist": 0
+  },
+  {
+   "name": "Lovoe",
+   "kind": "exact",
+   "canon": "lovoe",
+   "matched": "Lovoe",
+   "dist": 0
+  },
+  {
+   "name": "Mango",
+   "kind": "exact",
+   "canon": "mango",
+   "matched": "Mango",
+   "dist": 0
+  },
+  {
+   "name": "Misna",
+   "kind": "exact",
+   "canon": "misna",
+   "matched": "Misna",
+   "dist": 0
+  },
+  {
+   "name": "dfkN",
+   "kind": "exact",
+   "canon": "dfkn",
+   "matched": "dfkN",
+   "dist": 0
+  },
+  {
+   "name": "waterMelon",
+   "kind": "exact",
+   "canon": "watermelon",
+   "matched": "waterMelon",
+   "dist": 0
+  },
+  {
+   "name": "ー讓我彌補丶你丟失的幸福",
+   "kind": "exact",
+   "canon": "ー让我弥补丶你丢失的幸福",
+   "matched": "ー讓我彌補丶你丟失的幸福",
+   "dist": 0
+  },
+  {
+   "name": "不用醉微醺就好啦",
+   "kind": "exact",
+   "canon": "不用醉微醺就好啦",
+   "matched": "不用醉微醺就好啦",
+   "dist": 0
+  },
+  {
+   "name": "余味",
+   "kind": "exact",
+   "canon": "余味",
+   "matched": "余味",
+   "dist": 0
+  },
+  {
+   "name": "古朴、城",
+   "kind": "exact",
+   "canon": "古朴城",
+   "matched": "古朴、城",
+   "dist": 0
+  },
+  {
+   "name": "古朴丶城",
+   "kind": "exact",
+   "canon": "古朴丶城",
+   "matched": "古朴丶城",
+   "dist": 0
+  },
+  {
+   "name": "咪西咪西",
+   "kind": "exact",
+   "canon": "咪西咪西",
+   "matched": "咪西咪西",
+   "dist": 0
+  },
+  {
+   "name": "哥布林大队",
+   "kind": "exact",
+   "canon": "哥布林大队",
+   "matched": "哥布林大队",
+   "dist": 0
+  },
+  {
+   "name": "夜雨微澜",
+   "kind": "exact",
+   "canon": "夜雨微澜",
+   "matched": "夜雨微澜",
+   "dist": 0
+  },
+  {
+   "name": "天庭",
+   "kind": "exact",
+   "canon": "天庭",
+   "matched": "天庭",
+   "dist": 0
+  },
+  {
+   "name": "妄司逸",
+   "kind": "exact",
+   "canon": "妄司逸",
+   "matched": "妄司逸",
+   "dist": 0
+  },
+  {
+   "name": "孑然一身",
+   "kind": "exact",
+   "canon": "孑然一身",
+   "matched": "孑然一身",
+   "dist": 0
+  },
+  {
+   "name": "将就aim",
+   "kind": "exact",
+   "canon": "将就aim",
+   "matched": "将就aim",
+   "dist": 0
+  },
+  {
+   "name": "小样，我就这样",
+   "kind": "exact",
+   "canon": "小样我就这样",
+   "matched": "小样，我就这样",
+   "dist": 0
+  },
+  {
+   "name": "巴菲特是个外行",
+   "kind": "exact",
+   "canon": "巴菲特是个外行",
+   "matched": "巴菲特是个外行",
+   "dist": 0
+  },
+  {
+   "name": "徐机机",
+   "kind": "exact",
+   "canon": "徐机机",
+   "matched": "徐机机",
+   "dist": 0
+  },
+  {
+   "name": "愿好",
+   "kind": "exact",
+   "canon": "愿好",
+   "matched": "愿好",
+   "dist": 0
+  },
+  {
+   "name": "我真的是唯一吗？",
+   "kind": "exact",
+   "canon": "我真的是唯一吗",
+   "matched": "我真的是唯一吗？",
+   "dist": 0
+  },
+  {
+   "name": "挂水的观赏鱼",
+   "kind": "exact",
+   "canon": "挂水的观赏鱼",
+   "matched": "挂水的观赏鱼",
+   "dist": 0
+  },
+  {
+   "name": "掉下去",
+   "kind": "exact",
+   "canon": "掉下去",
+   "matched": "掉下去",
+   "dist": 0
+  },
+  {
+   "name": "无道",
+   "kind": "exact",
+   "canon": "无道",
+   "matched": "无道",
+   "dist": 0
+  },
+  {
+   "name": "桑残",
+   "kind": "exact",
+   "canon": "桑残",
+   "matched": "桑残",
+   "dist": 0
+  },
+  {
+   "name": "汐汐的城堡",
+   "kind": "exact",
+   "canon": "汐汐的城堡",
+   "matched": "汐汐的城堡",
+   "dist": 0
+  },
+  {
+   "name": "汤狗文",
+   "kind": "exact",
+   "canon": "汤狗文",
+   "matched": "汤狗文",
+   "dist": 0
+  },
+  {
+   "name": "泠千泠",
+   "kind": "exact",
+   "canon": "泠千泠",
+   "matched": "泠千泠",
+   "dist": 0
+  },
+  {
+   "name": "海阔天空",
+   "kind": "exact",
+   "canon": "海阔天空",
+   "matched": "海阔天空",
+   "dist": 0
+  },
+  {
+   "name": "淡定",
+   "kind": "exact",
+   "canon": "淡定",
+   "matched": "淡定",
+   "dist": 0
+  },
+  {
+   "name": "混子",
+   "kind": "exact",
+   "canon": "混子",
+   "matched": "混子",
+   "dist": 0
+  },
+  {
+   "name": "混子祭天",
+   "kind": "exact",
+   "canon": "混子祭天",
+   "matched": "混子祭天",
+   "dist": 0
+  },
+  {
+   "name": "爱新觉罗飞飞",
+   "kind": "exact",
+   "canon": "爱新觉罗飞飞",
+   "matched": "爱新觉罗飞飞",
+   "dist": 0
+  },
+  {
+   "name": "爸爸",
+   "kind": "exact",
+   "canon": "爸爸",
+   "matched": "爸爸",
+   "dist": 0
+  },
+  {
+   "name": "牛。",
+   "kind": "exact",
+   "canon": "牛",
+   "matched": "牛。",
+   "dist": 0
+  },
+  {
+   "name": "牛年",
+   "kind": "exact",
+   "canon": "牛年",
+   "matched": "牛年",
+   "dist": 0
+  },
+  {
+   "name": "牛角村",
+   "kind": "exact",
+   "canon": "牛角村",
+   "matched": "牛角村",
+   "dist": 0
+  },
+  {
+   "name": "看上扣扣",
+   "kind": "exact",
+   "canon": "看上扣扣",
+   "matched": "看上扣扣",
+   "dist": 0
+  },
+  {
+   "name": "荟萃",
+   "kind": "exact",
+   "canon": "荟萃",
+   "matched": "荟萃",
+   "dist": 0
+  },
+  {
+   "name": "落霞",
+   "kind": "exact",
+   "canon": "落霞",
+   "matched": "落霞",
+   "dist": 0
+  },
+  {
+   "name": "部落冲突",
+   "kind": "exact",
+   "canon": "部落冲突",
+   "matched": "部落冲突",
+   "dist": 0
+  },
+  {
+   "name": "醉梦天下",
+   "kind": "exact",
+   "canon": "醉梦天下",
+   "matched": "醉梦天下",
+   "dist": 0
+  },
+  {
+   "name": "非小凡",
+   "kind": "exact",
+   "canon": "非小凡",
+   "matched": "非小凡",
+   "dist": 0
+  },
+  {
+   "name": "龘城",
+   "kind": "exact",
+   "canon": "龘城",
+   "matched": "龘城",
+   "dist": 0
+  },
+  {
+   "name": "龙蛋",
+   "kind": "exact",
+   "canon": "龙蛋",
+   "matched": "龙蛋",
+   "dist": 0
+  },
+  {
+   "name": "?霄",
+   "kind": "d1",
+   "canon": "霄",
+   "matched": "牛。",
+   "dist": 1
+  },
+  {
+   "name": "A霄HN",
+   "kind": "d1",
+   "canon": "a霄hn",
+   "matched": "AUHN",
+   "dist": 1
+  },
+  {
+   "name": "Guo霄n",
+   "kind": "d1",
+   "canon": "guo霄n",
+   "matched": "GuoAn",
+   "dist": 1
+  },
+  {
+   "name": "霄ovoe",
+   "kind": "d1",
+   "canon": "霄ovoe",
+   "matched": "Lovoe",
+   "dist": 1
+  },
+  {
+   "name": "霄ango",
+   "kind": "d1",
+   "canon": "霄ango",
+   "matched": "Mango",
+   "dist": 1
+  },
+  {
+   "name": "Misn霄",
+   "kind": "d1",
+   "canon": "misn霄",
+   "matched": "Misna",
+   "dist": 1
+  },
+  {
+   "name": "霄fkN",
+   "kind": "d1",
+   "canon": "霄fkn",
+   "matched": "dfkN",
+   "dist": 1
+  },
+  {
+   "name": "water霄elon",
+   "kind": "d1",
+   "canon": "water霄elon",
+   "matched": "waterMelon",
+   "dist": 1
+  },
+  {
+   "name": "ー讓我彌補丶你丟失霄幸福",
+   "kind": "d1",
+   "canon": "ー让我弥补丶你丢失霄幸福",
+   "matched": "ー讓我彌補丶你丟失的幸福",
+   "dist": 1
+  },
+  {
+   "name": "霄用醉微醺就好啦",
+   "kind": "d1",
+   "canon": "霄用醉微醺就好啦",
+   "matched": "不用醉微醺就好啦",
+   "dist": 1
+  },
+  {
+   "name": "霄味",
+   "kind": "d1",
+   "canon": "霄味",
+   "matched": "余味",
+   "dist": 1
+  },
+  {
+   "name": "霄朴、城",
+   "kind": "d1",
+   "canon": "霄朴城",
+   "matched": "古朴、城",
+   "dist": 1
+  },
+  {
+   "name": "霄朴丶城",
+   "kind": "d1",
+   "canon": "霄朴丶城",
+   "matched": "古朴丶城",
+   "dist": 1
+  },
+  {
+   "name": "咪西咪霄",
+   "kind": "d1",
+   "canon": "咪西咪霄",
+   "matched": "咪西咪西",
+   "dist": 1
+  },
+  {
+   "name": "哥布林霄队",
+   "kind": "d1",
+   "canon": "哥布林霄队",
+   "matched": "哥布林大队",
+   "dist": 1
+  },
+  {
+   "name": "霄雨微澜",
+   "kind": "d1",
+   "canon": "霄雨微澜",
+   "matched": "夜雨微澜",
+   "dist": 1
+  },
+  {
+   "name": "霄庭",
+   "kind": "d1",
+   "canon": "霄庭",
+   "matched": "天庭",
+   "dist": 1
+  },
+  {
+   "name": "霄司逸",
+   "kind": "d1",
+   "canon": "霄司逸",
+   "matched": "妄司逸",
+   "dist": 1
+  },
+  {
+   "name": "孑然一霄",
+   "kind": "d1",
+   "canon": "孑然一霄",
+   "matched": "孑然一身",
+   "dist": 1
+  },
+  {
+   "name": "霄就aim",
+   "kind": "d1",
+   "canon": "霄就aim",
+   "matched": "将就aim",
+   "dist": 1
+  },
+  {
+   "name": "小样，我就这霄",
+   "kind": "d1",
+   "canon": "小样我就这霄",
+   "matched": "小样，我就这样",
+   "dist": 1
+  },
+  {
+   "name": "巴菲特是霄外行",
+   "kind": "d1",
+   "canon": "巴菲特是霄外行",
+   "matched": "巴菲特是个外行",
+   "dist": 1
+  },
+  {
+   "name": "霄机机",
+   "kind": "d1",
+   "canon": "霄机机",
+   "matched": "徐机机",
+   "dist": 1
+  },
+  {
+   "name": "霄好",
+   "kind": "d1",
+   "canon": "霄好",
+   "matched": "愿好",
+   "dist": 1
+  },
+  {
+   "name": "霄真的是唯一吗？",
+   "kind": "d1",
+   "canon": "霄真的是唯一吗",
+   "matched": "我真的是唯一吗？",
+   "dist": 1
+  },
+  {
+   "name": "挂水的观霄鱼",
+   "kind": "d1",
+   "canon": "挂水的观霄鱼",
+   "matched": "挂水的观赏鱼",
+   "dist": 1
+  },
+  {
+   "name": "掉下霄",
+   "kind": "d1",
+   "canon": "掉下霄",
+   "matched": "掉下去",
+   "dist": 1
+  },
+  {
+   "name": "无霄",
+   "kind": "d1",
+   "canon": "无霄",
+   "matched": "无道",
+   "dist": 1
+  },
+  {
+   "name": "霄残",
+   "kind": "d1",
+   "canon": "霄残",
+   "matched": "桑残",
+   "dist": 1
+  },
+  {
+   "name": "汐霄的城堡",
+   "kind": "d1",
+   "canon": "汐霄的城堡",
+   "matched": "汐汐的城堡",
+   "dist": 1
+  },
+  {
+   "name": "霄狗文",
+   "kind": "d1",
+   "canon": "霄狗文",
+   "matched": "汤狗文",
+   "dist": 1
+  },
+  {
+   "name": "泠千霄",
+   "kind": "d1",
+   "canon": "泠千霄",
+   "matched": "泠千泠",
+   "dist": 1
+  },
+  {
+   "name": "海霄天空",
+   "kind": "d1",
+   "canon": "海霄天空",
+   "matched": "海阔天空",
+   "dist": 1
+  },
+  {
+   "name": "淡霄",
+   "kind": "d1",
+   "canon": "淡霄",
+   "matched": "淡定",
+   "dist": 1
+  },
+  {
+   "name": "混霄",
+   "kind": "d1",
+   "canon": "混霄",
+   "matched": "混子",
+   "dist": 1
+  },
+  {
+   "name": "混霄祭天",
+   "kind": "d1",
+   "canon": "混霄祭天",
+   "matched": "混子祭天",
+   "dist": 1
+  },
+  {
+   "name": "爱新觉罗霄飞",
+   "kind": "d1",
+   "canon": "爱新觉罗霄飞",
+   "matched": "爱新觉罗飞飞",
+   "dist": 1
+  },
+  {
+   "name": "霄爸",
+   "kind": "d1",
+   "canon": "霄爸",
+   "matched": "爸爸",
+   "dist": 1
+  },
+  {
+   "name": "牛霄",
+   "kind": "d1",
+   "canon": "牛霄",
+   "matched": "牛年",
+   "dist": 1
+  },
+  {
+   "name": "霄年",
+   "kind": "d1",
+   "canon": "霄年",
+   "matched": "牛年",
+   "dist": 1
+  },
+  {
+   "name": "霄角村",
+   "kind": "d1",
+   "canon": "霄角村",
+   "matched": "牛角村",
+   "dist": 1
+  },
+  {
+   "name": "看霄扣扣",
+   "kind": "d1",
+   "canon": "看霄扣扣",
+   "matched": "看上扣扣",
+   "dist": 1
+  },
+  {
+   "name": "荟霄",
+   "kind": "d1",
+   "canon": "荟霄",
+   "matched": "荟萃",
+   "dist": 1
+  },
+  {
+   "name": "霄霞",
+   "kind": "d1",
+   "canon": "霄霞",
+   "matched": "落霞",
+   "dist": 1
+  },
+  {
+   "name": "霄落冲突",
+   "kind": "d1",
+   "canon": "霄落冲突",
+   "matched": "部落冲突",
+   "dist": 1
+  },
+  {
+   "name": "霄梦天下",
+   "kind": "d1",
+   "canon": "霄梦天下",
+   "matched": "醉梦天下",
+   "dist": 1
+  },
+  {
+   "name": "非小霄",
+   "kind": "d1",
+   "canon": "非小霄",
+   "matched": "非小凡",
+   "dist": 1
+  },
+  {
+   "name": "霄城",
+   "kind": "d1",
+   "canon": "霄城",
+   "matched": "龘城",
+   "dist": 1
+  },
+  {
+   "name": "龙霄",
+   "kind": "d1",
+   "canon": "龙霄",
+   "matched": "龙蛋",
+   "dist": 1
+  },
+  {
+   "name": "AU宵霄",
+   "kind": "d2",
+   "canon": "au宵霄",
+   "matched": "AU宵霄",
+   "dist": null
+  },
+  {
+   "name": "Gu宵霄n",
+   "kind": "d2",
+   "canon": "gu宵霄n",
+   "matched": "Gu宵霄n",
+   "dist": null
+  },
+  {
+   "name": "Lo宵霄e",
+   "kind": "d2",
+   "canon": "lo宵霄e",
+   "matched": "Lo宵霄e",
+   "dist": null
+  },
+  {
+   "name": "Ma宵霄o",
+   "kind": "d2",
+   "canon": "ma宵霄o",
+   "matched": "Ma宵霄o",
+   "dist": null
+  },
+  {
+   "name": "Mi宵霄a",
+   "kind": "d2",
+   "canon": "mi宵霄a",
+   "matched": "Mi宵霄a",
+   "dist": null
+  },
+  {
+   "name": "df宵霄",
+   "kind": "d2",
+   "canon": "df宵霄",
+   "matched": "df宵霄",
+   "dist": null
+  },
+  {
+   "name": "wa宵霄rMelon",
+   "kind": "d2",
+   "canon": "wa宵霄rmelon",
+   "matched": "waterMelon",
+   "dist": 2
+  },
+  {
+   "name": "ー讓宵霄補丶你丟失的幸福",
+   "kind": "d2",
+   "canon": "ー让宵霄补丶你丢失的幸福",
+   "matched": "ー讓我彌補丶你丟失的幸福",
+   "dist": 2
+  },
+  {
+   "name": "不用宵霄醺就好啦",
+   "kind": "d2",
+   "canon": "不用宵霄醺就好啦",
+   "matched": "不用醉微醺就好啦",
+   "dist": 2
+  },
+  {
+   "name": "古朴宵霄",
+   "kind": "d2",
+   "canon": "古朴宵霄",
+   "matched": "古朴宵霄",
+   "dist": null
+  },
+  {
+   "name": "古朴宵霄",
+   "kind": "d2",
+   "canon": "古朴宵霄",
+   "matched": "古朴宵霄",
+   "dist": null
+  },
+  {
+   "name": "咪西宵霄",
+   "kind": "d2",
+   "canon": "咪西宵霄",
+   "matched": "咪西宵霄",
+   "dist": null
+  },
+  {
+   "name": "哥布宵霄队",
+   "kind": "d2",
+   "canon": "哥布宵霄队",
+   "matched": "哥布宵霄队",
+   "dist": null
+  },
+  {
+   "name": "夜雨宵霄",
+   "kind": "d2",
+   "canon": "夜雨宵霄",
+   "matched": "夜雨宵霄",
+   "dist": null
+  },
+  {
+   "name": "孑然宵霄",
+   "kind": "d2",
+   "canon": "孑然宵霄",
+   "matched": "孑然宵霄",
+   "dist": null
+  },
+  {
+   "name": "将就宵霄m",
+   "kind": "d2",
+   "canon": "将就宵霄m",
+   "matched": "将就宵霄m",
+   "dist": null
+  },
+  {
+   "name": "小样宵霄就这样",
+   "kind": "d2",
+   "canon": "小样宵霄就这样",
+   "matched": "小样，我就这样",
+   "dist": 2
+  },
+  {
+   "name": "巴菲宵霄个外行",
+   "kind": "d2",
+   "canon": "巴菲宵霄个外行",
+   "matched": "巴菲特是个外行",
+   "dist": 2
+  },
+  {
+   "name": "我真宵霄唯一吗？",
+   "kind": "d2",
+   "canon": "我真宵霄唯一吗",
+   "matched": "我真的是唯一吗？",
+   "dist": 2
+  },
+  {
+   "name": "挂水宵霄赏鱼",
+   "kind": "d2",
+   "canon": "挂水宵霄赏鱼",
+   "matched": "挂水的观赏鱼",
+   "dist": 2
+  },
+  {
+   "name": "汐汐宵霄堡",
+   "kind": "d2",
+   "canon": "汐汐宵霄堡",
+   "matched": "汐汐宵霄堡",
+   "dist": null
+  },
+  {
+   "name": "海阔宵霄",
+   "kind": "d2",
+   "canon": "海阔宵霄",
+   "matched": "海阔宵霄",
+   "dist": null
+  },
+  {
+   "name": "混子宵霄",
+   "kind": "d2",
+   "canon": "混子宵霄",
+   "matched": "混子宵霄",
+   "dist": null
+  },
+  {
+   "name": "爱新宵霄飞飞",
+   "kind": "d2",
+   "canon": "爱新宵霄飞飞",
+   "matched": "爱新觉罗飞飞",
+   "dist": 2
+  },
+  {
+   "name": "看上宵霄",
+   "kind": "d2",
+   "canon": "看上宵霄",
+   "matched": "看上宵霄",
+   "dist": null
+  },
+  {
+   "name": "部落宵霄",
+   "kind": "d2",
+   "canon": "部落宵霄",
+   "matched": "部落宵霄",
+   "dist": null
+  },
+  {
+   "name": "醉梦宵霄",
+   "kind": "d2",
+   "canon": "醉梦宵霄",
+   "matched": "醉梦宵霄",
+   "dist": null
+  },
+  {
+   "name": "龘城",
+   "kind": "manual",
+   "canon": "龘城",
+   "matched": "龘城",
+   "dist": 0
+  },
+  {
+   "name": "子然一身",
+   "kind": "manual",
+   "canon": "子然一身",
+   "matched": "孑然一身",
+   "dist": 1
+  },
+  {
+   "name": "無道",
+   "kind": "manual",
+   "canon": "无道",
+   "matched": "无道",
+   "dist": 0
+  },
+  {
+   "name": "風雲天下",
+   "kind": "manual",
+   "canon": "风云天下",
+   "matched": "風雲天下",
+   "dist": null
+  },
+  {
+   "name": "不存在的名字xyz",
+   "kind": "manual",
+   "canon": "不存在的名字xyz",
+   "matched": "不存在的名字xyz",
+   "dist": null
+  },
+  {
+   "name": "",
+   "kind": "manual",
+   "canon": "",
+   "matched": "",
+   "dist": null
+  }
+ ]
+}

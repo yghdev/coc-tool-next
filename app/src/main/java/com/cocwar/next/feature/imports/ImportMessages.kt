@@ -33,6 +33,11 @@ internal fun importFailureMessage(failure: ImportFailure): String = when (failur
     is ImportFailure.LeagueMonthFull -> stringResource(R.string.imports_failure_league_full)
     is ImportFailure.Validation -> failure.messages.joinToString(separator = "；")
     is ImportFailure.MemberNameConflict -> stringResource(R.string.imports_failure_member_conflict, failure.name)
+    is ImportFailure.DuplicateBatch -> if (failure.ordinal != null) {
+        stringResource(R.string.imports_failure_batch_imported, failure.ordinal)
+    } else {
+        stringResource(R.string.imports_failure_batch_imported_named, failure.eventName)
+    }
     is ImportFailure.Commit -> stringResource(
         R.string.imports_failure_commit,
         failure.detail ?: stringResource(R.string.imports_failure_commit_unknown),
@@ -43,6 +48,7 @@ internal fun importFailureMessage(failure: ImportFailure): String = when (failur
 @Composable
 internal fun importFailureTitle(failure: ImportFailure): String = when (failure) {
     is ImportFailure.Parse -> stringResource(R.string.imports_failure_parse_title)
+    is ImportFailure.DuplicateBatch -> stringResource(R.string.imports_failure_batch_title)
     is ImportFailure.Validation,
     is ImportFailure.LeagueMonthFull,
     is ImportFailure.MemberNameConflict,
@@ -55,6 +61,7 @@ internal fun importFailureTitle(failure: ImportFailure): String = when (failure)
 internal fun importNoticeMessage(notice: ImportNotice): String = when (notice) {
     ImportNotice.ClipboardLoaded -> stringResource(R.string.imports_notice_clipboard_loaded)
     is ImportNotice.FileLoaded -> stringResource(R.string.imports_notice_file_loaded, notice.fileName)
+    ImportNotice.Recognized -> stringResource(R.string.imports_notice_recognized)
 }
 
 /**

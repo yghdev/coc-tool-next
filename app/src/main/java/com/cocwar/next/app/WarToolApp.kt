@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination
@@ -19,20 +20,29 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.cocwar.next.core.ui.components.AppBottomBar
 import com.cocwar.next.core.ui.components.AppBottomNavDestination
+import com.cocwar.next.core.ui.theme.LocalCocWarMotion
+import com.cocwar.next.core.ui.theme.pageEnter
+import com.cocwar.next.core.ui.theme.pageExit
+import com.cocwar.next.core.ui.theme.pagePopEnter
+import com.cocwar.next.core.ui.theme.pagePopExit
+import com.cocwar.next.core.ui.theme.tabEnter
+import com.cocwar.next.core.ui.theme.tabExit
+import com.cocwar.next.domain.capture.ScreenshotToolItem
 import com.cocwar.next.feature.backup.DataManagementScreen
-import com.cocwar.next.feature.cloudsettings.CloudOcrSettingsScreen
 import com.cocwar.next.feature.eventdetail.EventDetailScreen
 import com.cocwar.next.feature.season.SeasonScreen
 import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
-import com.cocwar.next.feature.home.HomeScreen
+import com.cocwar.next.feature.dataoverview.DataOverviewScreen
 import com.cocwar.next.feature.gallery.ScreenshotGalleryScreen
 import com.cocwar.next.feature.guide.GuideScreen
 import com.cocwar.next.feature.identity.IdentityScreen
 import com.cocwar.next.feature.imports.ImportScreen
+import com.cocwar.next.feature.roster.MemberDetailScreen
 import com.cocwar.next.feature.roster.RosterScreen
 import com.cocwar.next.feature.settings.ScreenshotToolsScreen
 import com.cocwar.next.feature.settings.SettingsScreen
+import com.cocwar.next.feature.settings.OcrKeysScreen
 import kotlinx.serialization.Serializable
 
 /**
@@ -41,13 +51,16 @@ import kotlinx.serialization.Serializable
  * 路由是 `@Serializable` 类型而不是字符串：路由拼错、参数漏传在编译期就报错。
  */
 @Serializable
-data object HomeRoute
-
-@Serializable
 data object EventListRoute
 
+/**
+ * 导入页（PRD FR-1 / FR-11.7）。
+ *
+ * [batchId] 非空 = 从截屏完成通知进来：直达本页并预选该批次。
+ * 默认 null 时与原无参路由等价（底栏 / 战报页 / 统计页入口）。
+ */
 @Serializable
-data object ImportRoute
+data class ImportRoute(val batchId: String? = null)
 
 @Serializable
 data class EventDetailRoute(val eventId: String)
@@ -64,13 +77,13 @@ data class SeasonRoute(val year: Int, val month: Int)
 @Serializable
 data object RosterRoute
 
+/** 成员详情（FR-6.5 / UI-DESIGN-SPEC §7.5）：从花名册行进入的二级页。 */
+@Serializable
+data class MemberDetailRoute(val memberId: Long)
+
 /** 成员身份管理（FR-6.6 / 6.7 / 6.10）。 */
 @Serializable
 data object IdentityRoute
-
-/** 云端 OCR 配置（M4 可选云通道）。 */
-@Serializable
-data object CloudOcrSettingsRoute
 
 @Serializable
 data object SettingsRoute
@@ -79,28 +92,55 @@ data object SettingsRoute
 @Serializable
 data object DataManagementRoute
 
+/** 设置 → 数据与安全 → 数据概览（库内计数，v3.3 由首页迁入）。 */
+@Serializable
+data object DataOverviewRoute
+
 /** 设置 → 使用说明（PRD FR-12 唯一入口）。 */
 @Serializable
 data object GuideRoute
 
-/** 设置 → 截图工具（悬浮球 / 无障碍截屏 / 图库入口）。 */
+/**
+ * 设置 → 截图工具（悬浮球 / 无障碍截屏 / 图库入口）。
+ *
+ * [highlight] 非空 = 从战报页「去截屏」（PRD FR-11.6）带缺项进来，
+ * 工具页据此滚动 + 高亮那一项；null = 从设置页正常进入。
+ * 用枚举名而不是枚举类型传参：类型安全路由的参数以基础类型最稳。
+ */
 @Serializable
-data object ScreenshotToolsRoute
+data class ScreenshotToolsRoute(val highlight: String? = null)
 
 /** 设置 → 截图工具 → 截图图库（PRD FR-11.5）。 */
 @Serializable
 data object ScreenshotGalleryRoute
 
+/** 设置 → 在线识别 Key（v3.5 FR-7：云端识别的两家引擎 Key 配置）。 */
+@Serializable
+data object OcrKeysRoute
+
 /**
- * 应用导航壳（阶段二：首页 / 列表 / 导入 / 详情 / 设置）。
+ * 应用导航壳（v3.3：战报 / 统计 / 导入 / 成员 / 设置）。
  *
  * 屏幕内容都放在 [Surface] 里，避免页面切换时透出窗口底色。
  */
 @Composable
-fun WarToolApp(modifier: Modifier = Modifier) {
+fun WarToolApp(
+    modifier: Modifier = Modifier,
+    // 截屏完成通知带进来的批次 id（FR-11.7）；null = 普通启动。
+    entryBatchId: String? = null,
+    // 入口批次已被导航消费：Activity 据此抹掉 Intent extra，避免旋屏重建重复跳转。
+    onEntryBatchConsumed: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selectedTab = backStackEntry?.destination?.bottomNavDestination()
+
+    // FR-11.7：从截屏完成通知进入 → 直达导入页并把批次带过去预选；只消费一次。
+    LaunchedEffect(entryBatchId) {
+        val batchId = entryBatchId ?: return@LaunchedEffect
+        navController.navigate(ImportRoute(batchId)) { launchSingleTop = true }
+        onEntryBatchConsumed()
+    }
 
     Surface(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -117,56 +157,98 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                         },
                         // 中心动作：进入导入页；不改变一级 tab 选中态，导入页本身也不显示底栏。
                         onImport = {
-                            navController.navigate(ImportRoute) { launchSingleTop = true }
+                            navController.navigate(ImportRoute()) { launchSingleTop = true }
                         },
                     )
                 }
             },
         ) { innerPadding ->
+            // 动效 Token 先在组合作用域读取再捕获进转场 lambda：
+            // NavHost 的转场 lambda 不是 @Composable，不能直接读 CompositionLocal（spec 10.6）。
+            val motion = LocalCocWarMotion.current
             NavHost(
                 navController = navController,
-                startDestination = HomeRoute,
+                // v3.3：冷启动落在战报（一级导航第一槽）。
+                startDestination = EventListRoute,
                 modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+                // v2.6 §10.6：tab↔tab 近瞬时纯淡变；涉及二级页走 1/8 屏宽滑入 + 淡入，pop 反向。
+                enterTransition = {
+                    if (initialState.destination.isTopLevel() && targetState.destination.isTopLevel()) {
+                        motion.tabEnter()
+                    } else {
+                        motion.pageEnter()
+                    }
+                },
+                exitTransition = {
+                    if (initialState.destination.isTopLevel() && targetState.destination.isTopLevel()) {
+                        motion.tabExit()
+                    } else {
+                        motion.pageExit()
+                    }
+                },
+                popEnterTransition = {
+                    if (initialState.destination.isTopLevel() && targetState.destination.isTopLevel()) {
+                        motion.tabEnter()
+                    } else {
+                        motion.pagePopEnter()
+                    }
+                },
+                popExitTransition = {
+                    if (initialState.destination.isTopLevel() && targetState.destination.isTopLevel()) {
+                        motion.tabExit()
+                    } else {
+                        motion.pagePopExit()
+                    }
+                },
             ) {
-            composable<HomeRoute> {
-                HomeScreen(
-                    onOpenImport = { navController.navigate(ImportRoute) },
-                    onOpenStats = { navController.navigate(StatsRoute) },
-                )
-            }
             composable<EventListRoute> {
                 // 一级 tab：无返回箭头，靠底部导航切换（spec 6.2 / 6.3）。
                 EventListScreen(
-                    onOpenImport = { navController.navigate(ImportRoute) },
+                    onOpenImport = { navController.navigate(ImportRoute()) },
                     onOpenDetail = { eventId ->
                         navController.navigate(EventDetailRoute(eventId))
                     },
                     onOpenSeason = { year, month ->
                         navController.navigate(SeasonRoute(year, month))
                     },
+                    // FR-11.6：体检缺项 → 进「截图工具」页并高亮那一项。
+                    onOpenCapture = { item ->
+                        navController.navigate(ScreenshotToolsRoute(item?.name))
+                    },
                 )
             }
-            composable<ImportRoute> {
+            composable<ImportRoute> { entry ->
+                val route = entry.toRoute<ImportRoute>()
                 ImportScreen(
                     onNavigateBack = { navController.popBackStack() },
-                    onOpenCloudSettings = { navController.navigate(CloudOcrSettingsRoute) },
+                    presetBatchId = route.batchId,
                     onImported = { eventId ->
                         // 保存成功后直接进入详情；导入草稿不应留在返回栈里。
-                        navController.navigate(EventDetailRoute(eventId)) {
-                            popUpTo(ImportRoute) { inclusive = true }
-                        }
+                        // 先退出导入页再入详情，等价于原来 popUpTo(ImportRoute) { inclusive = true }。
+                        navController.popBackStack()
+                        navController.navigate(EventDetailRoute(eventId))
                     },
                 )
             }
             composable<RosterRoute> {
                 // 一级 tab：无返回箭头。
                 RosterScreen(
-                    onOpenCloudSettings = { navController.navigate(CloudOcrSettingsRoute) },
+                    onOpenMemberDetail = { memberId ->
+                        navController.navigate(MemberDetailRoute(memberId))
+                    },
+                )
+            }
+            composable<MemberDetailRoute> { entry ->
+                val route = entry.toRoute<MemberDetailRoute>()
+                MemberDetailScreen(
+                    memberId = route.memberId,
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
             composable<StatsRoute> {
+                // 一级 tab：无返回箭头（v3.3 由二级页升为一级）。
                 StatsScreen(
-                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateBack = null,
                     onOpenEventDetail = { eventId ->
                         navController.navigate(EventDetailRoute(eventId))
                     },
@@ -174,7 +256,7 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                         // FR-4.6：待确认横幅进入 M3 的成员身份页（默认「待确认」tab）。
                         navController.navigate(IdentityRoute)
                     },
-                    onOpenImport = { navController.navigate(ImportRoute) },
+                    onOpenImport = { navController.navigate(ImportRoute()) },
                 )
             }
             composable<SeasonRoute> { backStackEntry ->
@@ -198,23 +280,30 @@ fun WarToolApp(modifier: Modifier = Modifier) {
             composable<IdentityRoute> {
                 IdentityScreen(onNavigateBack = { navController.popBackStack() })
             }
-            composable<CloudOcrSettingsRoute> {
-                CloudOcrSettingsScreen(onNavigateBack = { navController.popBackStack() })
-            }
             composable<SettingsRoute> {
-                // 一级 tab「更多」：无返回箭头。
+                // 一级 tab「设置」：无返回箭头。
                 SettingsScreen(
                     onOpenGuide = { navController.navigate(GuideRoute) },
-                    onOpenScreenshotTools = { navController.navigate(ScreenshotToolsRoute) },
+                    // 必须传实例：ScreenshotToolsRoute 是 data class，裸写类名在表达式位置会解析成
+                    // Companion，导航时会去序列化 Companion → SerializationException 闪退。
+                    onOpenScreenshotTools = { navController.navigate(ScreenshotToolsRoute()) },
                     onOpenDataManagement = { navController.navigate(DataManagementRoute) },
+                    onOpenDataOverview = { navController.navigate(DataOverviewRoute) },
                     onOpenIdentity = { navController.navigate(IdentityRoute) },
-                    onOpenCloudOcr = { navController.navigate(CloudOcrSettingsRoute) },
+                    onOpenOcrKeys = { navController.navigate(OcrKeysRoute) },
                 )
             }
-            composable<ScreenshotToolsRoute> {
+            composable<OcrKeysRoute> {
+                OcrKeysScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable<ScreenshotToolsRoute> { entry ->
                 ScreenshotToolsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onOpenGallery = { navController.navigate(ScreenshotGalleryRoute) },
+                    // FR-11.7 兜底：通知权限被拒时，工具页把最近一批直接带进导入页。
+                    onOpenImport = { batchId -> navController.navigate(ImportRoute(batchId)) },
+                    // FR-11.6：从战报页体检带进来的缺项。
+                    highlight = screenshotToolItemOf(entry.toRoute<ScreenshotToolsRoute>().highlight),
                 )
             }
             composable<ScreenshotGalleryRoute> {
@@ -228,17 +317,33 @@ fun WarToolApp(modifier: Modifier = Modifier) {
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
+            composable<DataOverviewRoute> {
+                DataOverviewScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
             }
         }
     }
 }
 
+/** 路由参数（枚举名）→ 截图工具页要高亮的体检项；未知值按「不高亮」处理。 */
+private fun screenshotToolItemOf(wireName: String?): ScreenshotToolItem? =
+    ScreenshotToolItem.entries.firstOrNull { it.name == wireName }
+
+/** 两侧都是一级 tab？tab 之间用近瞬时淡变，其余走页面转场（spec 10.6）。 */
+private fun NavDestination.isTopLevel(): Boolean =
+    hasRoute<EventListRoute>() ||
+        hasRoute<StatsRoute>() ||
+        hasRoute<RosterRoute>() ||
+        hasRoute<SettingsRoute>()
+
 /** 当前 destination → 一级导航项；非一级页面返回 null（不显示底部栏）。 */
 private fun NavDestination.bottomNavDestination(): AppBottomNavDestination? = when {
-    hasRoute<HomeRoute>() -> AppBottomNavDestination.HOME
     hasRoute<EventListRoute>() -> AppBottomNavDestination.WARS
+    hasRoute<StatsRoute>() -> AppBottomNavDestination.STATS
     hasRoute<RosterRoute>() -> AppBottomNavDestination.MEMBERS
-    hasRoute<SettingsRoute>() -> AppBottomNavDestination.MORE
+    hasRoute<SettingsRoute>() -> AppBottomNavDestination.SETTINGS
     else -> null
 }
 
@@ -251,10 +356,10 @@ private fun NavHostController.navigateToTab(
     destination: AppBottomNavDestination,
 ) {
     val route: Any = when (destination) {
-        AppBottomNavDestination.HOME -> HomeRoute
         AppBottomNavDestination.WARS -> EventListRoute
+        AppBottomNavDestination.STATS -> StatsRoute
         AppBottomNavDestination.MEMBERS -> RosterRoute
-        AppBottomNavDestination.MORE -> SettingsRoute
+        AppBottomNavDestination.SETTINGS -> SettingsRoute
     }
     navigate(route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }

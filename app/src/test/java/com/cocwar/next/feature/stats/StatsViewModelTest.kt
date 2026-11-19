@@ -334,6 +334,7 @@ class StatsViewModelTest {
             warEventRepository = warEventRepository,
             memberRepository = memberRepository,
             rosterRepository = rosterRepository,
+            defaultDispatcher = mainDispatcher,
         )
         val filterStore = filterGateway
         return StatsViewModel(observeMonthlyStats = useCase, filterStore = filterStore)

@@ -19,6 +19,7 @@ interface WarImportRepository {
      * - 校验失败 → [WarEventValidationException]；
      * - 该自然月联赛已满 7 场 → [LeagueMonthFullException]；
      * - 新成员 canonicalName 与既有身份冲突 → [MemberNameConflictException]；
+     * - 该截图批次已导入过（`source_batch_id` UNIQUE 冲突）→ [DuplicateSourceBatchException]；
      * - 其他数据库约束失败 → [ImportCommitException]（整体回滚，不留半场数据）。
      */
     suspend fun commitImport(request: ImportCommitRequest): ImportCommitResult

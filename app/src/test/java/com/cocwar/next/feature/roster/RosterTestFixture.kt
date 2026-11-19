@@ -12,8 +12,10 @@ import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterEntry
 import com.cocwar.next.domain.model.RosterMember
+import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.MemberDetailData
 import com.cocwar.next.domain.repository.MemberDetailRepository
+import com.cocwar.next.domain.repository.MemberMonthData
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterLimitExceededException
@@ -24,11 +26,13 @@ import com.cocwar.next.domain.roster.RosterRemovedSnapshot
 import com.cocwar.next.domain.roster.RosterReplacePlan
 import com.cocwar.next.domain.roster.RosterReplaceResult
 import com.cocwar.next.domain.roster.RosterRestoreResult
+import com.cocwar.next.domain.rule.stats.MemberStatsCalculator
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /**
@@ -286,7 +290,9 @@ internal class FakeRosterCommandRepository(private val store: RosterTestStore) :
     }
 }
 
-internal class FakeMemberDetailRepository : MemberDetailRepository {
+internal class FakeMemberDetailRepository(
+    private val store: RosterTestStore,
+) : MemberDetailRepository {
 
     val details = mutableMapOf<Long, MemberDetailData>()
     var failWith: Throwable? = null
@@ -294,6 +300,23 @@ internal class FakeMemberDetailRepository : MemberDetailRepository {
     override suspend fun getDetail(memberId: Long): MemberDetailData? {
         failWith?.let { throw it }
         return details[memberId]
+    }
+
+    override fun observeMemberMonth(
+        memberId: Long,
+        type: WarType,
+        year: Int,
+        month: Int,
+    ): Flow<MemberMonthData?> {
+        val stats = MemberStatsCalculator.calculateForMember(
+            memberId = memberId,
+            type = type,
+            details = emptyList(),
+            totalEventCount = 0,
+            member = store.members.value.firstOrNull { it.id == memberId },
+            roster = store.roster.value,
+        )
+        return flowOf(stats?.let { MemberMonthData(stats = it, totalEventCount = 0) })
     }
 }
 
@@ -306,14 +329,13 @@ internal class RosterTestHarness(
     val rosterRepository = FakeRosterRepository(store)
     val memberRepository = FakeMemberRepository(store)
     val commandRepository = FakeRosterCommandRepository(store)
-    val detailRepository = FakeMemberDetailRepository()
+    val detailRepository = FakeMemberDetailRepository(store)
     val backupRepository = FakeBackupRepository()
 
     fun viewModel(): RosterViewModel = RosterViewModel(
         rosterRepository = rosterRepository,
         memberRepository = memberRepository,
         rosterCommandRepository = commandRepository,
-        memberDetailRepository = detailRepository,
         backupRepository = backupRepository,
         nowMillis = { ROSTER_NOW },
     )

@@ -83,4 +83,24 @@ interface AttackDao {
         startInclusive: Long,
         endExclusive: Long,
     ): Flow<List<AttackEntity>>
+
+    /**
+     * 成员详情页月度轻量读（FR-6.5）：该成员在指定类型 + 月窗口内的进攻行。
+     * JOIN `war_members`（过滤 `member_id`）→ `war_events`（过滤 `type` 与 `created_at`）；
+     * 按成员分组与排序由 Repository 完成（见 `EventDetailAssembler`）。
+     */
+    @Query(
+        "SELECT attacks.* FROM attacks " +
+            "INNER JOIN war_members ON attacks.war_member_id = war_members.id " +
+            "INNER JOIN war_events ON war_members.event_id = war_events.id " +
+            "WHERE war_members.member_id = :memberId AND war_events.type = :type " +
+            "AND war_events.created_at >= :startInclusive AND war_events.created_at < :endExclusive " +
+            "ORDER BY attacks.attack_order ASC",
+    )
+    fun observeByMemberAndTypeRange(
+        memberId: Long,
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<AttackEntity>>
 }

@@ -6,7 +6,6 @@ import com.cocwar.next.domain.backup.BackupRepository
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterMember
-import com.cocwar.next.domain.repository.MemberDetailRepository
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterLimitExceededException
@@ -46,7 +45,6 @@ class RosterViewModel @Inject constructor(
     private val rosterRepository: RosterRepository,
     private val memberRepository: MemberRepository,
     private val rosterCommandRepository: RosterCommandRepository,
-    private val memberDetailRepository: MemberDetailRepository,
     private val backupRepository: BackupRepository,
 ) : ViewModel() {
 
@@ -57,14 +55,12 @@ class RosterViewModel @Inject constructor(
         rosterRepository: RosterRepository,
         memberRepository: MemberRepository,
         rosterCommandRepository: RosterCommandRepository,
-        memberDetailRepository: MemberDetailRepository,
         backupRepository: BackupRepository,
         nowMillis: () -> Long,
     ) : this(
         rosterRepository,
         memberRepository,
         rosterCommandRepository,
-        memberDetailRepository,
         backupRepository,
     ) {
         this.nowMillis = nowMillis
@@ -121,7 +117,6 @@ class RosterViewModel @Inject constructor(
                 addDialog = current.addDialog,
                 rolePicker = current.rolePicker,
                 removeConfirm = current.removeConfirm,
-                memberDetail = current.memberDetail,
                 batchUpdate = current.batchUpdate,
                 snackbar = current.snackbar,
             )
@@ -246,18 +241,12 @@ class RosterViewModel @Inject constructor(
     // ---- 移出与撤销（FR-6.4） -------------------------------------------
 
     fun requestRemove(row: RosterMember) {
-        requestRemoveById(row.member.id, row.member.canonicalName, row.entry.role)
-    }
-
-    /** 成员详情弹层的可见移出入口：不带 `RosterMember` 对象，用 id/名/职位重建确认态。 */
-    fun requestRemoveById(memberId: Long, memberName: String, role: Role) {
         transient.update {
             it.copy(
-                memberDetail = null,
                 removeConfirm = RosterRemoveConfirmState(
-                    memberId = memberId,
-                    memberName = memberName,
-                    role = role,
+                    memberId = row.member.id,
+                    memberName = row.member.canonicalName,
+                    role = row.entry.role,
                 ),
             )
         }
@@ -304,44 +293,6 @@ class RosterViewModel @Inject constructor(
     fun dismissSnackbar() {
         snackbarExpiryJob?.cancel()
         transient.update { it.copy(snackbar = null) }
-    }
-
-    // ---- 成员详情（FR-6.5） ---------------------------------------------
-
-    fun openMemberDetail(row: RosterMember) {
-        val memberId = row.member.id
-        val memberName = row.member.canonicalName
-        transient.update { it.copy(memberDetail = RosterMemberDetailState.Loading(memberName)) }
-        viewModelScope.launch {
-            runCatching { memberDetailRepository.getDetail(memberId) }
-                .onSuccess { detail ->
-                    transient.update {
-                        it.copy(
-                            memberDetail = if (detail == null) {
-                                RosterMemberDetailState.Failed(memberName)
-                            } else {
-                                RosterMemberDetailState.Ready(
-                                    memberName = detail.member.canonicalName,
-                                    detail = detail,
-                                    joinedAt = RosterFormat.joinedAtDisplay(
-                                        joinedAt = detail.rosterEntry?.joinedAt,
-                                        firstWarCreatedAt = detail.firstWarCreatedAt,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                }
-                .onFailure {
-                    transient.update {
-                        it.copy(memberDetail = RosterMemberDetailState.Failed(memberName))
-                    }
-                }
-        }
-    }
-
-    fun dismissMemberDetail() {
-        transient.update { it.copy(memberDetail = null) }
     }
 
     // ---- 批量更新（FR-6.8 / 6.9）：状态机在 RosterBatchUpdater -----------

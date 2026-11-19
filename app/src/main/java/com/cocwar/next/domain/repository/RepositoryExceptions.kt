@@ -29,6 +29,18 @@ class MemberAlreadyInEventException(val memberId: Long) :
 class ImportCommitException(message: String, cause: Throwable? = null) :
     IllegalStateException(message, cause)
 
+/**
+ * 同一个截图批次重复落库（阶段3B）：一个批次最多对应一场战报。
+ *
+ * 由 `war_events.source_batch_id` 的 UNIQUE 索引冲突翻译而来，事务已整体回滚；
+ * [ordinal] 是已落库那场的「第 N 场」（口径见 `WarEventRepository.importedBatches`），
+ * 取不到时为 null，界面改用战报名 [eventName] 兜底。
+ */
+class DuplicateSourceBatchException(
+    val eventName: String,
+    val ordinal: Int?,
+) : IllegalStateException("截图批次已导入过：$eventName")
+
 /** 导入时新成员的 canonicalName 与已存在身份冲突：拒绝并提示改名/合并（PRD 4.2.2 / FR-6.6）。 */
 class MemberNameConflictException(val canonicalName: String) :
     IllegalStateException("成员名「$canonicalName」已被其他身份占用，请改名或使用合并")

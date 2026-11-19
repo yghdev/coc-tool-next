@@ -281,4 +281,33 @@ class BackupExportImportTest {
             BackupLogicalHash.compute(reordered),
         )
     }
+
+    @Test
+    fun `导出 CSV 不含 source_batch_id`() = runBlocking {
+        // 批次列是本地 1:1 关系（阶段3B），不进备份；PRD 7.2 的 8 列冻结列序不变。
+        db.warEventDao().insert(
+            TestEntities.warEvent(
+                id = "evt-batch",
+                createdAt = TestData.MARCH_2026_START,
+                sourceBatchId = "batch-1",
+            ),
+        )
+
+        val output = ByteArrayOutputStream()
+        repository.exportBackup(output, BackupTestSupport.APP_VERSION)
+
+        var eventsCsv: String? = null
+        ZipInputStream(ByteArrayInputStream(output.toByteArray())).use { zip ->
+            while (true) {
+                val entry = zip.nextEntry ?: break
+                if (entry.name == "events.csv") {
+                    eventsCsv = zip.readBytes().toString(Charsets.UTF_8)
+                }
+            }
+        }
+        val text = requireNotNull(eventsCsv).removePrefix("﻿").trimEnd()
+        assertFalse("备份 events.csv 不得出现批次列：$text", text.contains("source_batch_id"))
+        assertFalse("批次值也不能泄漏到备份里", text.contains("batch-1"))
+        assertEquals("PRD 7.2 冻结列序仍是 8 列", 8, text.lines().first().split(",").size)
+    }
 }

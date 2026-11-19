@@ -29,6 +29,17 @@ interface WarEventRepository {
     suspend fun getByExternalKey(externalKey: String): WarEvent?
 
     /**
+     * 阶段3A：已导入的截图批次（批次 id → 该战报的「第 N 场」），只读。
+     *
+     * 场次号口径 = 同一东八区自然月 + 同一类型内的自然序号（`createdAt` 升序、同一时刻按主键升序，
+     * 1-based）。`WarEvent` 没有独立的场次号字段（`round` 只对联赛有效、部落战恒 0，
+     * 自定义名也没有 SAABBCC 的 CC 可读），因此不另造规则，直接与列表页「第 N 场」一致。
+     *
+     * 默认空实现：历史 fake / 只读用例不必改动。
+     */
+    suspend fun importedBatches(): Map<String, Int> = emptyMap()
+
+    /**
      * 导入查重（PRD FR-1.7）：返回与给定时间同一东八区自然日、同类型的已有战报签名。
      *
      * 数据层只返回最小签名（事件信息 + 成员原始名集合），查重阈值属于 domain 纯规则。

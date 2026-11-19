@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
@@ -73,6 +74,7 @@ internal fun BackupResultPane(
             text = stringResource(R.string.backup_result_done),
             onClick = onDone,
             fillMaxWidth = true,
+            tone = PrimaryButtonTone.Tonal,
         )
     }
 }
@@ -114,6 +116,7 @@ internal fun BackupFailurePane(
             text = stringResource(R.string.backup_failure_back),
             onClick = onBack,
             fillMaxWidth = true,
+            tone = PrimaryButtonTone.Tonal,
         )
     }
 }

@@ -23,6 +23,7 @@ import com.cocwar.next.domain.model.WarEvent
 import com.cocwar.next.domain.model.WarMember
 import com.cocwar.next.domain.model.WarMemberWithAttacks
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.domain.repository.DuplicateSourceBatchException
 import com.cocwar.next.domain.repository.ImportCommitException
 import com.cocwar.next.domain.repository.LeagueMonthFullException
 import com.cocwar.next.domain.repository.MemberNameConflictException
@@ -61,9 +62,33 @@ class WarImportRepositoryImpl @Inject constructor(
         try {
             database.withTransaction { commitInTransaction(request) }
         } catch (exception: SQLiteConstraintException) {
-            // PRD FR-1.6：数据库约束失败也必须整体回滚，不留半场数据。
-            throw ImportCommitException("导入保存失败，已整体回滚", exception)
+            // PRD FR-1.6 / 阶段3B：数据库约束失败也必须整体回滚，不留半场数据；
+            // 批次唯一索引冲突要翻译成「这批截图已经导入过」，而不是把 SQL 异常丢给用户。
+            throw translateConstraintFailure(request, exception)
         }
+
+    /**
+     * 约束失败 → 领域异常（事务已由 `withTransaction` 整体回滚，不留半场数据）。
+     *
+     * 阶段3B：先按批次回查。批次已落库 ⇒ 就是「同一个批次重复导入」，
+     * 让界面说清是第 N 场已经导入过；否则保持原来的 [ImportCommitException] 语义
+     * （其它约束冲突不猜原因，也不把 SQL 异常丢给用户）。
+     */
+    private suspend fun translateConstraintFailure(
+        request: ImportCommitRequest,
+        cause: SQLiteConstraintException,
+    ): Nothing {
+        val batchId = request.sourceBatchId
+        val existing = batchId?.let { warEventDao.getBySourceBatchId(it) }
+        if (existing != null) {
+            throw DuplicateSourceBatchException(existing.name, ordinalOf(batchId))
+        }
+        throw ImportCommitException("导入保存失败，已整体回滚", cause)
+    }
+
+    /** 该批次已落库那场的「第 N 场」（口径见 [ImportedBatchOrdinals]）；算不出来返回 null。 */
+    private suspend fun ordinalOf(batchId: String): Int? =
+        ImportedBatchOrdinals.compute(warEventDao.getAllAscending())[batchId]
 
     /** PRD FR-1.6：保存前预检「该自然月已有几场联赛」（同月最多 7 场，PRD 4.3.1）。 */
     override suspend fun countLeagueEventsInMonth(createdAt: Long): Int {
@@ -96,6 +121,7 @@ class WarImportRepositoryImpl @Inject constructor(
             round = round,
             createdAt = request.createdAt,
             importedAt = now,
+            sourceBatchId = request.sourceBatchId,
         )
 
         val resolution = resolveIdentities(request.rows, now)

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
 import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
@@ -31,7 +32,8 @@ import com.cocwar.next.domain.storage.StorageInfo
  * 数据管理概览（PRD 7.8 备份范围说明 + FR-8.1 最近导出 + FR-8.4 全量 CSV + FR-8.6 提醒 + FR-8.7 占用）。
  *
  * v2.0 结构：四到五张白卡分组（备份内容 / 本机数据 / 导出与导入 / 本机占用 / 导出给 Excel），
- * 卡内只用「行 + `SectionDivider`」，不再卡内套卡；主操作 [PrimaryButton] 全宽并留在内容流里。
+ * 卡内只用「行 + `SectionDivider`」，不再卡内套卡；导出 / 导入是同级动作，
+ * 同一 Row 左右排列，均使用浅色系（主操作 tonal、次操作中性 tonal）。
  * 明确写出「不含截图与界面偏好」；CSV 区反复强调「CSV 不是备份、ZIP 才是唯一后路」。
  */
 @Composable
@@ -129,17 +131,24 @@ private fun TransferCard(
 ) {
     val spacing = LocalSpacing.current
     SectionCard(title = stringResource(R.string.backup_section_transfer)) {
-        PrimaryButton(
-            text = stringResource(R.string.backup_export_button),
-            onClick = onExport,
-            fillMaxWidth = true,
-        )
-        SecondaryButton(
-            text = stringResource(R.string.backup_import_button),
-            onClick = onImport,
-            fillMaxWidth = true,
-            modifier = Modifier.padding(top = spacing.x2),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x3),
+        ) {
+            SecondaryButton(
+                text = stringResource(R.string.backup_import_button),
+                onClick = onImport,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+            )
+            PrimaryButton(
+                text = stringResource(R.string.backup_export_button),
+                onClick = onExport,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+                tone = PrimaryButtonTone.Tonal,
+            )
+        }
     }
 }
 

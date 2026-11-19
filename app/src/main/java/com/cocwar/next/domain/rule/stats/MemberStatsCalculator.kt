@@ -88,6 +88,50 @@ object MemberStatsCalculator {
         )
     }
 
+    /**
+     * 单成员的月度统计（成员详情页专用，PRD FR-6.5）。
+     *
+     * 与 [calculate] 同一套口径，但只计算一个成员：入参 [details] 只需包含该成员
+     * 参战的场次（每场的 `members` 只需包含该成员的参战记录），避免为取一行而跑全月管线。
+     *
+     * 行存在口径与 [calculate] 一致：
+     * - 花名册非空：全集是花名册，在册成员必有一行（零参战补零行），离队成员返回 null；
+     * - 花名册为空：退回「按战绩列出」，该成员当月无战绩时返回 null。
+     *
+     * [member] 用于零参战行的 displayName 回退（统计管线里来自 members 表全集）。
+     */
+    fun calculateForMember(
+        memberId: Long,
+        type: WarType,
+        details: List<WarEventDetail>,
+        totalEventCount: Int,
+        member: Member?,
+        roster: List<RosterMember>,
+    ): MemberMonthlyStats? {
+        require(details.all { it.event.type == type }) {
+            "成员数据计算入参必须全部是 ${type.wireValue} 类型的事件"
+        }
+
+        val rosterById = roster.associateBy { it.member.id }
+        val inRoster = rosterById.containsKey(memberId)
+        val appearances = details.inEventOrder().mapNotNull { detail ->
+            detail.members.firstOrNull { it.warMember.memberId == memberId }?.let {
+                Appearance(detail, it.warMember, it.attacks)
+            }
+        }
+
+        if (roster.isNotEmpty() && !inRoster) return null
+        if (roster.isEmpty() && appearances.isEmpty()) return null
+
+        return buildStats(
+            memberId = memberId,
+            appearances = appearances,
+            totalEventCount = totalEventCount,
+            memberById = member?.let { mapOf(memberId to it) } ?: emptyMap(),
+            rosterById = rosterById,
+        )
+    }
+
     /** 按事件顺序收集每个成员的出场记录（同一成员一场只有一条参战记录）。 */
     private fun collectAppearances(
         orderedDetails: List<WarEventDetail>,

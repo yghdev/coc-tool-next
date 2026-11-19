@@ -16,7 +16,7 @@ import com.cocwar.next.core.ui.theme.LocalSpacing
  * 模块标题（UI-DESIGN-SPEC 8 / 4.2 页面结构）。
  *
  * 用于「核心信息区 / 内容列表 / 统计区域」之间的层级分隔；
- * 标题层级统一 titleMedium，副标题 bodySmall，不使用装饰线。
+ * v3.0 起标题降为 labelLarge / textSecondary（分组退后、内容前进），副标题 bodySmall，不使用装饰线。
  *
  * @param action 右侧可选操作（如「查看全部」），由页面传入；组件不内置按钮
  */
@@ -39,8 +39,8 @@ fun SectionHeader(
         ) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelLarge,
+                color = LocalCocWarColors.current.textSecondary,
             )
             if (subtitle != null) {
                 Text(

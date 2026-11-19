@@ -29,8 +29,6 @@ import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.components.StatItem
 import com.cocwar.next.core.ui.components.StatTone
-import com.cocwar.next.core.ui.components.StatusChip
-import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -43,14 +41,11 @@ import com.cocwar.next.domain.rule.stats.MemberMonthlyStats
  * 成员数据视图（PRD FR-4.3）。
  *
  * 成员集合、排序、零参战沉底、已离队隐藏全部由 domain model 决定；本文件只负责展示。
- * 版面 v2.0：汇总白卡（唯一视觉焦点 = 在册人数）→ 区块标题 → 成员白卡 + 无卡行 + 1px 分隔线。
- * 点击成员行 → 弹层列出该成员逐场明细（[MemberMonthlyStats.eventBreakdown]）。
+ * 版面（v3.2）：汇总卡 → 区块标题 → 成员表（昵称/职位列头 + 三格指标）。
+ * 点击成员行 → 弹层列出该成员逐场明细。
  */
 @Composable
-internal fun StatsMembersView(
-    data: MemberDataView,
-    eventCount: Int,
-) {
+internal fun StatsMembersView(data: MemberDataView) {
     var selectedMember by remember { mutableStateOf<MemberMonthlyStats?>(null) }
     val spacing = LocalSpacing.current
     val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
@@ -74,7 +69,6 @@ internal fun StatsMembersView(
                 )
                 MemberListCard(
                     members = data.members,
-                    eventCount = eventCount,
                     onSelect = { member -> selectedMember = member },
                 )
             }
@@ -123,11 +117,10 @@ private fun MembersSummary(data: MemberDataView) {
     }
 }
 
-/** 成员白卡：行与行之间 1px 分隔线，最后一行不画。 */
+/** 成员白卡：列头 + 行间 1px 分隔线，最后一行不画。 */
 @Composable
 private fun MemberListCard(
     members: List<MemberMonthlyStats>,
-    eventCount: Int,
     onSelect: (MemberMonthlyStats) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -139,10 +132,11 @@ private fun MemberListCard(
             )
             return@SectionCard
         }
+        MemberListHeader()
+        SectionDivider()
         members.forEachIndexed { index, member ->
             MemberRow(
                 member = member,
-                eventCount = eventCount,
                 onClick = { onSelect(member) },
             )
             if (index != members.lastIndex) SectionDivider()
@@ -150,15 +144,41 @@ private fun MemberListCard(
     }
 }
 
+/** 列表列头：昵称左、职位右，和数据行同一条对齐线。 */
+@Composable
+private fun MemberListHeader() {
+    val spacing = LocalSpacing.current
+    val colors = LocalCocWarColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = spacing.x2),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.stats_members_column_name),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.stats_members_column_role),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textTertiary,
+            maxLines = 1,
+        )
+    }
+}
+
 /**
- * 成员行：姓名 + 未参战灰标 + 职位，两排数字列（参战/出刀/空刀、场均星/三星率）。
+ * 成员行：昵称 + 职位一行，下方三格等宽左对齐指标（出刀/参战、场均星、三星率）。
  *
- * 姓名 `maxLines = 1` + Ellipsis；数字列等宽右对齐，320dp 下只截断姓名不溢出。
+ * 未参战不再放胶囊：三格指标里的「—」已经表达缺失，再用一个灰胶囊会把行读成状态卡。
  */
 @Composable
 private fun MemberRow(
     member: MemberMonthlyStats,
-    eventCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -176,8 +196,8 @@ private fun MemberRow(
         verticalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
             Text(
                 text = member.displayName,
@@ -185,14 +205,8 @@ private fun MemberRow(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
-            if (!member.hasParticipation) {
-                StatusChip(
-                    label = stringResource(R.string.stats_members_not_participated_chip),
-                    tone = StatusTone.Neutral,
-                )
-            }
             member.role?.let { role ->
                 Text(
                     text = roleLabel(role),
@@ -204,32 +218,21 @@ private fun MemberRow(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x1),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
             StatsMetricCell(
-                label = stringResource(R.string.stats_members_participated),
-                value = stringResource(
-                    R.string.stats_members_participated_value,
-                    member.participated,
-                    eventCount,
-                ),
+                label = stringResource(R.string.stats_members_attacked_participated),
+                value = if (member.hasParticipation) {
+                    stringResource(
+                        R.string.stats_members_participated_value,
+                        member.attacked,
+                        member.participated,
+                    )
+                } else {
+                    unknownValue
+                },
                 modifier = Modifier.weight(1f),
             )
-            StatsMetricCell(
-                label = stringResource(R.string.stats_members_attacked),
-                value = if (member.hasParticipation) member.attacked.toString() else unknownValue,
-                modifier = Modifier.weight(1f),
-            )
-            StatsMetricCell(
-                label = stringResource(R.string.stats_members_missed),
-                value = if (member.hasParticipation) member.missedCount.toString() else unknownValue,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x1),
-        ) {
             StatsMetricCell(
                 label = stringResource(R.string.stats_members_avg_stars),
                 value = if (member.hasParticipation) {

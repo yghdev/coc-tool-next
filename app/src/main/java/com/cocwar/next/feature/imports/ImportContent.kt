@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.ConfirmDialog
+import com.cocwar.next.core.ui.components.SegmentedModeSwitcher
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -62,13 +63,27 @@ internal fun ImportContent(
     modifier: Modifier = Modifier,
     onDuplicateConfirmed: () -> Unit = {},
     onDuplicateCancelled: () -> Unit = {},
-    cloudBusy: Boolean = false,
-    onCloudImport: () -> Unit = {},
-    /** OCR 原图（spec 7.7 原图对照）；只有云端截图通道有值。 */
-    sourceImages: List<android.net.Uri> = emptyList(),
-    /** 分享一张截图给外部 AI（FR-11.4）。 */
-    onShareScreenshot: () -> Unit = {},
-    onScreenshotImport: () -> Unit = {},
+    /** 相册兜底：图库没有截图时从系统相册选 1 张分享给外部 AI。 */
+    onPickFromAlbum: () -> Unit = {},
+    /** 截图模式当前选中的批次（spec 7.7.3）；CSV 模式为 null。 */
+    screenshotBatch: ScreenshotBatchUi? = null,
+    /** 选中的是不是最新一批，只影响材料卡标题措辞。 */
+    isLatestBatch: Boolean = true,
+    /** 换材料：打开整批选择器。 */
+    onChangeBatch: () -> Unit = {},
+    /** 主按钮：把当前批次（整批截图 + 提示词）分享给外部 AI。 */
+    onShareBatch: () -> Unit = {},
+    /** 外部 AI 回程接续条的张数（spec 7.7.7）；null 表示不显示。 */
+    externalAiSharedCount: Int? = null,
+    /** 导入模式（v2.4 §7.7.2）：截图 / CSV，记忆上次选择。 */
+    importMode: ImportMode = ImportMode.CSV,
+    onImportModeChange: (ImportMode) -> Unit = {},
+    /** 截图批次全部导入过时的空态（阶段3B）；null = 没有截图或还有可用批次。 */
+    materialEmpty: ScreenshotMaterialEmpty? = null,
+    /** 在 App 内识别（v3.5 FR-7）：过程态；null = 空闲。 */
+    recognition: RecognitionUi? = null,
+    /** 识别主按钮：对当前选中批次发起云端 OCR。 */
+    onRecognize: () -> Unit = {},
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -98,19 +113,42 @@ internal fun ImportContent(
                     vertical = LocalSpacing.current.x2,
                 ),
             )
+            if (state is ImportUiState.Editing) {
+                // 模式切换常驻页面顶部：它决定下面出现哪张材料卡。
+                SegmentedModeSwitcher(
+                    labels = listOf(
+                        stringResource(R.string.imports_mode_screenshot),
+                        stringResource(R.string.imports_mode_csv),
+                    ),
+                    selectedIndex = if (importMode == ImportMode.SCREENSHOT) 0 else 1,
+                    onSelect = { index ->
+                        onImportModeChange(if (index == 0) ImportMode.SCREENSHOT else ImportMode.CSV)
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
+                        vertical = LocalSpacing.current.x2,
+                    ),
+                )
+            }
             Box(modifier = Modifier.weight(1f)) {
                 when (state) {
                     is ImportUiState.Editing -> ImportInputPane(
                         state = state,
+                        mode = importMode,
                         onTypeSelected = onTypeSelected,
                         onCsvTextChange = onCsvTextChange,
                         onParseClicked = onParseClicked,
                         onPasteClipboard = onPasteClipboard,
                         onChooseFile = onChooseFile,
-                        onCloudImport = onCloudImport,
-                        cloudBusy = cloudBusy,
-                        onShareScreenshot = onShareScreenshot,
-                        onScreenshotImport = onScreenshotImport,
+                        batch = screenshotBatch,
+                        isLatestBatch = isLatestBatch,
+                        onPickFromAlbum = onPickFromAlbum,
+                        onChangeBatch = onChangeBatch,
+                        onShareBatch = onShareBatch,
+                        externalAiStrip = externalAiSharedCount,
+                        materialEmpty = materialEmpty,
+                        recognition = recognition,
+                        onRecognize = onRecognize,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -120,7 +158,6 @@ internal fun ImportContent(
                         type = state.type,
                         data = state.data,
                         saving = false,
-                        sourceImages = sourceImages,
                         onTypeSelected = onTypeSelected,
                         onSave = onSave,
                         onBackToInput = onBackToInput,
@@ -132,7 +169,6 @@ internal fun ImportContent(
                         type = state.type,
                         data = state.data,
                         saving = true,
-                        sourceImages = sourceImages,
                         onTypeSelected = onTypeSelected,
                         onSave = onSave,
                         onBackToInput = onBackToInput,

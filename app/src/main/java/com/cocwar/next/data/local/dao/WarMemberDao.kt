@@ -81,6 +81,25 @@ interface WarMemberDao {
         endExclusive: Long,
     ): Flow<List<WarMemberEntity>>
 
+    /**
+     * 成员详情页月度轻量读（FR-6.5）：该成员在指定类型 + 月窗口内的参战行。
+     * JOIN `war_events` 过滤 `type` 与 `created_at`（左闭右开，PRD 6.10）；
+     * 按事件分组与成员排序由 Repository 完成（见 `EventDetailAssembler`）。
+     */
+    @Query(
+        "SELECT war_members.* FROM war_members " +
+            "INNER JOIN war_events ON war_members.event_id = war_events.id " +
+            "WHERE war_members.member_id = :memberId AND war_events.type = :type " +
+            "AND war_events.created_at >= :startInclusive AND war_events.created_at < :endExclusive " +
+            "ORDER BY war_members.rank ASC",
+    )
+    fun observeByMemberAndTypeRange(
+        memberId: Long,
+        type: String,
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<WarMemberEntity>>
+
     // ---------------------------------------------------------------------
     // 成员详情（PRD FR-6.5）：UI 只调用 MemberDetailRepository，不直接碰 DAO。
     // ---------------------------------------------------------------------

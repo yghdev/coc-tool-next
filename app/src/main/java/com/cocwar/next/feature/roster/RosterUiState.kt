@@ -3,7 +3,6 @@ package com.cocwar.next.feature.roster
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterMember
-import com.cocwar.next.domain.repository.MemberDetailData
 import com.cocwar.next.domain.roster.RosterAddOutcome
 import com.cocwar.next.domain.roster.RosterBatchParseResult
 import com.cocwar.next.domain.roster.RosterReplaceOutcome
@@ -25,7 +24,6 @@ sealed interface RosterUiState {
         val addDialog: RosterAddDialogState? = null,
         val rolePicker: RosterRolePickerState? = null,
         val removeConfirm: RosterRemoveConfirmState? = null,
-        val memberDetail: RosterMemberDetailState? = null,
         val batchUpdate: RosterBatchUpdateState? = null,
         val snackbar: RosterSnackbar? = null,
     ) : RosterUiState
@@ -61,36 +59,6 @@ data class RosterRemoveConfirmState(
     val memberName: String,
     val role: Role,
 )
-
-/** 成员详情弹层状态（FR-6.5）。 */
-sealed interface RosterMemberDetailState {
-
-    val memberName: String
-
-    data class Loading(override val memberName: String) : RosterMemberDetailState
-
-    data class Failed(override val memberName: String) : RosterMemberDetailState
-
-    data class Ready(
-        override val memberName: String,
-        val detail: MemberDetailData,
-        val joinedAt: RosterJoinedAtDisplay,
-    ) : RosterMemberDetailState
-}
-
-/**
- * 入册时间的展示口径（FR-6.5）：
- * - [Recorded]：`RosterEntry.joinedAt` 真实记录；
- * - [DerivedFromFirstWar]：只有首次参战时间，必须明确标注是推导值；
- * - [None]：两者都没有。
- */
-sealed interface RosterJoinedAtDisplay {
-    data class Recorded(val epochMillis: Long) : RosterJoinedAtDisplay
-
-    data class DerivedFromFirstWar(val epochMillis: Long) : RosterJoinedAtDisplay
-
-    data object None : RosterJoinedAtDisplay
-}
 
 /** 一次性 Snackbar 提示（移出撤销 / 失败）。 */
 sealed interface RosterSnackbar {
@@ -148,7 +116,6 @@ internal data class RosterTransient(
     val addDialog: RosterAddDialogState? = null,
     val rolePicker: RosterRolePickerState? = null,
     val removeConfirm: RosterRemoveConfirmState? = null,
-    val memberDetail: RosterMemberDetailState? = null,
     val batchUpdate: RosterBatchUpdateState? = null,
     val snackbar: RosterSnackbar? = null,
 )

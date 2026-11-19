@@ -38,7 +38,7 @@ interface ScreenshotGallery {
     /**
      * 转成可对外授权的 `content://` Uri（FileProvider）。
      *
-     * 用途：把私有目录里的截图交给「导入 → 云端识别」或系统分享；
+     * 用途：把私有目录里的截图交给「分享给外部 AI」或系统分享；
      * 文件名非法或文件不存在时跳过。
      */
     fun urisOf(fileNames: List<String>): List<android.net.Uri>

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.datastore.ThemeMode
@@ -48,7 +49,7 @@ class GuideScreenTest {
         GuideSection(
             title = GuideContent.KNOWN_LIMITATIONS_TITLE,
             entries = listOf(
-                GuideEntry.Paragraph("本版本不提供本地离线 OCR，可改用可选的云端识别通道。"),
+                GuideEntry.Paragraph("本工具不做截图识别：截图要先由外部 AI 转成 CSV。"),
             ),
         ),
     )
@@ -94,7 +95,7 @@ class GuideScreenTest {
         composeRule.onNodeWithTag(GUIDE_LIST_TEST_TAG)
             .performScrollToNode(hasText(GuideContent.KNOWN_LIMITATIONS_TITLE))
         composeRule.onNodeWithText(GuideContent.KNOWN_LIMITATIONS_TITLE).assertIsDisplayed()
-        composeRule.onNodeWithText("本版本不提供本地离线 OCR，可改用可选的云端识别通道。")
+        composeRule.onNodeWithText("本工具不做截图识别：截图要先由外部 AI 转成 CSV。")
             .assertIsDisplayed()
     }
 
@@ -141,16 +142,16 @@ class GuideScreenTest {
                     onNavigateBack = {},
                     onOpenDataManagement = {},
                     onOpenIdentity = {},
-                    onOpenCloudOcr = {},
                     onOpenGuide = { guideClicks++ },
                 )
             }
         }
 
-        composeRule.onNodeWithText("帮助").assertIsDisplayed()
-        composeRule.onNodeWithText("使用说明").assertIsDisplayed()
-        composeRule.onNodeWithText("功能说明、字段释义与统计口径").assertIsDisplayed()
-        composeRule.onNodeWithText("使用说明").performClick()
+        // 设置页现在很长（备份卡 + 五组），入口在首屏之外：断言存在并滚动后点击。
+        composeRule.onNodeWithText("使用说明").assertExists()
+        composeRule.onNodeWithText("功能说明与统计口径").assertExists()
+        composeRule.onNodeWithText("字段释义、常见流程与术语").assertExists()
+        composeRule.onNodeWithText("功能说明与统计口径").performScrollTo().performClick()
         assertEquals(1, guideClicks)
     }
 

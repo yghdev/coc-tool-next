@@ -41,6 +41,7 @@ fun CocWarToolTheme(
         LocalSpacing provides CocWarSpacingDefault,
         LocalCocWarShapes provides CocWarShapeTokensDefault,
         LocalCocWarSizes provides CocWarSizesDefault,
+        LocalCocWarMotion provides CocWarMotionDefault,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkCocWarColorScheme else LightCocWarColorScheme,

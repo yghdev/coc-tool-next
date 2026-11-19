@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -36,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.AppTopBarAction
 import com.cocwar.next.core.ui.components.EmptyState
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.SecondaryButton
@@ -51,7 +50,8 @@ import com.cocwar.next.domain.rule.naming.WarNameFormatter
  * 只做展示与交互；统计、职位覆盖、空刀名单、待确认数都由 [EventDetailViewModel]
  * 走 domain 纯函数算好。导航由 `app/` 层注入，本文件不创建路由。
  *
- * v2.0 版面：微灰白页面底上一列白卡（头部 → 单场统计 → 成员表 → 空刀公示），
+ * v3.1 版面：暖砂页面底上一列白卡（头部 → 单场统计 → 待确认 → 空刀公示 → 成员明细 → 导出）。
+ * 空刀公示排在 40 人成员表之前，用户不必为看「谁没出刀」翻过多屏；导出作为页尾次级操作。
  * 卡片最多一层，卡内只用行 + 1px 分隔线；加载 / 空态复用公共 `LoadingState` / `EmptyState`。
  *
  * @param eventId 路由传入的战报 id。
@@ -175,13 +175,12 @@ internal fun EventDetailContent(
                 backContentDescription = stringResource(R.string.eventdetail_back),
                 actions = {
                     // 左滑删除之外的可见入口（无障碍红线：手势不能是唯一路径）。
-                    IconButton(onClick = onRequestDelete) {
-                        Icon(
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = stringResource(R.string.eventdetail_delete_action),
-                            tint = LocalCocWarColors.current.error,
-                        )
-                    }
+                    AppTopBarAction(
+                        icon = Icons.Outlined.Delete,
+                        contentDescription = stringResource(R.string.eventdetail_delete_action),
+                        onClick = onRequestDelete,
+                        tint = LocalCocWarColors.current.error,
+                    )
                 },
             )
         },
@@ -247,6 +246,19 @@ private fun EventDetailBody(
             )
         }
         item(key = "stats") { EventDetailStatsCard(stats = content.stats) }
+        if (content.pendingCount > 0) {
+            item(key = "pending") { PendingBanner(pendingCount = content.pendingCount) }
+        }
+        item(key = "empty-attackers") {
+            EmptyAttackersSection(emptyAttackers = content.emptyAttackers)
+        }
+        item(key = "members") {
+            EventMemberTable(
+                rows = content.rows,
+                onOpenMemberActions = onOpenMemberActions,
+                onEditAttack = onEditAttack,
+            )
+        }
         item(key = "export") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -258,19 +270,6 @@ private fun EventDetailBody(
                     leadingIcon = Icons.Outlined.Share,
                 )
             }
-        }
-        if (content.pendingCount > 0) {
-            item(key = "pending") { PendingBanner(pendingCount = content.pendingCount) }
-        }
-        item(key = "members") {
-            EventMemberTable(
-                rows = content.rows,
-                onOpenMemberActions = onOpenMemberActions,
-                onEditAttack = onEditAttack,
-            )
-        }
-        item(key = "empty-attackers") {
-            EmptyAttackersSection(emptyAttackers = content.emptyAttackers)
         }
     }
 }

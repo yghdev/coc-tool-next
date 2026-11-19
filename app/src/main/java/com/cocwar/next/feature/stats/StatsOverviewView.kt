@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
@@ -18,13 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.SectionHeader
+import com.cocwar.next.core.ui.components.StarRating
 import com.cocwar.next.core.ui.components.StatItem
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.CocWarNumericStyles
@@ -32,19 +35,15 @@ import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
-import com.cocwar.next.domain.rule.naming.WarNameFormatter
 import com.cocwar.next.domain.rule.stats.EventStatsSummary
 import com.cocwar.next.domain.rule.stats.MonthlyOverviewStats
 
 /**
  * 总览视图（PRD FR-4.2）。
  *
- * 版面按 v2.0 收成「区块标题 + 白卡」：
- * 1. Hero 白卡 = 全页唯一视觉焦点（场数 + 进攻率环），其余数字降一档；
- * 2. `战报情况` 区块 = 区块标题 + **一张白卡 + 无卡行 + 1px 分隔线**（最后一行不画）。
- *
- * 逐场行的数字列用「等宽 Token + 固定最小宽度 + 右对齐」，删除日期与战报名之间的
- * 冗余分隔；窄屏只截断战报名，不横向溢出。数据全部来自 [MonthlyOverviewStats]。
+ * 版面（v3.2）：Hero 卡保留；逐场列表改成「编号 + 总星数 + 日期」标题行，
+ * 下方四个等宽左对齐指标列（三星次数 / 使用进攻 / 三星率 / 进攻率），
+ * 对应 2026-11 设计参考：先扫总星与日期，再扫四项效率。
  */
 @Composable
 internal fun StatsOverviewView(
@@ -147,10 +146,11 @@ private fun OverviewEventList(
 }
 
 /**
- * 逐场行（FR-4.2）：战报名 + 日期 + 五项数据。
+ * 逐场行（FR-4.2）：编号 + 总星数 + 日期，下方四格等宽左对齐指标。
  *
- * 五项数据分两排等宽数字列（计数一排 / 比率一排），保证 320dp 下百分比不被挤断；
- * 行高下限取 [LocalCocWarSizes.rowTwoLine]，内容更多时自然长高，不硬压。
+ * 不展示战报名：列表需要的是可比较的数字，不是每条都重复一次的长名称；
+ * 战报名仍在详情页标题与无障碍路径中。四格在 320dp 下等宽，标签与值都左对齐，
+ * 不做右对齐的「表格尾巴」，视觉上更像一条可扫读的记录。
  */
 @Composable
 private fun OverviewEventRow(
@@ -162,18 +162,16 @@ private fun OverviewEventRow(
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
     val colors = LocalCocWarColors.current
+    val openDetailLabel = stringResource(R.string.stats_overview_open_event_detail, number)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = sizes.rowTwoLine)
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = openDetailLabel, onClick = onClick)
             .padding(vertical = spacing.x2),
         verticalArrangement = Arrangement.spacedBy(spacing.x2),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = StatsFormat.eventNumber(number),
                 style = CocWarNumericStyles.label,
@@ -182,14 +180,23 @@ private fun OverviewEventRow(
                 softWrap = false,
                 modifier = Modifier.widthIn(min = EVENT_NUMBER_MIN_WIDTH),
             )
+            Spacer(modifier = Modifier.width(spacing.x2))
             Text(
-                text = WarNameFormatter.displayName(event.eventName),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                text = event.totalStars.toString(),
+                style = CocWarNumericStyles.title,
+                color = colors.textPrimary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                softWrap = false,
             )
+            Spacer(modifier = Modifier.width(spacing.x1))
+            StarRating(
+                stars = 1,
+                maxStars = 1,
+                starSize = sizes.starSize,
+                showCount = false,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+            Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = DateTimeFormat.formatDate(event.createdAt),
                 style = MaterialTheme.typography.bodySmall,
@@ -200,13 +207,8 @@ private fun OverviewEventRow(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x1),
+            horizontalArrangement = Arrangement.spacedBy(spacing.x2),
         ) {
-            StatsMetricCell(
-                label = stringResource(R.string.stats_overview_event_stars),
-                value = event.totalStars.toString(),
-                modifier = Modifier.weight(1f),
-            )
             StatsMetricCell(
                 label = stringResource(R.string.stats_overview_event_three_star),
                 value = event.threeStarCount.toString(),
@@ -217,11 +219,6 @@ private fun OverviewEventRow(
                 value = event.usedAttackCount.toString(),
                 modifier = Modifier.weight(1f),
             )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.x1),
-        ) {
             StatsMetricCell(
                 label = stringResource(R.string.stats_overview_three_star_rate),
                 value = StatsFormat.formatRatio(event.threeStarRate),

@@ -6,12 +6,12 @@
     <string name="floating_ball_channel_description">悬浮球常驻时的通知，关闭悬浮球即消失</string>
     <string name="floating_ball_notification_title">悬浮球已开启</string>
     <string name="floating_ball_notification_text">单击启动游戏，长按滚动截屏</string>
-    <string name="capture_service_label">战报工具截屏</string>
-    <string name="capture_service_description">用于在游戏内一键截屏并交给战报工具识别。只截取屏幕，不读取窗口内容。</string>
+    <string name="capture_service_label">战簿截屏</string>
+    <string name="capture_service_description">用于在游戏内一键滚动截屏并保存到截图图库。只截取屏幕，不读取窗口内容。</string>
     <string name="capture_result_ok">已截屏并保存</string>
     <string name="capture_result_failed">截屏失败，请检查无障碍权限</string>
-    <string name="capture_service_disabled">请先在系统设置里开启「战报工具截屏」无障碍服务</string>
-    <string name="settings_tools_section">工具</string>
+    <string name="capture_service_disabled">请先在系统设置里开启「战簿截屏」无障碍服务</string>
+    <string name="settings_tools_section">截图与分享</string>
     <string name="settings_screenshot_tools_title">截图工具</string>
     <string name="settings_floating_ball_title">启用悬浮球</string>
     <string name="settings_floating_ball_description">常驻小圆点：单击启动游戏，长按滚动截屏（自动滑屏并连续截多张，不拼长图）。需要「显示在其他应用上层」权限。</string>
@@ -19,15 +19,38 @@
     <string name="settings_floating_ball_need_permission">尚未获得悬浮窗权限：打开开关会先跳到系统授权页</string>
     <string name="settings_capture_enabled">滚动截屏：已开启</string>
     <string name="settings_capture_disabled">滚动截屏：未开启（长按悬浮球前需要先开启；更新 App 后系统会自动关闭，需要重新开启）</string>
-    <string name="settings_capture_open_settings">打开系统无障碍设置</string>
-    <string name="settings_capture_test">测试截屏（保存到应用目录）</string>
+    <string name="settings_capture_open_settings">打开无障碍设置</string>
+    <string name="settings_capture_test">测试截屏</string>
     <string name="settings_gallery_entry">打开截图图库</string>
     <string name="capture_scroll_done">已保存 %1$d 张截图，可在「截图图库」查看</string>
-    <string name="capture_scroll_hint">分张保存而不拼长图：云端模型对图片尺寸有上限，长条图会被压缩丢细节。</string>
+    <string name="capture_scroll_hint">分张保存而不拼长图：外部 AI 一次看多张更容易读全，长条图会被压缩丢细节。</string>
     <string name="settings_floating_ball_section">悬浮球</string>
     <string name="settings_capture_section">无障碍截屏</string>
     <string name="settings_capture_reset_hint">更新 App 后系统会自动关闭无障碍服务，需要回到这里重新开启一次。</string>
     <string name="settings_gallery_section">截图图库</string>
     <string name="settings_gallery_hint">截图保存在应用内部，不会进入系统相册，只能从这里查看。</string>
     <string name="settings_screenshot_tools_summary">悬浮球、无障碍截屏与截图图库</string>
+
+    <!-- FR-11.7 截屏完成通知 -->
+    <string name="capture_done_channel_name">截屏完成</string>
+    <string name="capture_done_channel_description">滚动截屏存好后提醒一次，点击直达导入页并选中这一批</string>
+    <string name="capture_done_notification_title">战报截图已就绪</string>
+    <string name="capture_done_notification_text">本批 %1$d 张 · 点此导入</string>
+    <string name="capture_notify_blocked_title">截屏完成提醒已关闭</string>
+    <string name="capture_notify_blocked_hint">系统没有给通知权限：截完不会提醒，也没有「点一下直接导入」的入口。可以在这里重新申请，或直接从下面去导入。</string>
+    <string name="capture_notify_blocked_denied">仍然没有开启：可以到「系统设置 → 应用 → 通知」里手动打开。</string>
+    <string name="capture_notify_blocked_import">导入 %1$d 张</string>
+    <string name="capture_notify_blocked_action">开启通知</string>
+
+    <!-- FR-11.6 「去截屏」权限体检：缺项在工具页高亮 + 说明条 -->
+    <string name="capture_check_overlay_hint">还差「显示在其他应用上层」权限：打开下面的开关，系统会先跳到授权页。</string>
+    <string name="capture_check_accessibility_hint">无障碍截屏还没开启：点下面的「打开无障碍设置」，找到「战簿截屏」并开启。</string>
+    <string name="capture_check_service_hint">无障碍已经开启，但服务还没连上：回到系统无障碍设置里关一次再打开即可。</string>
+    <string name="capture_check_notification_hint">没有通知权限：截完不会提醒，但截屏本身可用；也可以直接从下面的「最近一批」去导入。</string>
+    <string name="capture_check_game_missing_title">没找到《部落冲突》</string>
+    <string name="capture_check_game_missing_hint">装好游戏后回到本页，再点战报页顶栏的「去截屏」，就能一键启动悬浮球与游戏。</string>
+
+    <!-- FR-11.6 启动失败：悬浮球与游戏要能区分 -->
+    <string name="capture_entry_ball_failed">悬浮球没能启动：请检查「显示在其他应用上层」权限</string>
+    <string name="capture_entry_game_failed">悬浮球已开启，但没能启动游戏：可能本机没装《部落冲突》</string>
 </resources>

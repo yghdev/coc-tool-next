@@ -81,6 +81,16 @@ class DesignTokenGuardTest {
     }
 
     @Test
+    fun `feature 层不得硬编码动画时长`() {
+        val violations = scan(HARDCODED_TWEEN_DURATION)
+        assertTrue(
+            "动效时长/缓动必须用 LocalCocWarMotion（UI-DESIGN-SPEC v2.6 10.6）：\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
+    @Test
     fun `feature 层不得硬编码 sp 字号`() {
         // 只写 .sp 而不写 fontSize 也能绕过上一条规则（例如 lineHeight = 22.sp）。
         val violations = scan(HARDCODED_SP)
@@ -140,6 +150,9 @@ class DesignTokenGuardTest {
         val NAMED_COLOR = Regex(
             """\bColor\.(White|Black|Red|Green|Blue|Gray|LightGray|DarkGray|Yellow|Cyan|Magenta)\b""",
         )
+
+        /** 裸 `tween(300)` / `tween(durationMillis = 300)`：动效时长必须走 Motion Token。 */
+        val HARDCODED_TWEEN_DURATION = Regex("""\btween\(\s*(durationMillis\s*=\s*)?\d+""")
 
         /** 裸 `.sp` 数值：绕过 fontSize 的间接写法。 */
         val HARDCODED_SP = Regex("""\b\d+(\.\d+)?\.sp\b""")

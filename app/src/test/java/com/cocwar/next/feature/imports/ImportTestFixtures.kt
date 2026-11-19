@@ -1,5 +1,12 @@
 package com.cocwar.next.feature.imports
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import com.cocwar.next.core.datastore.SettingsDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
 import com.cocwar.next.domain.imports.MemberCandidateProfile
 import com.cocwar.next.domain.model.EventSignature
 import com.cocwar.next.domain.model.RosterMember
@@ -67,6 +74,7 @@ internal fun createImportViewModel(
         rosterRepository = FakeRosterRepository(roster),
         warEventRepository = FakeWarEventRepository(eventSignatures = eventSignatures),
         warImportRepository = importRepository,
+        settingsDataStore = fakeSettingsDataStore(),
     )
     viewModel.clock = { FIXED_NOW }
     return viewModel
@@ -106,5 +114,21 @@ abstract class ImportViewModelTestBase {
     @After
     fun tearDownImportMainDispatcher() {
         Dispatchers.resetMain()
+    }
+}
+/** 内存版偏好存储：导入 ViewModel 只需要「记住上次模式」这一条偏好。 */
+internal fun fakeSettingsDataStore(): SettingsDataStore =
+    SettingsDataStore(InMemoryPreferencesDataStore())
+
+private class InMemoryPreferencesDataStore : DataStore<Preferences> {
+
+    private val state = MutableStateFlow(emptyPreferences())
+
+    override val data: Flow<Preferences> = state
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+        val next = transform(state.value)
+        state.value = next
+        return next
     }
 }

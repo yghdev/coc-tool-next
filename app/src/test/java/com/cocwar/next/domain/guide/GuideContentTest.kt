@@ -113,19 +113,21 @@ class GuideContentTest {
     }
 
     @Test
-    fun `不把未实现的本地OCR写成已支持`() {
+    fun `不把截图识别写成已支持`() {
         val text = combinedText()
 
-        assertTrue("本地离线 OCR 仍未提供，不能写成已支持", !text.contains("支持本地离线 OCR"))
-        // 只列**此刻仍未实现**的能力：悬浮球/滚动截屏/截图图库/存储信息都已在 M6 落地，
-        // 继续禁用会让「使用说明必须覆盖已实现功能」和这条断言互相矛盾。
+        // v3.4 起 App 内没有任何识别能力：只能粘贴 CSV，或把截图分享给外部 AI。
+        listOf("支持本地离线 OCR", "云端识别", "云端 OCR").forEach { wording ->
+            assertTrue("使用说明不能暗示 App 内做识别：$wording", !text.contains(wording))
+        }
+        // 只列**此刻仍未实现**的能力（悬浮球/滚动截屏/截图图库/存储信息都已在 M6 落地）。
         listOf("历史数据迁移").forEach { feature ->
             assertTrue("未实现功能不应出现在使用说明：$feature", !text.contains(feature))
         }
     }
 
     @Test
-    fun `已知局限覆盖四项必要说明`() {
+    fun `已知局限写清不做截图识别与核对要求`() {
         val text = sections.single { it.title == GuideContent.KNOWN_LIMITATIONS_TITLE }
             .entries.joinToString("\n") {
                 when (it) {
@@ -134,10 +136,9 @@ class GuideContentTest {
                 }
             }
 
-        assertTrue(text.contains("不提供本地离线 OCR"))
+        assertTrue(text.contains("不做截图识别"))
+        assertTrue(text.contains("CSV"))
         assertTrue(text.contains("核对"))
-        assertTrue(text.contains("上传"))
-        assertTrue(text.contains("费用"))
         assertTrue(text.contains("待确认"))
     }
 
@@ -150,7 +151,7 @@ class GuideContentTest {
             }
         }
 
-        listOf("导入", "CSV", "剪贴板", "文件", "云端截图", "-1", "空刀填 0").forEach { keyword ->
+        listOf("导入", "CSV", "剪贴板", "文件", "外部 AI", "-1", "空刀填 0").forEach { keyword ->
             assertTrue("开始使用应提到：$keyword", text.contains(keyword))
         }
     }

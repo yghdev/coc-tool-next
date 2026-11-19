@@ -254,11 +254,13 @@ class EventListViewModel @Inject constructor(
         } else {
             null
         }
+        val monthLeagueCount = monthEvents.count { it.type == WarType.LEAGUE }
         return EventListUiState(
             filter = filter,
             isLoading = false,
             items = items,
             leagueGroup = leagueGroup,
+            monthLeagueCount = monthLeagueCount,
             emptyState = emptyState,
         )
     }

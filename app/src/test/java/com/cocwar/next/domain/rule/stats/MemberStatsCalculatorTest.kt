@@ -5,6 +5,8 @@ import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.stats.fixtures.StatsFixture20
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -268,4 +270,102 @@ class MemberStatsCalculatorTest {
         assertFalse(member25.hasParticipation)
     }
 
+    // ---------------------------------------------------------------------
+    // 成员详情页轻量读（FR-6.5）：calculateForMember 与全量管线同口径
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun `单成员计算与全量管线逐字段一致`() {
+        val details = StatsFixture20.warDetails(9)
+        val singleDetails = details.map { detail ->
+            detail.copy(members = detail.members.filter { row -> row.warMember.memberId == 1L })
+        }
+        val pipeline = fixtureMemberData(9).members.first { it.memberId == 1L }
+
+        val single = MemberStatsCalculator.calculateForMember(
+            memberId = 1L,
+            type = WarType.WAR,
+            details = singleDetails,
+            totalEventCount = details.size,
+            member = StatsFixture20.members.first { it.id == 1L },
+            roster = StatsFixture20.roster,
+        )
+
+        assertNotNull(single)
+        assertEquals(pipeline, single)
+    }
+
+    @Test
+    fun `单成员计算在册零参战补零行`() {
+        val single = MemberStatsCalculator.calculateForMember(
+            memberId = 31L,
+            type = WarType.WAR,
+            details = emptyList(),
+            totalEventCount = 3,
+            member = StatsFixture20.members.first { it.id == 31L },
+            roster = StatsFixture20.roster,
+        )
+
+        assertNotNull(single)
+        val stats = single!!
+        assertEquals(0, stats.participated)
+        assertEquals(0.0, stats.participationRate, eps)
+        assertFalse(stats.hasParticipation)
+        assertEquals(paddedName(31), stats.displayName)
+        assertTrue(stats.inRoster)
+    }
+
+    @Test
+    fun `单成员计算离队成员无战绩返回null`() {
+        val single = MemberStatsCalculator.calculateForMember(
+            memberId = 36L,
+            type = WarType.WAR,
+            details = emptyList(),
+            totalEventCount = 3,
+            member = StatsFixture20.members.first { it.id == 36L },
+            roster = StatsFixture20.roster,
+        )
+
+        assertNull(single)
+    }
+
+    @Test
+    fun `单成员计算花名册空退回按战绩列出`() {
+        val details = StatsFixture20.leagueDetails(9)
+        val pipeline = MemberStatsCalculator.calculate(
+            WarType.LEAGUE,
+            details,
+            StatsFixture20.members,
+            emptyList(),
+        ).members.first { it.memberId == 36L }
+        val singleDetails = details.map { detail ->
+            detail.copy(members = detail.members.filter { row -> row.warMember.memberId == 36L })
+        }
+
+        val single = MemberStatsCalculator.calculateForMember(
+            memberId = 36L,
+            type = WarType.LEAGUE,
+            details = singleDetails,
+            totalEventCount = details.size,
+            member = StatsFixture20.members.first { it.id == 36L },
+            roster = emptyList(),
+        )
+
+        assertNotNull(single)
+        assertEquals(pipeline, single)
+    }
+
+    @Test
+    fun `单成员计算花名册空且无战绩返回null`() {
+        val single = MemberStatsCalculator.calculateForMember(
+            memberId = 31L,
+            type = WarType.WAR,
+            details = emptyList(),
+            totalEventCount = 3,
+            member = StatsFixture20.members.first { it.id == 31L },
+            roster = emptyList(),
+        )
+
+        assertNull(single)
+    }
 }

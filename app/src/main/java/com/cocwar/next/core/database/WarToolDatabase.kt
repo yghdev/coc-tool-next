@@ -65,8 +65,12 @@ abstract class WarToolDatabase : RoomDatabase() {
          *
          * v2（M3 3B）：新增本地操作历史表 `member_operations`（PRD FR-6.6 / 6.7 / 6.10），
          * 迁移见 [DatabaseMigrations.MIGRATION_1_2]；备份四文件格式不变。
+         *
+         * v3（阶段3A）：`war_events` 新增可空列 `source_batch_id` + UNIQUE 索引
+         * （截图批次与战报 1:1），迁移见 [DatabaseMigrations.MIGRATION_2_3]；
+         * 升级后既有场次该列为 NULL，备份四文件格式不变。
          */
-        const val VERSION: Int = 2
+        const val VERSION: Int = 3
 
         /**
          * 生产库装配（Hilt 通过 `DatabaseModule` 调用本函数）。

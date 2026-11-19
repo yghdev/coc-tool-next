@@ -66,6 +66,7 @@ internal fun StatsEmptyStateView(
                 icon = Icons.Outlined.DateRange,
                 actionLabel = stringResource(R.string.stats_empty_action_import),
                 onAction = onOpenImport,
+                primaryAction = true,
             )
 
             is StatsEmptyState.MonthEmpty -> Column(

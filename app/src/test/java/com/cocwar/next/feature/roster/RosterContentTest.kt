@@ -6,6 +6,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -53,7 +54,9 @@ class RosterContentTest {
         composeRule.onNodeWithText("在册 3 / 50 人").assertIsDisplayed()
         composeRule.onNodeWithText("阿蛮").assertIsDisplayed()
         composeRule.onNodeWithText("小北").assertExists()
-        composeRule.onNodeWithText("首领").assertExists()
+        // 筛选胶囊已删除：职位名只出现在行内职位标签上。
+        composeRule.onAllNodesWithText("首领").assertCountEquals(1)
+        composeRule.onNodeWithText("在册 3").assertDoesNotExist()
         // v2.0：行内不再常驻移出按钮，改为左滑 + 成员详情弹层里的可见入口。
         composeRule.onNodeWithContentDescription("移出「阿蛮」").assertDoesNotExist()
     }
@@ -64,7 +67,7 @@ class RosterContentTest {
 
         composeRule.onNodeWithText("在册 3 / 50 人").assertExists()
         composeRule.onNodeWithText("余味").assertExists()
-        composeRule.onNodeWithText("长老").assertExists()
+        composeRule.onAllNodesWithText("长老").assertCountEquals(1)
     }
 
     @Test
@@ -125,43 +128,24 @@ class RosterContentTest {
     }
 
     @Test
-    fun `search action sits closest to the title among top bar actions`() {
+    fun `top bar keeps only search and more actions`() {
         setContent(contentState())
 
-        val search = composeRule.onNodeWithContentDescription("搜索成员").getBoundsInRoot()
-        val batch = composeRule.onNodeWithContentDescription("批量更新花名册").getBoundsInRoot()
-        val add = composeRule.onNodeWithContentDescription("添加成员").getBoundsInRoot()
-
-        assertTrue("搜索图标必须在「批量更新」左侧", search.left < batch.left)
-        assertTrue("搜索图标必须在「新增」左侧", search.left < add.left)
+        // v2.4：右侧最多 2 个动作；批量更新与添加收进「更多」菜单。
+        composeRule.onNodeWithContentDescription("搜索成员").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("更多操作").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("批量更新花名册").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("添加成员").assertDoesNotExist()
     }
 
     @Test
-    fun `member detail dialog shows derived joined time`() {
-        val row = rosterMember(id = 1, name = "阿蛮", joinedAt = null)
-        val detail = memberDetail(
-            member = row.member,
-            rosterEntry = row.entry.copy(joinedAt = null),
-            warRecordCount = 7,
-            firstWarCreatedAt = 1_760_000_000_000L,
-            pendingWarRecordCount = 2,
-        )
-        setContent(
-            RosterUiState.Content(
-                roster = listOf(row),
-                visible = listOf(row),
-                memberDetail = RosterMemberDetailState.Ready(
-                    memberName = row.member.canonicalName,
-                    detail = detail,
-                    joinedAt = RosterJoinedAtDisplay.DerivedFromFirstWar(1_760_000_000_000L),
-                ),
-            ),
-        )
+    fun `more menu opens batch update and add member`() {
+        setContent(contentState())
 
-        composeRule.onNodeWithText("「阿蛮」成员详情").assertExists()
-        composeRule.onNodeWithText("2025-10-09 16:53（首次参战，推导值）").assertExists()
-        composeRule.onNodeWithText("7 场").assertExists()
-        composeRule.onNodeWithText("2 条").assertExists()
+        composeRule.onNodeWithContentDescription("更多操作").performClick()
+
+        composeRule.onNodeWithText("批量更新花名册").assertIsDisplayed()
+        composeRule.onNodeWithText("添加成员").assertIsDisplayed()
     }
 
     @Test

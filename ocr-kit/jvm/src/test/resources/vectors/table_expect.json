@@ -1,0 +1,254 @@
+[
+ {
+  "file": "212645_with_31.json",
+  "text": "```html\n<table border=\"1\">\n\t<tr>\n\t\t<td rowspan=\"2\">31.</td>\n\t\t<td rowspan=\"2\"></td>\n\t\t<td rowspan=\"2\">天【冥】神-渐逝时光</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td rowspan=\"2\">0</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">32.</td>\n\t\t<td rowspan=\"2\">181</td>\n\t\t<td rowspan=\"2\">夜雨微澜</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>4. 巴黎世家 94%</td>\n\t\t<td rowspan=\"2\">5</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>6. 很萌很好推 100%</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">33.</td>\n\t\t<td rowspan=\"2\">132</td>\n\t\t<td rowspan=\"2\">余味</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>18. 浪神涛涛 100%</td>\n\t\t<td rowspan=\"2\">6</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>20. 飞雪 100%</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">34.</td>\n\t\t<td rowspan=\"2\">180</td>\n\t\t<td rowspan=\"2\">哥布林大队</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>1. darkinght back 89%</td>\n\t\t<td rowspan=\"2\">5</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>2. 荣耀 酒庄 100%</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">35.</td>\n\t\t<td rowspan=\"2\">179</td>\n\t\t<td rowspan=\"2\">watermelon</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>7. 浅碎时光 100%</td>\n\t\t<td rowspan=\"2\">6</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>8. 时光如梭hzw 100%</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">36.</td>\n\t\t<td rowspan=\"2\">148</td>\n\t\t<td rowspan=\"2\">Mango</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>9. 祖国第一炮dl 100%</td>\n\t\t<td rowspan=\"2\">6</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>10. 淘金者 100%</td>\n\t</tr>\n</table>\n```",
+  "rows": [
+   {
+    "rank": 31,
+    "name": "天【冥】神-渐逝时光",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 32,
+    "name": "夜雨微澜",
+    "a1p": 94,
+    "a2p": 100,
+    "a1t": "4",
+    "a2t": "6",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 33,
+    "name": "余味",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "18",
+    "a2t": "20",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 34,
+    "name": "哥布林大队",
+    "a1p": 89,
+    "a2p": 100,
+    "a1t": "1",
+    "a2t": "2",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 35,
+    "name": "watermelon",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "7",
+    "a2t": "8",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 36,
+    "name": "Mango",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "9",
+    "a2t": "10",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "file": "one_212639.json",
+  "text": "```html\n<table border=\"1\">\n\t<tr>\n\t\t<td rowspan=\"2\">25.</td>\n\t\t<td rowspan=\"2\">175</td>\n\t\t<td rowspan=\"2\">部落冲突</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td>0</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">26.</td>\n\t\t<td rowspan=\"2\">188</td>\n\t\t<td rowspan=\"2\">汐汐的城堡<br>长老</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>35. 薇尔莉特-伊芙加登 100% ★★★</td>\n\t\t<td>6</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>34. 熏染 100% ★★★</td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">27.</td>\n\t\t<td rowspan=\"2\"></td>\n\t\t<td rowspan=\"2\">木头</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td>0</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">28.</td>\n\t\t<td rowspan=\"2\">131</td>\n\t\t<td rowspan=\"2\">龙蛋</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>27. 向往 100% ★★★</td>\n\t\t<td>6</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>28. 歪比巴卜 100% ★★★</td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">29.</td>\n\t\t<td rowspan=\"2\">182</td>\n\t\t<td rowspan=\"2\">非小凡</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>13. 关关雎鸠 97% ★★☆</td>\n\t\t<td>5</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>31. 罪与罚烟与酒 100% ★★★</td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">30.</td>\n\t\t<td rowspan=\"2\">149</td>\n\t\t<td rowspan=\"2\">我真的是唯一吗?</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td>0</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t</tr>\n</table>\n```",
+  "rows": [
+   {
+    "rank": 25,
+    "name": "部落冲突",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 26,
+    "name": "汐汐的城堡",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "35",
+    "a2t": "34",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 27,
+    "name": "木头",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 28,
+    "name": "龙蛋",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "27",
+    "a2t": "28",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 29,
+    "name": "非小凡",
+    "a1p": 97,
+    "a2p": 100,
+    "a1t": "13",
+    "a2t": "31",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 30,
+    "name": "我真的是唯一吗?",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   }
+  ]
+ },
+ {
+  "file": "summary.json",
+  "text": "```html\n<table border=\"1\">\n\t<tr>\n\t\t<td rowspan=\"2\">1.</td>\n\t\t<td rowspan=\"2\">270</td>\n\t\t<td rowspan=\"2\">疆城</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>22. 云边镇身边人</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t\t<td rowspan=\"2\">6★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>24. 盗墓笔记</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">2.</td>\n\t\t<td rowspan=\"2\">199</td>\n\t\t<td rowspan=\"2\">无道<br>副首领</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>11. 2liJD03</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t\t<td rowspan=\"2\">6★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>12. F4</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">3.</td>\n\t\t<td rowspan=\"2\">219</td>\n\t\t<td rowspan=\"2\">孑然一身</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t\t<td></td>\n\t\t<td rowspan=\"2\">0★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">4.</td>\n\t\t<td rowspan=\"2\">188</td>\n\t\t<td rowspan=\"2\">混子祭天<br>长老</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t\t<td></td>\n\t\t<td rowspan=\"2\">0★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>未使用</td>\n\t\t<td></td>\n\t\t<td></td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">5.</td>\n\t\t<td rowspan=\"2\">237</td>\n\t\t<td rowspan=\"2\">海阔天空<br>副首领</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>1. darkinght back</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t\t<td rowspan=\"2\">2★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>4. 巴黎世家</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t</tr>\n\t<tr>\n\t\t<td rowspan=\"2\">6.</td>\n\t\t<td rowspan=\"2\">183</td>\n\t\t<td rowspan=\"2\">挂水的观赏鱼</td>\n\t\t<td>第1次进攻</td>\n\t\t<td>13. 关关雎鸠</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t\t<td rowspan=\"2\">4★</td>\n\t</tr>\n\t<tr>\n\t\t<td>第2次进攻</td>\n\t\t<td>17. Neverland.x</td>\n\t\t<td>100%</td>\n\t\t<td>☆☆☆</td>\n\t</tr>\n</table>\n```",
+  "rows": [
+   {
+    "rank": 1,
+    "name": "疆城",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "22",
+    "a2t": "24",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 2,
+    "name": "无道",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "11",
+    "a2t": "12",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 3,
+    "name": "孑然一身",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 4,
+    "name": "混子祭天",
+    "a1p": 0,
+    "a2p": 0,
+    "a1t": "",
+    "a2t": "",
+    "a1u": true,
+    "a2u": true,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 5,
+    "name": "海阔天空",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "1",
+    "a2t": "4",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   },
+   {
+    "rank": 6,
+    "name": "挂水的观赏鱼",
+    "a1p": 100,
+    "a2p": 100,
+    "a1t": "13",
+    "a2t": "17",
+    "a1u": false,
+    "a2u": false,
+    "labels": 2,
+    "layout": "T",
+    "issues": []
+   }
+  ]
+ }
+]

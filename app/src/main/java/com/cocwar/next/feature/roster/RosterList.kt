@@ -2,6 +2,7 @@ package com.cocwar.next.feature.roster
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,10 +41,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
+import com.cocwar.next.core.ui.components.pressScale
 import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
+import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
@@ -71,7 +74,6 @@ internal fun RosterList(
     onOpenRolePicker: (RosterMember) -> Unit,
     onRequestRemove: (RosterMember) -> Unit,
 ) {
-    val spacing = LocalSpacing.current
     // 一次只允许一行滑开：记下当前正在滑的成员 id，其它行把手势关掉。
     var swipingMemberId by remember { mutableStateOf<Long?>(null) }
     SectionCard(contentPadding = PaddingValues()) {
@@ -86,7 +88,7 @@ internal fun RosterList(
                 onRequestRemove = { onRequestRemove(row) },
             )
             if (index != members.lastIndex) {
-                SectionDivider(modifier = Modifier.padding(horizontal = spacing.x4))
+                SectionDivider(inset = true)
             }
         }
     }
@@ -190,26 +192,27 @@ private fun RosterRow(
     val sizes = LocalCocWarSizes.current
     val colors = LocalCocWarColors.current
     val memberName = row.member.canonicalName
+    // v2.5：头像 + 姓名 + 职位同行，单行 56dp（稿子形态）；职位改到行尾，不再占第二行。
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = sizes.rowTwoLine)
+            .heightIn(min = sizes.rowSingleLine)
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpenDetail)
-            .padding(start = spacing.x4, end = spacing.x4, top = spacing.x2, bottom = spacing.x2),
+            .clickable(role = SemanticsRole.Button, onClick = onOpenDetail)
+            .padding(horizontal = spacing.x4, vertical = spacing.x2),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
-        Column(
+        MemberAvatar(name = memberName)
+        Text(
+            text = memberName,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(spacing.x1),
-        ) {
-            Text(
-                text = memberName,
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        )
+        if (row.entry.role != Role.MEMBER) {
             RoleChip(
                 role = row.entry.role,
                 memberName = memberName,
@@ -219,13 +222,35 @@ private fun RosterRow(
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
-            modifier = Modifier.size(sizes.iconMedium),
+            modifier = Modifier.size(sizes.chevronSize),
             tint = colors.textTertiary,
         )
     }
 }
 
-/** 职位标签：同时用文字与颜色表达，点击打开改职位弹层（FR-6.3）。 */
+/** 首字头像（稿子形态）：姓名的第一个字，圆形浅底；纯装饰，不参与读屏。 */
+@Composable
+private fun MemberAvatar(name: String) {
+    val colors = LocalCocWarColors.current
+    val shapes = LocalCocWarShapes.current
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val diameter = sizes.iconLarge + spacing.x1
+    Box(
+        modifier = Modifier
+            .size(diameter)
+            .background(color = colors.surfaceSecondary, shape = shapes.circle),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = name.take(1),
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.textSecondary,
+        )
+    }
+}
+
+/** 职位标签：同时用文字与颜色表达，点击打开改职位弹层（FR-6.3）。按下只缩放，不画矩形 ripple。 */
 @Composable
 internal fun RoleChip(
     role: Role,
@@ -233,10 +258,19 @@ internal fun RoleChip(
     onClick: () -> Unit,
 ) {
     val description = stringResource(R.string.roster_role_picker_action, memberName)
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
+            .heightIn(min = LocalCocWarSizes.current.minTouchTarget)
             .semantics { contentDescription = description }
-            .clickable(role = SemanticsRole.Button, onClick = onClick),
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = SemanticsRole.Button,
+                onClick = onClick,
+            )
+            .pressScale(interactionSource),
+        contentAlignment = Alignment.Center,
     ) {
         StatusChip(
             label = roleLabel(role),
@@ -257,12 +291,7 @@ internal fun roleLabel(role: Role): String = stringResource(
 )
 
 /** 职位语气色：文字始终在位，颜色只做辅助（UI-DESIGN-SPEC 2.2 规则 7）。 */
-internal fun roleTone(role: Role): StatusTone = when (role) {
-    Role.LEADER -> StatusTone.Positive
-    Role.CO_LEADER -> StatusTone.Info
-    Role.ELDER -> StatusTone.Selected
-    Role.MEMBER -> StatusTone.Neutral
-}
+internal fun roleTone(role: Role): StatusTone = StatusTone.Neutral // v2.5：职位只做中性标签，颜色噪音留给数据
 
 /**
  * 分组列表：分组头「在册 N / 50 人」+ 白卡内的成员行（PRD FR-6.1）。

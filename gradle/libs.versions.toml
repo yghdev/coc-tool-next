@@ -18,6 +18,7 @@ robolectric = "4.14.1"
 androidxTestCore = "1.6.1"
 androidxTestExtJunit = "1.2.1"
 turbine = "1.2.0"
+# 星数 CNN 推理（ONNX）。设备端用 android 包，JVM 单测用桌面包跑同一份模型，保证结果一致。
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }

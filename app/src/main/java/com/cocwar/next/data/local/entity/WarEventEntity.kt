@@ -26,6 +26,8 @@ import androidx.room.PrimaryKey
         Index(value = ["external_key"], unique = true),
         // PRD FR-2.1 / 6.10：列表与月份窗口都按 createdAt 过滤排序。
         Index(value = ["created_at"]),
+        // 阶段3：一个截图批次最多落一场战报（可空列 + UNIQUE：SQLite 允许多行 NULL）。
+        Index(value = ["source_batch_id"], unique = true),
     ],
 )
 data class WarEventEntity(
@@ -51,6 +53,15 @@ data class WarEventEntity(
     val createdAt: Long,
     @ColumnInfo(name = "imported_at")
     val importedAt: Long,
+    /**
+     * 截图批次 id（阶段3：截图批次与战报 1:1）。
+     *
+     * 可空：CSV 导入 / 本机新建 / 备份恢复都没有批次来源；SQLite 的唯一索引允许多行 `NULL`，
+     * 所以「没有批次」的场次可以有任意多条，而同一批次最多只能落一场（重复保存被数据库拒绝）。
+     * 该列不进备份 ZIP（PRD 7.8 冻结列序），导出/导入都不读写它。
+     */
+    @ColumnInfo(name = "source_batch_id")
+    val sourceBatchId: String? = null,
 ) {
     companion object {
         const val TABLE_NAME: String = "war_events"

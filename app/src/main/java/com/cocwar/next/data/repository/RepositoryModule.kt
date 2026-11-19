@@ -1,13 +1,7 @@
 package com.cocwar.next.data.repository
 
-import com.cocwar.next.data.cloud.CloudConfigRepositoryImpl
-import com.cocwar.next.data.cloud.CloudOcrClientImpl
-import com.cocwar.next.data.cloud.CloudOcrServiceImpl
 import com.cocwar.next.data.storage.StorageInfoRepositoryImpl
 import com.cocwar.next.domain.backup.BackupRepository
-import com.cocwar.next.domain.cloud.CloudConfigRepository
-import com.cocwar.next.domain.cloud.CloudOcrClient
-import com.cocwar.next.domain.cloud.CloudOcrService
 import com.cocwar.next.domain.export.CsvExportRepository
 import com.cocwar.next.domain.repository.IdentityCommandRepository
 import com.cocwar.next.domain.repository.IdentityRepository
@@ -81,27 +75,6 @@ abstract class RepositoryModule {
     abstract fun bindIdentityCommandRepository(
         implementation: IdentityCommandRepositoryImpl,
     ): IdentityCommandRepository
-
-    // ---------------------------------------------------------------------
-    // M4 云端 OCR（可选云通道）：UI 只依赖 CloudOcrService / CloudConfigRepository
-    // ---------------------------------------------------------------------
-
-    /** 低层协议客户端（data 层内部/测试用）：按 protocol 分派三种协议。 */
-    @Binds
-    @Singleton
-    abstract fun bindCloudOcrClient(implementation: CloudOcrClientImpl): CloudOcrClient
-
-    /** 面向 UI 的云 OCR 服务：内部解析加密 Key，Key 不暴露给 UI/日志。 */
-    @Binds
-    @Singleton
-    abstract fun bindCloudOcrService(implementation: CloudOcrServiceImpl): CloudOcrService
-
-    /** 云配置 / Key 存在性 / 提示词设置的读写入口（DataStore + Keystore）。 */
-    @Binds
-    @Singleton
-    abstract fun bindCloudConfigRepository(
-        implementation: CloudConfigRepositoryImpl,
-    ): CloudConfigRepository
 
     // ---------------------------------------------------------------------
     // M5 导出（PRD FR-3.6 / FR-8.4）：CSV 宽表数据源，只读

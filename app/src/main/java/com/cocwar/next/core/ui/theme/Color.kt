@@ -8,49 +8,49 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /*
- * 原始色板（UI-DESIGN-SPEC v2.0，Neutral White）。
+ * 原始色板（UI-DESIGN-SPEC v3.0，Warm Sand / Ink Jade）。
  *
  * 这里是唯一允许出现十六进制色值的地方；页面与组件只能通过 MaterialTheme.colorScheme
  * 或 LocalCocWarColors 取值，禁止重复硬编码。
  *
- * 设计取向（v2.0 换掉 v1.0 的绿色手账风）：
- * - 页面底 = 微灰白（不是纯白，避免大面积刺眼），内容承载 = 纯白卡；
- * - 主色 = 墨黑（filled 主操作），唯一强调色 = 蓝（选中/链接/进度）；
- * - 层级靠「白卡 + 1px 淡线 + 间距」，不靠色调堆叠。
+ * 设计取向（v3.0 换掉 v2.0 的冷灰 + 通用蓝）：
+ * - 页面底 = 暖砂纸色（低饱和暖灰，不是纯白，减少蓝光与后台感），内容承载 = 纯白卡；
+ * - 主色 = 墨色（filled 主操作），唯一强调色 = 墨玉（选中/链接/进度）；
+ * - 层级靠「白卡 + 1px 可见 border + 间距」，不靠阴影和色调堆叠。
  *
  * 全部文字/语义色对比度均已按 WCAG 2.x 实算并通过 DesignTokenTest：
  * - 正文（textPrimary/textSecondary/textTertiary）在三层底（background / surface /
  *   surfaceSecondary）上均 ≥ 4.5:1；
- * - 白卡片与页面底的面差 1.11:1（≥ 1.1，肉眼可感知分组）。
+ * - 白卡片与页面底的面差 1.111:1（≥ 1.1，肉眼可感知分组）。
  */
 
 private object LightPalette {
-    /** 页面底：微灰白，面差与纯白 1.11:1。 */
-    val background = Color(0xFFF2F3F5)
+    /** 页面底：暖砂纸色，与纯白卡面差 1.111:1。 */
+    val background = Color(0xFFF4F3EE)
 
     /** 内容承载：纯白卡片 / 列表。 */
     val surface = Color(0xFFFFFFFF)
 
-    /** 次级面：内嵌输入、标签底、图表底。 */
-    val surfaceSecondary = Color(0xFFEDEFF2)
+    /** 次级面：内嵌输入、标签底、图表底（暖灰）。 */
+    val surfaceSecondary = Color(0xFFEEECE6)
 
     /** 浮层（Dialog / Sheet / Menu）用白 + 阴影，不用色调差。 */
     val surfaceElevated = Color(0xFFFFFFFF)
 
-    /** 主色 = 墨黑（filled 主操作）。 */
-    val primary = Color(0xFF0F1419)
-    val primaryContainer = Color(0xFFEEF0F3)
-    val primaryDark = Color(0xFF05070A)
+    /** 主色 = 墨色（filled 主操作）。 */
+    val primary = Color(0xFF1A1C19)
+    val primaryContainer = Color(0xFFE7E6DF)
+    val primaryDark = Color(0xFF0B0D0B)
 
-    val textPrimary = Color(0xFF0F1419)
-    val textSecondary = Color(0xFF536471)
-    val textTertiary = Color(0xFF5F6D7E)
-    val border = Color(0xFFE4E7EC)
+    val textPrimary = Color(0xFF1A1C19)
+    val textSecondary = Color(0xFF5A615B)
+    val textTertiary = Color(0xFF666D67)
+    val border = Color(0xFFDEDCD2)
 
-    /** 唯一强调色（选中态 / 链接 / 进度）。 */
-    val accent = Color(0xFF2563EB)
-    val accentContainer = Color(0xFFE8F0FE)
-    val onAccentContainer = Color(0xFF175CD3)
+    /** 唯一强调色：深墨玉（选中态 / 链接 / 进度）。 */
+    val accent = Color(0xFF0E6B5B)
+    val accentContainer = Color(0xFFDFF0EA)
+    val onAccentContainer = Color(0xFF0B5145)
 
     val success = Color(0xFF067647)
     val warning = Color(0xFFB54708)
@@ -66,30 +66,31 @@ private object LightPalette {
     val onErrorContainer = Color(0xFF912018)
     val onInfoContainer = Color(0xFF194185)
 
-    /** 星数：琥珀色只在图形层使用（对白 3.42:1，满足非正文 3:1）。 */
-    val star = Color(0xFFC27B0F)
+    /** 星数：琥珀色只在图形层使用（对白 3.64:1，满足非正文 3:1）。 */
+    val star = Color(0xFFB7791F)
     val starEmpty = Color(0xFFD9DDE3)
 }
 
 private object DarkPalette {
-    val background = Color(0xFF0C0E11)
-    val surface = Color(0xFF171A1F)
-    val surfaceSecondary = Color(0xFF1F2429)
-    val surfaceElevated = Color(0xFF1B1F25)
+    /** 页面底：暖黑，与卡片面差 1.102:1。 */
+    val background = Color(0xFF0D100E)
+    val surface = Color(0xFF181C19)
+    val surfaceSecondary = Color(0xFF222823)
+    val surfaceElevated = Color(0xFF1B201C)
 
     /** 深色下主色反相为近白（白底黑字 ↔ 黑底白字），与浅色对称。 */
-    val primary = Color(0xFFE7E9EA)
-    val primaryContainer = Color(0xFF22272F)
+    val primary = Color(0xFFE8EAE4)
+    val primaryContainer = Color(0xFF252B26)
     val primaryDark = Color(0xFFFFFFFF)
 
-    val textPrimary = Color(0xFFE7E9EA)
-    val textSecondary = Color(0xFF9BA1A6)
-    val textTertiary = Color(0xFF8B949E)
-    val border = Color(0xFF2A2F37)
+    val textPrimary = Color(0xFFE8EAE4)
+    val textSecondary = Color(0xFFA5ADA6)
+    val textTertiary = Color(0xFF939B94)
+    val border = Color(0xFF39413B)
 
-    val accent = Color(0xFF60A5FA)
-    val accentContainer = Color(0xFF0D2438)
-    val onAccentContainer = Color(0xFF84CAFF)
+    val accent = Color(0xFF6FD6C0)
+    val accentContainer = Color(0xFF12332C)
+    val onAccentContainer = Color(0xFFA5E8D9)
 
     val success = Color(0xFF75E0A7)
     val warning = Color(0xFFFEC84B)
@@ -225,13 +226,13 @@ val LightCocWarColorScheme: ColorScheme = lightColorScheme(
     onSurfaceVariant = LightPalette.textSecondary,
     // 五档容器：浅色浮层统一用「白 + 阴影」，档位只保证 M3 组件不回落到默认紫。
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFAFBFC),
-    surfaceContainer = Color(0xFFF7F8FA),
+    surfaceContainerLow = Color(0xFFFAF9F5),
+    surfaceContainer = Color(0xFFF7F6F1),
     surfaceContainerHigh = LightPalette.surfaceElevated,
     surfaceContainerHighest = LightPalette.surfaceElevated,
     surfaceTint = Color(0xFFFFFFFF),
     outline = LightPalette.border,
-    outlineVariant = LightPalette.surfaceSecondary,
+    outlineVariant = LightPalette.border,
     error = LightPalette.error,
     onError = LightPalette.surface,
     errorContainer = LightPalette.errorContainer,
@@ -263,13 +264,13 @@ val DarkCocWarColorScheme: ColorScheme = darkColorScheme(
     onSurfaceVariant = DarkPalette.textSecondary,
     // 深色阴影不可见，浮层层级改由五档中性面表达（每档 ≥1.05 面差）。
     surfaceContainerLowest = DarkPalette.background,
-    surfaceContainerLow = Color(0xFF12151A),
-    surfaceContainer = Color(0xFF16191E),
+    surfaceContainerLow = Color(0xFF121512),
+    surfaceContainer = Color(0xFF171A17),
     surfaceContainerHigh = DarkPalette.surfaceElevated,
     surfaceContainerHighest = DarkPalette.primaryContainer,
     surfaceTint = DarkPalette.surface,
     outline = DarkPalette.border,
-    outlineVariant = DarkPalette.primaryContainer,
+    outlineVariant = DarkPalette.border,
     error = DarkPalette.error,
     onError = DarkPalette.errorContainer,
     errorContainer = DarkPalette.errorContainer,

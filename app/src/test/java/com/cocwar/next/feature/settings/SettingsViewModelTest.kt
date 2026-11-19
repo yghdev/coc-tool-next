@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.cocwar.next.core.datastore.BackupState
+import com.cocwar.next.core.datastore.BackupStateRepository
 import com.cocwar.next.core.datastore.SettingsDataStore
 import com.cocwar.next.core.datastore.ThemeMode
 import java.io.File
@@ -12,6 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -45,6 +49,7 @@ class SettingsViewModelTest {
 
     private lateinit var scope: CoroutineScope
     private lateinit var settingsDataStore: SettingsDataStore
+    private lateinit var backupStateRepository: FakeBackupStateRepository
 
     @Before
     fun setUp() {
@@ -56,6 +61,7 @@ class SettingsViewModelTest {
             produceFile = { file },
         )
         settingsDataStore = SettingsDataStore(dataStore)
+        backupStateRepository = FakeBackupStateRepository()
     }
 
     @After
@@ -67,14 +73,14 @@ class SettingsViewModelTest {
 
     @Test
     fun `starts on SYSTEM before anything is stored`() = runBlocking {
-        val viewModel = SettingsViewModel(settingsDataStore)
+        val viewModel = SettingsViewModel(settingsDataStore, backupStateRepository)
 
         assertEquals(ThemeMode.SYSTEM, viewModel.themeMode.first())
     }
 
     @Test
     fun `selecting a theme emits the new mode`() = runBlocking {
-        val viewModel = SettingsViewModel(settingsDataStore)
+        val viewModel = SettingsViewModel(settingsDataStore, backupStateRepository)
 
         viewModel.setThemeMode(ThemeMode.DARK)
 
@@ -84,15 +90,40 @@ class SettingsViewModelTest {
 
     @Test
     fun `rebuilding the view model reads the persisted mode`() = runBlocking {
-        SettingsViewModel(settingsDataStore).setThemeMode(ThemeMode.LIGHT)
-        val rebuilt = SettingsViewModel(settingsDataStore)
+        SettingsViewModel(settingsDataStore, backupStateRepository).setThemeMode(ThemeMode.LIGHT)
+        val rebuilt = SettingsViewModel(settingsDataStore, backupStateRepository)
 
         val mode = withTimeout(READ_TIMEOUT_MILLIS) { rebuilt.themeMode.first { it == ThemeMode.LIGHT } }
         assertEquals(ThemeMode.LIGHT, mode)
     }
 
+    @Test
+    fun `last export time comes from the backup state repository`() = runBlocking {
+        val repo = FakeBackupStateRepository(
+            BackupState(lastExportAt = 1_700_000_000_000L, lastExportHash = null),
+        )
+        val viewModel = SettingsViewModel(settingsDataStore, repo)
+
+        val at = withTimeout(READ_TIMEOUT_MILLIS) { viewModel.lastExportAt.first { it != null } }
+        assertEquals(1_700_000_000_000L, at)
+    }
+
     private companion object {
         /** 真实 IO 上界；正常几十毫秒，超时说明落盘链路断了。 */
         const val READ_TIMEOUT_MILLIS = 5_000L
+    }
+}
+
+/** 内存版最近备份记录：设置页只读它的 lastExportAt。 */
+private class FakeBackupStateRepository(
+    initial: BackupState = BackupState(lastExportAt = null, lastExportHash = null),
+) : BackupStateRepository {
+
+    private val stateFlow = MutableStateFlow(initial)
+
+    override val state: Flow<BackupState> = stateFlow
+
+    override suspend fun recordExport(exportedAt: Long, logicalHash: String) {
+        stateFlow.value = BackupState(lastExportAt = exportedAt, lastExportHash = logicalHash)
     }
 }

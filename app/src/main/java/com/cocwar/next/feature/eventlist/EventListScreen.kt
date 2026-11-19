@@ -6,13 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,14 +25,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.ActiveFilterRow
 import com.cocwar.next.core.ui.components.AppTopBar
+import com.cocwar.next.core.ui.components.AppTopBarAction
 import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.core.ui.components.MonthPickerDialog
-import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.domain.capture.ScreenshotToolItem
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.rule.naming.WarNameFormatter
 import com.cocwar.next.domain.rule.scope.MonthWindow
+import kotlinx.coroutines.delay
 
 /**
  * 战报列表页（PRD FR-2.1 / FR-2.2 / FR-2.3 的列表侧）。
@@ -41,9 +42,10 @@ import com.cocwar.next.domain.rule.scope.MonthWindow
  * @param onNavigateBack 返回上一页。
  * @param onOpenImport 进入导入页（空态引导与顶栏入口）。
  *
- * 设置入口不放在本页顶栏：底部导航「更多」已经是唯一入口（2026-11-08 用户决定）。
+ * 设置入口不放在本页顶栏：底部导航「设置」已经是唯一入口（2026-11-08 决定；v2.4 由「更多」改名）。
  * @param onOpenDetail 打开某场战报详情，入参是 `WarEvent.id`。
  * @param onOpenSeason 打开某年某月的联赛赛季视图（PRD FR-5.1：从列表联赛组头进入）。
+ * @param onOpenCapture 顶栏「去截屏」缺权限时进「截图工具」页，参数=要高亮的区块（PRD FR-11.6）。
  */
 @Composable
 fun EventListScreen(
@@ -51,6 +53,7 @@ fun EventListScreen(
     onOpenImport: () -> Unit,
     onOpenDetail: (String) -> Unit,
     onOpenSeason: (year: Int, month: Int) -> Unit = { _, _ -> },
+    onOpenCapture: (ScreenshotToolItem?) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: EventListViewModel = hiltViewModel(),
 ) {
@@ -69,6 +72,7 @@ fun EventListScreen(
             onConfirmDelete = viewModel::confirmDelete,
             onUndoDelete = viewModel::undoDelete,
         ),
+        capture = rememberCaptureEntry(onOpenTools = onOpenCapture),
         modifier = modifier,
     )
 }
@@ -96,6 +100,11 @@ internal data class EventListActions(
 internal fun EventListContent(
     state: EventListUiState,
     actions: EventListActions,
+    capture: CaptureEntry = CaptureEntry(
+        onClick = {},
+        message = null,
+        onMessageDismissed = {},
+    ),
     modifier: Modifier = Modifier,
 ) {
     var showMonthPicker by rememberSaveable { mutableStateOf(false) }
@@ -110,24 +119,31 @@ internal fun EventListContent(
                 backContentDescription = stringResource(R.string.nav_back),
                 actions = {
                     // 筛选收进弹层：顶栏只留一个入口，页面不再被筛选条占掉一条首屏高度。
-                    IconButton(onClick = { showFilterSheet = true }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_filter_list),
-                            contentDescription = stringResource(R.string.filter_open_description),
-                        )
-                    }
-                    IconButton(onClick = actions.onOpenImport) {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
-                            contentDescription = stringResource(R.string.eventlist_import),
-                        )
-                    }
+                    AppTopBarAction(
+                        painter = painterResource(R.drawable.ic_filter_list),
+                        contentDescription = stringResource(R.string.filter_open_description),
+                        onClick = { showFilterSheet = true },
+                    )
+                    // v2.4：顶栏第二入口从「导入」改为「去截屏」（导入已有底栏中心动作）。
+                    // FR-11.6：点击先做权限体检，缺项进工具页高亮、齐备直接起悬浮球 + 游戏。
+                    AppTopBarAction(
+                        painter = painterResource(R.drawable.ic_topbar_capture),
+                        contentDescription = stringResource(R.string.eventlist_capture_description),
+                        onClick = capture.onClick,
+                    )
                 },
             )
         },
         snackbarHost = {
-            state.userMessage?.let { message ->
-                EventListSnackbar(message = message, onUndo = actions.onUndoDelete)
+            // 删除结果优先：它是刚触发的、带撤销的强反馈；截屏启动提示随后补位。
+            val deletion = state.userMessage
+            if (deletion != null) {
+                EventListSnackbar(message = deletion, onUndo = actions.onUndoDelete)
+            } else if (capture.message != null) {
+                CaptureEntrySnackbar(
+                    message = capture.message,
+                    onDismiss = capture.onMessageDismissed,
+                )
             }
         },
     ) { contentPadding ->
@@ -156,7 +172,12 @@ internal fun EventListContent(
                     onClear = { restoreDefaultFilter(actions) },
                 )
             }
-            SectionDivider()
+            EventListSeasonRow(
+                year = state.filter.year,
+                month = state.filter.month,
+                recordedCount = state.monthLeagueCount,
+                onOpen = actions.onOpenSeason,
+            )
             Box(modifier = Modifier.weight(1f)) {
                 when {
                     state.isLoading -> EventListLoading()
@@ -259,6 +280,35 @@ private fun EventListSnackbar(
         Text(text = userMessageText(message))
     }
 }
+
+/**
+ * 「去截屏」启动失败提示（PRD FR-11.6）：要说清是「悬浮球没起来」还是「游戏没启动」，
+ * 否则用户只会看到一次无信息的启动。
+ *
+ * 4 秒后自动消失，与删除提示的时长保持一致。
+ */
+@Composable
+private fun CaptureEntrySnackbar(
+    message: CaptureEntryMessage,
+    onDismiss: () -> Unit,
+) {
+    LaunchedEffect(message) {
+        delay(CAPTURE_SNACKBAR_MILLIS)
+        onDismiss()
+    }
+    Snackbar(modifier = Modifier.padding(LocalSpacing.current.x4)) {
+        Text(text = captureEntryMessageText(message))
+    }
+}
+
+@Composable
+private fun captureEntryMessageText(message: CaptureEntryMessage): String = when (message) {
+    CaptureEntryMessage.BALL_FAILED -> stringResource(R.string.capture_entry_ball_failed)
+    CaptureEntryMessage.GAME_FAILED -> stringResource(R.string.capture_entry_game_failed)
+}
+
+/** 启动失败提示的停留时长（毫秒）。 */
+private const val CAPTURE_SNACKBAR_MILLIS = 4_000L
 
 @Composable
 private fun userMessageText(message: EventListUserMessage): String = when (message) {

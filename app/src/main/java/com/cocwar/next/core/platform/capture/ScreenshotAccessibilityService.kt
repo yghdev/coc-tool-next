@@ -20,6 +20,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
+ * 一次滚动截屏的产物（PRD FR-11.2 / FR-11.7）。
+ *
+ * [batchId] 与 [ScreenshotGrouping] 的分组键是同一个值：截屏完成通知把它带给导入页，
+ * 导入页据此预选这一批，保存时再写进 `war_events.source_batch_id`（阶段3B 的 1:1 绑定）。
+ */
+data class CaptureBatch(
+    val batchId: String,
+    /** 已保存的帧文件（按截取顺序）；一帧都没截到时为空。 */
+    val files: List<File>,
+)
+
+/**
  * 无障碍截屏服务（PRD FR-11.2 的 Spike 实现）。
  *
  * 只做「拿到一张当前屏幕」这一件事：`AccessibilityService.takeScreenshot`（API 30+），
@@ -60,7 +72,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     /**
      * 滚动截屏（PRD FR-11.2）：连续截多张**独立**原图，不做拼接。
      *
-     * 为什么不拼长图：截图最终要交给云端多模态模型识别，模型对输入图片有尺寸上限，
+     * 为什么不拼长图：截图最终要交给外部 AI 识别，模型对输入图片有尺寸上限，
      * 长条图会被强制压缩，反而把名字/星数的细节压没。分张上传（本项目已支持 7 图一次）
      * 能保留每张的原分辨率，模型自己会按提示词「合并去重」。
      *
@@ -71,11 +83,11 @@ class ScreenshotAccessibilityService : AccessibilityService() {
      * 这里不能用行级重叠检测做停止条件：游戏列表的滚动位移不是采样步长的整数倍，
      * 行签名无法像素级对齐，重叠会恒为 null，导致「截一张就停」（真机实测）。
      *
-     * @return 已保存的截图文件（按截取顺序）；一帧都没截到时为空
+     * @return 批次 id（= 图库分组键）与已保存的截图文件（按截取顺序）；一帧都没截到时文件为空
      */
     suspend fun captureScroll(
         maxFrames: Int = MAX_SCROLL_FRAMES,
-    ): List<File> {
+    ): CaptureBatch {
         val saved = ArrayList<File>(maxFrames)
         // 同一批次共用一个时间戳，图库据此把这次连续截图归为一组。
         val groupId = System.currentTimeMillis()
@@ -105,7 +117,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
             if (!swipeUp(segmentHeightPx = stepPx, region = region)) break
             delay(SWIPE_SETTLE_MS)
         }
-        return saved
+        return CaptureBatch(batchId = groupId.toString(), files = saved)
     }
 
     /**
@@ -242,7 +254,10 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         val dir = screenshotDirectory(this).apply { mkdirs() }
         val file = File(dir, ScreenshotGrouping.fileName(groupId, index))
         FileOutputStream(file).use { output ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
+            // **无损 PNG**：截图最终要交给外部 AI / OCR，JPEG 的有损压缩会让模型把整行切丢
+            // （实测同一张图 JPEG q92 上传 10 次有 7–8 次丢行，PNG 为 0）。代价是体积约 2.5 倍，
+            // 截图目录本身有清理入口，值得。
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
         }
         file
     }.getOrNull()
@@ -290,10 +305,7 @@ class ScreenshotAccessibilityService : AccessibilityService() {
 
         const val DIRECTORY_NAME = "screenshots"
 
-        /** JPEG 质量：截图交给 OCR/看图，90 足够且体积约为 PNG 的 1/10。 */
-        private const val JPEG_QUALITY = 90
-
-        /** 滚动截屏最多截几屏（超过云端一次 9 图上限时由用户分批识别）。 */
+        /** 滚动截屏最多截几屏（一批最多 12 张，超过时由用户分批分享）。 */
         const val MAX_SCROLL_FRAMES = 12
 
         /** 步长上下限（占列表区/屏幕高度的比例）。 */
