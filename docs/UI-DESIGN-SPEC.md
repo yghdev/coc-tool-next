@@ -246,7 +246,7 @@ Android 不是 Web 管理后台的缩小版。
 
 4. **固定尺寸的坑**：`height(x.dp)` 会裁掉放大后的文字（步骤条 `chipHeight` 等），新组件一律 `heightIn(min=…)`；确实需要固定高度的，必须说明大字号下的裁切理由。
 
-回归方式：`adb shell settings put system font_scale 2.0` 真机/模拟器扫一遍战报、统计、导入、成员、设置（见 `docs/screenshots/fix-font200-*.png`）。
+回归方式：`adb shell settings put system font_scale 2.0` 真机/模拟器扫一遍战报、统计、导入、成员、设置（见 `(screenshot removed)`）。
 
 **字距（tracking）随字号变化**：大字号必须收紧（`display` -0.6sp、`headlineLarge` -0.4sp、`headlineMedium` -0.3sp、`titleLarge` -0.16sp），小字号微开（`bodySmall` / `label` +0.1～0.2sp）；正文保持 0。中文字形对字距不敏感，但数字与英文（对手名、联赛、百分比）会明显受益。字距只在 `Type.kt` 定义，页面不得自写 `letterSpacing`。
 

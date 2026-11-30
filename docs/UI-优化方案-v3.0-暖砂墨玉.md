@@ -2,7 +2,7 @@
 
 **版本：** v3.0（2026-11-18），v3.1 精修（2026-11-18），v3.2 列表改版（2026-11-19），v3.3 细节精修（2026-11-19）
 **适用：** COC War Tool / 战簿 Android（Compose Material 3）
-**输入：** docs/research/mobile-ui/ 六份调研、当前工作树源码、docs/screenshots/audit-2026-11/current-*.png 实机截图
+**输入：** docs/research/mobile-ui/ 六份调研、当前工作树源码、(screenshot removed) 实机截图
 **定位：** 本文件是「设计修改计划」，也是后续设计规范整合（docs/UI-DESIGN-SPEC.md v3.3）的母文档。
 
 ---
@@ -397,7 +397,7 @@ v3.0 的方向不是再换一套模板，而是**把「信息密度高」变成�
 - **Token / 文案**：`Dimens.kt` 新增 `attackLabelWidth = 72.dp`、`attackPercentWidth = 48.dp`；`strings_stats.xml` 新增列头与「出刀/参战」等 4 条；`strings_eventdetail.xml` 列头改序号 / 昵称 / 职位并删旧 `eventdetail_column_stars`。
 - **测试**：`StatsContentTest` 总览断言改「01 / 02」，成员断言改 `contentDescription("出刀/参战：—")`。
 - **验证**：`:app:testDebugUnitTest` BUILD SUCCESSFUL（1334 tests / 1 skipped = Windows 已知的 FileProvider 平台差异）；`:app:assembleDebug` BUILD SUCCESSFUL，APK 38,132,715 B。
-- **实机验收（MuMu / Android 15 / 1080×1920@480dpi = 360dp）**：三页截图见 `docs/screenshots/audit-2026-11/v32-*.png`；`wm size 960x1920`（= 320dp）下四格 / 三格 / 两刀均完整显示，无横向溢出、无省略号截断。
+- **实机验收（MuMu / Android 15 / 1080×1920@480dpi = 360dp）**：三页截图见 `(screenshot removed)`；`wm size 960x1920`（= 320dp）下四格 / 三格 / 两刀均完整显示，无横向溢出、无省略号截断。
 
 ## 9. 风险与取舍
 
