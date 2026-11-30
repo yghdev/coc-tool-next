@@ -117,7 +117,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 - 「获取模型」成功发现 `deepseek-flash`；
 - 7 张 war-2 滚动截图 → 自动裁剪/压缩 → 云端识别 → **35 行** → CSV → 预览 → 保存成功（0261102，35 人）；测试后已删除该战报；
 - 错误路径：选到非战报图时提示「rows 为空：没有识别到任何成员」，不产生半份数据；
-- 截图：`docs/screenshots/m4-cloud-settings.png`、`m4-cloud-models.png`、`m4-cloud-preview.png`。
+- 截图：`（截图已移除）`、`m4-cloud-models.png`、`m4-cloud-preview.png`。
 
 ### 3.3 真实 API 评测（详见 `docs/M4-DeepSeek-官方API-评测.md`）
 
@@ -135,7 +135,7 @@ feature/imports/cloud/  截图管线（picker/裁剪/压缩/构建 CSV→原导�
 3. **OpenAI/Anthropic 真机未验证**：当前真机只配置了 DeepSeek（OpenAI 兼容 Chat）；Responses/Anthropic 由 fake transport 单测覆盖，需用户提供对应 Key 后再做真机冒烟。
 4. **`/models` 能力不统一**：部分中转不实现或返回空；已做 fallback + 手动模型/强度覆盖，能力声明并非永远准确（DeepSeek 声明不含 `none` 但实际支持）。
 5. **自动裁剪是启发式**：只在横屏 COC 截图上工作，竖屏/异常自动回退整图；没有手动调框。
-6. **花名册云通道已接入批量更新并经真机验证**（2026-11-05，vivo V2270A / Android 15）：9 张花名册截图 → 云端识别 → 50 行 CSV（含「小样，我就这样」引号名字、3 条重名 warning）→ 自动预览差异（新增 13 / 职位变更 7 / 移出 2 / 无变化 26）→「应用新名单」成功。截图见 `docs/screenshots/m4-roster-cloud.png`。
+6. **花名册云通道已接入批量更新并经真机验证**（2026-11-05，vivo V2270A / Android 15）：9 张花名册截图 → 云端识别 → 50 行 CSV（含「小样，我就这样」引号名字、3 条重名 warning）→ 自动预览差异（新增 13 / 职位变更 7 / 移出 2 / 无变化 26）→「应用新名单」成功。截图见 `（截图已移除）`。
 7. **隐私与费用**：截图上传给供应商；Key/费用由用户负责；Key 已出现在开发对话中，已提醒轮换。
 8. **提示词完全自由编辑的风险**：关闭固定 JSON 契约或改坏格式会导致解析失败；UI 已有提示，最终以解析错误展示。
 9. **APK 体积**：新增 INTERNET 与云端依赖后 debug 约 36.5MB；云模型不随包，体积主要由现有 Compose/依赖构成。

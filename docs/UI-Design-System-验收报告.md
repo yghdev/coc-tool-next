@@ -130,7 +130,7 @@ Display 32 Bold / Headline Large 26 SemiBold / Headline Medium 22 SemiBold / Tit
 
 - 33 个 `@Preview` 全部编译通过，覆盖每个组件的浅色 + 深色，并包含禁用/加载/空/错误/破坏性等边界状态。
 - Gallery Preview：浅/深 411dp + 320/411/800dp 三宽度；组件在窄屏不横向溢出（内容纵向滚动），大屏不被强制拉伸。
-- 真机画廊（debug-only，vivo V2270A / Android 15）：浅色、深色、下半部分（Loading/Empty/Error）、ConfirmDialog 四张截图：`docs/screenshots/ui-ds-gallery-light.png`、`ui-ds-gallery-dark.png`、`ui-ds-gallery-dark-lower.png`、`ui-ds-confirm-dialog.png`；另外 `ui-ds-existing-home.png` 验证既有首页自动继承新主题。
+- 真机画廊（debug-only，vivo V2270A / Android 15）：浅色、深色、下半部分（Loading/Empty/Error）、ConfirmDialog 四张截图：`（截图已移除）`、`ui-ds-gallery-dark.png`、`ui-ds-gallery-dark-lower.png`、`ui-ds-confirm-dialog.png`；另外 `ui-ds-existing-home.png` 验证既有首页自动继承新主题。
 - Robolectric 自动化：在 320/411/800dp 三种宽度下真实渲染组件并断言关键文案/语义，浅色+深色各跑一遍。
 
 ---

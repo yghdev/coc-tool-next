@@ -16,23 +16,23 @@
 
 版本内容与校验方式见 [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md)。
 
-## 运行截图（v0.10.2 历史截图 · v0.11.0 视觉已升级）
+## 界面一览
 
-以下截图取自 **v0.10.2 签名 release 包**（R8 压缩后的 `app-release.apk`），用于功能参考；v0.11.0 已升级为「暖砂·墨玉」视觉，最新界面截图见 [v0.11.0 发行说明](docs/发行说明-v0.11.0.md)。
+五个一级页面：**战报**（按类型与月份筛选、赛季入口）、**统计**（总览 / 成员数据 / 预警三视图）、**导入**（粘贴 CSV 或截图识别）、**成员**（花名册与成员详情）、**设置**（数据与安全、截图工具、使用说明）。
 
-| 首页 | 战报列表（联赛筛选 / 赛季入口） | 统计总览 | 联赛赛季 |
-|---|---|---|---|
-| ![首页](docs/screenshots/v0102-home.png) | ![战报列表](docs/screenshots/v0102-wars-league.png) | ![统计总览](docs/screenshots/v0102-stats-overview.png) | ![联赛赛季](docs/screenshots/v0102-season.png) |
+以下截图取自 debug 构建的**示例数据**（20 名虚构成员、8 场虚构战报，名字与数字全为模拟值）：
 
-| 详情 · 成员表 | 花名册 | 成员身份 | 重复导入提示 |
-|---|---|---|---|
-| ![详情成员表](docs/screenshots/v0102-detail-members.png) | ![花名册](docs/screenshots/v0102-roster.png) | ![成员身份](docs/screenshots/v0102-identity.png) | ![重复导入提示](docs/screenshots/v0102-import-duplicate.png) |
+| 战报 | 统计 | 成员 |
+|---|---|---|
+| ![战报](docs/media/01-wars.png) | ![统计](docs/media/02-stats.png) | ![成员](docs/media/03-members.png) |
 
-| 首页（深色） | 统计总览（深色） |
-|---|---|
-| ![首页深色](docs/screenshots/v0102-home-dark.png) | ![统计总览深色](docs/screenshots/v0102-stats-overview-dark.png) |
+| 战报详情 | 导入 | 设置（深色） |
+|---|---|---|
+| ![详情](docs/media/04-detail.png) | ![导入](docs/media/05-import.png) | ![设置深色](docs/media/06-settings-dark.png) |
 
-阶段一的真机证据（vivo V2270A / Android 15：安装、首页渲染、浅色/深色/跟随系统切换、强杀后主题持久化）见[阶段一开发报告](docs/阶段一-开发报告.md)。
+视觉为 v3.0–v3.3「暖砂 · 墨玉」：暖砂底 `#F4F3EE` + 纯白内容面 + 墨玉主操作 `#0E6B5B`，深浅色两套 Token；底栏 5 槽，中心是导入动作。320dp 小屏与 1.3 倍字号均已回归。
+
+> 想看真实界面：装 debug 包后在「设置 → 调试」点「写入示例数据」，即可得到一套**全为模拟值**的成员与战报，再逐页浏览。
 
 ## UI 设计系统（Compose · 2026-11 建立）
 
@@ -44,11 +44,7 @@
 - **反馈**：胶囊控件按压缩放 + 形状内按下底；页面转场 280ms、一级 tab 近瞬时；浅色 / 深色 / 320dp 均验证
 - **测试**：组件 / 交互 / 多宽度 Robolectric 测试 + WCAG 对比度断言；`DesignTokenGuardTest` 扫描 feature 层
 
-| 组件画廊（浅色） | 组件画廊（深色） |
-|---|---|
-| ![组件画廊浅色](docs/screenshots/v0102-ds-gallery-light.png) | ![组件画廊深色](docs/screenshots/v0102-ds-gallery-dark.png) |
-
-> 画廊是 debug-only 自检入口（`DesignSystemGalleryActivity`，不进入 release）；上图按 v0.10.2 代码于 2026-11-13 重新采集，v2.0 换向当次的历史验收截图仍保留在 [Design System 验收报告](docs/UI-Design-System-验收报告.md)。
+> 组件画廊是 debug-only 自检入口（`DesignSystemGalleryActivity`，不进入 release）：装 debug 包后可逐组件查看浅 / 深两套形态。
 
 后续所有业务页面必须基于该设计系统开发，详见 [UI Design System 验收报告](docs/UI-Design-System-验收报告.md)。真机自检入口（仅 debug）：`DesignSystemGalleryActivity`。
 
@@ -243,4 +239,14 @@ scripts/gradlew.sh :app:assembleRelease
 
 ## 版本
 
-`0.11.0`（UI v3.3 暖砂·墨玉；截图在线识别恢复；截屏通知回程；成员详情二级页；schema v3）—— 安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
+`0.12.0-beta.1`（首个公开发行版 · 预览标记）：成员同名与回归绑定、花名册截图识别、上传行溯源长图、截图保留期清理，schema v6。安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
+
+## 许可
+
+[MIT](LICENSE) © 2026 flechazo。可自由使用、修改、分发与商用，保留版权声明即可。
+
+## 参与
+
+- 构建与测试：`pwsh -NoProfile -File scripts/gradlew.ps1 :app:testDebugUnitTest`（Windows）或 `scripts/gradlew.sh :app:testDebugUnitTest`（Linux / WSL）；
+- 动手前先读 [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) 与 [PRD](docs/PRD-COC-战报工具-Android重写.md)，硬性红线在第 7 节；
+- 截图与测试素材请使用 debug 构建的「示例数据」（全为模拟值），不要提交真实部落数据。

@@ -374,7 +374,7 @@ v3.0 的方向不是再换一套模板，而是**把「信息密度高」变成�
 - **组件**：新增 `PressScale.kt`；PrimaryButton / SecondaryButton 加按压缩放，SecondaryButton 改 tonal；ChoiceChip / SegmentedModeSwitcher 改轻量视觉；AppTopBar 标题 22sp + AppTopBarAction（48dp 触控 / 20dp 图标，ImageVector + Painter 双入口）；AppBottomBar 加玉色选中 pill；SectionCard / SectionDivider 改用可见 border；SectionHeader 降为 labelLarge 次要色；EmptyState 支持第二个出路；LoadingState 页面级 32dp 墨玉指示。
 - **页面**：战报列表行/赛季行中性化，空态/加载态统一；统计三段轻量切换，统计指标主次修正；成员默认「成员」chip 隐藏，头像 28dp、chevron 18dp、职位 chip 48dp 触控；设置行 28dp 图标 / titleSmall / 分组 24dp / 备份按钮右对齐；导入页次按钮 tonal、主按钮唯一；保留 PRD v3.5 的「在线识别」入口与 Key 配置。
 - **验证**：`./gradlew :app:testDebugUnitTest --offline --console=plain` BUILD SUCCESSFUL（含 DesignTokenTest / DesignTokenGuardTest）；`./gradlew :app:assembleDebug --offline --console=plain` BUILD SUCCESSFUL；APK 已安装到 emulator-5554 并截图。
-- **截图**：`docs/screenshots/audit-2026-11/v3-wars-final.png`、`v3-stats-content.png`、`v3-roster-content.png`、`v3-settings-final.png`、`v3-import-final.png`；深色见 `v3-settings-dark.png`、`v3-stats-dark.png`。
+- **截图**：`（截图已移除）`、`v3-stats-content.png`、`v3-roster-content.png`、`v3-settings-final.png`、`v3-import-final.png`；深色见 `v3-settings-dark.png`、`v3-stats-dark.png`。
 - **已知环境事实**：模拟器冷启动首帧约 24–34s（logcat Displayed +24s~+34s），不是应用 UI 回归；设置页首屏最后一张卡需滚动才能完整看到。
 - **未逐页迁移**：详情、赛季、身份、备份冲突等二级页沿用同一套 token/组件，自动获得底色、按钮、边框、字号的改善；未做逐页个性化重排。
 
@@ -386,7 +386,7 @@ v3.0 的方向不是再换一套模板，而是**把「信息密度高」变成�
 - **详情页**：EventDetailBody 顺序改为 header → stats → 条件 pending → empty-attackers → members → export。
 - **测试**：DesignTokenTest 新增浅/深 `onSecondary/secondary` WCAG AA 断言。
 - **验证**：`:app:compileDebugKotlin :app:testDebugUnitTest` BUILD SUCCESSFUL（54 tasks，DesignTokenTest / DesignTokenGuardTest 全绿）；`:app:assembleDebug` BUILD SUCCESSFUL，APK 38,130,443 bytes；已安装 MuMu（Android 15 / 720×1280@320dpi）实机目视检查。
-- **截图**：`docs/screenshots/audit-2026-11/mumu-v31-wars.png`（浅色战报首屏）、`mumu-v31-settings.png` / `mumu-v31-settings-bottom.png`（浅色设置）、`mumu-v31-detail.png` / `mumu-v31-detail-2.png`（详情与空刀公示）、`mumu-v31-settings-dark-top.png` / `mumu-v31-settings-dark2.png`（深色设置）。
+- **截图**：`（截图已移除）`（浅色战报首屏）、`mumu-v31-settings.png` / `mumu-v31-settings-bottom.png`（浅色设置）、`mumu-v31-detail.png` / `mumu-v31-detail-2.png`（详情与空刀公示）、`mumu-v31-settings-dark-top.png` / `mumu-v31-settings-dark2.png`（深色设置）。
 
 ### 10.2 v3.2 列表改版记录（2026-11-19）
 

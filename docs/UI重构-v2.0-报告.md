@@ -142,7 +142,7 @@
 | 场景 | 结果 | 证据 |
 | --- | --- | --- |
 | 首页 / 战报列表 / 详情 / 统计 / 设置 · 浅色 | ✅ | `docs/screenshots/ui-v2-{home,list,detail,stats,settings}-light.png` |
-| 设置 · 深色 | ✅ | `docs/screenshots/ui-v2-settings-dark.png` |
+| 设置 · 深色 | ✅ | `（截图已移除）` |
 | 320dp 宽（`wm size 640x1280`） | ✅ 首页与列表均无横向溢出，5 槽导航完整 | 已实测 |
 | 导入四步（真实 CSV） | ✅ 步骤条、预览、固定动作区均正常，成功导入 11 人 | 已实测 |
 
