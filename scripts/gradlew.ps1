@@ -39,10 +39,14 @@ if (-not (Test-Path -LiteralPath $gradlewBat -PathType Leaf)) {
 }
 Set-Location -LiteralPath $repoRoot
 
-# ---------- 2) 固定工具链：环境变量优先，未设置时用本机固定路径 ----------
-if (-not $env:JAVA_HOME) { $env:JAVA_HOME = 'D:\stady\JAVA\jdk-21' }
-if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = 'E:\Android\Sdk' }
-if (-not $env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME }
+# ---------- 2) 工具链：完全由调用者的环境变量决定 ----------
+# 需要固定 JDK / SDK 时，请自行导出 JAVA_HOME / ANDROID_HOME；
+# 脚本不写死任何个人机器路径，保证换机器与 CI 行为一致。
+if ($env:ANDROID_HOME -and -not $env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME }
+if (-not $env:JAVA_HOME) {
+    Write-Host "错误：未设置 JAVA_HOME。请指向 JDK 21（例如 setx JAVA_HOME \"C:\\Program Files\\Java\\jdk-21\"）。" -ForegroundColor Red
+    exit 1
+}
 
 $javaHome = $env:JAVA_HOME.Trim().TrimEnd('\', '/')
 $javaBin = Join-Path $javaHome 'bin'

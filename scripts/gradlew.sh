@@ -10,8 +10,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-DEFAULT_JAVA_HOME=/home/flechazo/projects/coc-tool/.toolchain/jdk-21
-DEFAULT_ANDROID_HOME=/home/flechazo/projects/coc-tool/.toolchain/android-sdk
+# 可选的本机工具链位置：默认不设置，完全沿用调用者的 JAVA_HOME / ANDROID_HOME。
+# 需要固定版本时，在本地环境导出这两个变量即可（不要写死个人路径）。
+DEFAULT_JAVA_HOME="${COC_JAVA_HOME:-}"
+DEFAULT_ANDROID_HOME="${COC_ANDROID_HOME:-}"
 
 # 默认工具链仅在目录存在时采用，避免把失效的 WSL 路径强加给调用者
 if [ -z "${JAVA_HOME:-}" ] && [ -d "$DEFAULT_JAVA_HOME" ]; then
