@@ -31,3 +31,6 @@ __pycache__/
 # 临时构建日志
 /buildtmp*.log
 *.log
+
+# 发版产物（APK 走 Releases，不入库）
+/release-assets/
