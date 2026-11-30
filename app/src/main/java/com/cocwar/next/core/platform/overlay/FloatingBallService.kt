@@ -1,10 +1,6 @@
 package com.cocwar.next.core.platform.overlay
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -16,17 +12,26 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.cocwar.next.R
 import com.cocwar.next.core.platform.AndroidGameLauncher
 import com.cocwar.next.core.platform.capture.CaptureBatch
 import com.cocwar.next.core.platform.capture.CaptureNotification
+import com.cocwar.next.core.platform.capture.ScreenshotClassifier
+import com.cocwar.next.core.platform.capture.ScreenshotClassification
 import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
+import com.cocwar.next.domain.capture.ScreenshotKind
+import com.cocwar.next.domain.repository.ScreenshotBatchInfo
+import com.cocwar.next.domain.repository.ScreenshotIndexRepository
+import dagger.hilt.android.EntryPointAccessors
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * 悬浮球（PRD FR-11.1 的 Spike 实现）。
@@ -51,6 +56,7 @@ class FloatingBallService : Service() {
     private var dragging = false
     private var longPressSent = false
     private var hudView: View? = null
+    private var menuView: View? = null
     private val scope = kotlinx.coroutines.CoroutineScope(
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main,
     )
@@ -62,7 +68,7 @@ class FloatingBallService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        startForeground(NOTIFICATION_ID, FloatingBallNotifications.build(this))
         windowManager = getSystemService(WindowManager::class.java)
         addBall()
     }
@@ -76,6 +82,8 @@ class FloatingBallService : Service() {
         ball = null
         hudView?.let { runCatching { windowManager.removeView(it) } }
         hudView = null
+        menuView?.let { runCatching { windowManager.removeView(it) } }
+        menuView = null
         mainHandler.removeCallbacksAndMessages(HUD_TOKEN)
         scrollJob?.cancel()
         scope.cancel()
@@ -87,7 +95,7 @@ class FloatingBallService : Service() {
         if (ball != null) return
         val size = (BALL_SIZE_DP * resources.displayMetrics.density).roundToInt()
         val view = FrameLayout(this).apply {
-            addView(buildBallContent(size), FrameLayout.LayoutParams(size, size))
+            addView(FloatingBallView(this@FloatingBallService, size), FrameLayout.LayoutParams(size, size))
         }
         params = WindowManager.LayoutParams(
             size,
@@ -106,23 +114,6 @@ class FloatingBallService : Service() {
         runCatching {
             windowManager.addView(view, params)
             ball = view
-        }
-    }
-
-    private fun buildBallContent(size: Int): TextView {
-        val density = resources.displayMetrics.density
-        return TextView(this).apply {
-            text = getString(R.string.floating_ball_label)
-            setTextColor(Color.WHITE)
-            textSize = 16f
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(OVERLAY_COLOR)
-                setStroke((density).roundToInt(), Color.argb(90, 255, 255, 255))
-            }
-            // 无障碍：读屏只播报用途，不播报「战」字。
-            contentDescription = getString(R.string.floating_ball_description)
         }
     }
 
@@ -156,7 +147,7 @@ class FloatingBallService : Service() {
                     snapToEdge(view)
                 } else if (System.currentTimeMillis() - downAt >= LONG_PRESS_MS) {
                     longPressSent = true
-                    captureScroll()
+                    openCaptureMenu()
                 } else {
                     startGame()
                 }
@@ -186,7 +177,7 @@ class FloatingBallService : Service() {
      * 会在当前屏幕上连续截多帧并**分张保存**（不拼长图）；不能滚动的页面只会得到 1 帧，
      * 行为上等价于单张截图，不需要额外的「单张/滚动」开关。存完发一次完成通知（FR-11.7）。
      */
-    private fun captureScroll() {
+    private fun captureScroll(forcedKind: ScreenshotKind? = null) {
         val service = ScreenshotAccessibilityService.instance
         if (service == null) {
             showHud(getString(R.string.capture_service_disabled))
@@ -205,8 +196,24 @@ class FloatingBallService : Service() {
                 showHud(getString(R.string.capture_result_failed))
                 return@launch
             }
+            val classification = withContext(Dispatchers.IO) { classifyBatch(batch, forcedKind) }
+            val repository = EntryPointAccessors.fromApplication(applicationContext, com.cocwar.next.core.platform.PlatformEntryPoint::class.java).screenshotIndexRepository()
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    repository.upsert(
+                        ScreenshotBatchInfo(
+                            batchId = batch.batchId,
+                            kind = classification.kind,
+                            source = if (forcedKind == null) "AUTO" else "USER",
+                            confidence = classification.confidence,
+                            capturedAt = System.currentTimeMillis(),
+                            rosterUpdatedAt = null,
+                        ),
+                    )
+                }
+            }
             showHud(getString(R.string.capture_scroll_done, batch.files.size))
-            notifyCaptureDone(batch)
+            notifyCaptureDone(batch, classification.kind.name)
         }
     }
 
@@ -216,9 +223,9 @@ class FloatingBallService : Service() {
      * 没有通知权限时静默跳过——用户在游戏里看不到横幅，回到 App 后由「截图工具」页的
      * 兜底横幅接手。同一批次只提醒一次。
      */
-    private fun notifyCaptureDone(batch: CaptureBatch) {
+    private fun notifyCaptureDone(batch: CaptureBatch, kind: String = "UNKNOWN") {
         if (batch.batchId == lastNotifiedBatchId) return
-        if (CaptureNotification.notifyBatchReady(this, batch.batchId, batch.files.size)) {
+        if (CaptureNotification.notifyBatchReady(this, batch.batchId, batch.files.size, kind)) {
             lastNotifiedBatchId = batch.batchId
         }
     }
@@ -287,32 +294,94 @@ class FloatingBallService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification {
-        val manager = getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    getString(R.string.floating_ball_channel_name),
-                    NotificationManager.IMPORTANCE_LOW,
-                ).apply { description = getString(R.string.floating_ball_channel_description) },
-            )
+    private fun classifyBatch(batch: CaptureBatch, forcedKind: ScreenshotKind?): ScreenshotClassification {
+        if (forcedKind != null) {
+            return ScreenshotClassification(forcedKind, com.cocwar.next.domain.capture.ScreenshotKindDecision.decide(0, 0), 1f)
         }
-        return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
-            .setContentTitle(getString(R.string.floating_ball_notification_title))
-            .setContentText(getString(R.string.floating_ball_notification_text))
-            .setOngoing(true)
-            .build()
+        val bitmaps = batch.files.take(3).mapNotNull { file ->
+            runCatching { android.graphics.BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
+        }
+        if (bitmaps.isEmpty()) return ScreenshotClassification(
+            ScreenshotKind.UNKNOWN,
+            com.cocwar.next.domain.capture.ScreenshotKindDecision.decide(0, 0),
+            0f,
+        )
+        return runCatching { ScreenshotClassifier.classifyBatch(bitmaps) }.getOrElse {
+            ScreenshotClassification(ScreenshotKind.UNKNOWN, com.cocwar.next.domain.capture.ScreenshotKindDecision.decide(0, 0), 0f)
+        }.also { bitmaps.forEach { bitmap -> bitmap.recycle() } }
+    }
+
+    private fun openCaptureMenu() {
+        if (!Settings.canDrawOverlays(this)) return
+        dismissMenu()
+        val density = resources.displayMetrics.density
+        val menuWidth = (MENU_WIDTH_DP * density).roundToInt()
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((MENU_PADDING_DP * density).roundToInt(), (MENU_PADDING_DP * density).roundToInt(), (MENU_PADDING_DP * density).roundToInt(), (MENU_PADDING_DP * density).roundToInt())
+            background = GradientDrawable().apply {
+                cornerRadius = MENU_RADIUS_DP * density
+                setColor(0xF21F2A25.toInt())
+                setStroke(density.roundToInt(), 0x33FFFFFF)
+            }
+        }
+        container.addView(TextView(this).apply {
+            text = getString(R.string.floating_menu_title)
+            setTextColor(0xCCFFFFFF.toInt())
+            textSize = 12f
+            setPadding(0, 0, 0, (6 * density).roundToInt())
+        })
+        fun addAction(label: String, kind: ScreenshotKind) {
+            container.addView(TextView(this).apply {
+                text = label
+                setTextColor(Color.WHITE)
+                textSize = 15f
+                setPadding((8 * density).roundToInt(), (10 * density).roundToInt(), (8 * density).roundToInt(), (10 * density).roundToInt())
+                isClickable = true
+                setOnClickListener {
+                    dismissMenu()
+                    captureScroll(kind)
+                }
+            })
+        }
+        addAction(getString(R.string.floating_menu_war), ScreenshotKind.WAR)
+        addAction(getString(R.string.floating_menu_roster), ScreenshotKind.ROSTER)
+        val menuParams = WindowManager.LayoutParams(
+            menuWidth,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            val maxX = (resources.displayMetrics.widthPixels - menuWidth).coerceAtLeast(0)
+            x = (params.x - menuWidth - (MARGIN_DP * density).roundToInt()).coerceIn(0, maxX)
+            y = params.y.coerceAtLeast(0)
+        }
+        runCatching {
+            windowManager.addView(container, menuParams)
+            menuView = container
+            mainHandler.postAtTime({ dismissMenu() }, MENU_TOKEN, android.os.SystemClock.uptimeMillis() + MENU_TIMEOUT_MS)
+        }
+    }
+
+    private fun dismissMenu() {
+        mainHandler.removeCallbacksAndMessages(MENU_TOKEN)
+        menuView?.let { runCatching { windowManager.removeView(it) } }
+        menuView = null
     }
 
     private companion object {
-        const val CHANNEL_ID = "floating_ball"
         const val NOTIFICATION_ID = 1001
         const val BALL_SIZE_DP = 52
         const val MARGIN_DP = 8
         const val TOUCH_SLOP_PX = 12f
         const val LONG_PRESS_MS = 500L
+        const val MENU_WIDTH_DP = 156
+        const val MENU_PADDING_DP = 10
+        const val MENU_RADIUS_DP = 12f
+        const val MENU_TIMEOUT_MS = 5000L
+        const val MENU_TOKEN = "capture_menu"
 
         /** 与应用主色一致（`Color.kt` 的 Primary #315C49）。 */
         const val OVERLAY_COLOR = 0xFF315C49.toInt()

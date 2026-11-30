@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 sealed interface RecognitionUi {
 
     /** [done] 已完成 OCR 的帧数（含兜底重识别帧），[total] 帧总数。 */
-    data class Running(val done: Int, val total: Int) : RecognitionUi
+    data class Running(val done: Int, val total: Int, val resumed: Boolean = false) : RecognitionUi
 
     /** 失败就地展示；识别不产生任何数据。 */
     data class Failure(val reason: RecognitionFailure) : RecognitionUi
@@ -74,13 +74,13 @@ class ImportRecognitionController @Inject constructor(
     private var job: Job? = null
 
     /** 开始识别整批截图；已在识别中时忽略重复点击。 */
-    fun start(fileNames: List<String>) {
+    fun start(fileNames: List<String>, batchId: String? = null) {
         if (job?.isActive == true) return
         if (fileNames.isEmpty()) {
             _state.value = RecognitionUi.Failure(RecognitionFailure.NoFrames)
             return
         }
-        job = scope.launch { run(fileNames) }
+        job = scope.launch { run(fileNames, batchId) }
     }
 
     /** 清掉失败提示（回到空闲）。 */
@@ -88,8 +88,23 @@ class ImportRecognitionController @Inject constructor(
         if (job?.isActive != true) _state.value = null
     }
 
-    private suspend fun run(fileNames: List<String>) {
-        _state.value = RecognitionUi.Running(0, fileNames.size)
+    /**
+     * 用户主动中止识别（返回 / 切页 / 点「停止」）。
+     *
+     * 取消协程只是第一步：底层 HTTP 是阻塞读，真正的止损点是循环里的
+     * `ensureActive()`（见 ocr-kit 的回调）与 `OcrTransport` 的超时设置，
+     * 因此这里同时把状态收回空闲，避免界面停在「识别中」再也没法重开。
+     */
+    fun cancel() {
+        job?.cancel()
+        job = null
+        _state.value = null
+    }
+
+    /** @param batchId 来源截图批次；识别成功时据此生成上传行溯源图（PRD FR-7.7）。 */
+    private suspend fun run(fileNames: List<String>, batchId: String?) {
+        val resumed = engine.hasCheckpoint()
+        _state.value = RecognitionUi.Running(0, 0, resumed)
         val roster = runCatching {
             rosterRepository.observeRoster().first().map { it.member.canonicalName }
         }.getOrDefault(emptyList())
@@ -110,11 +125,13 @@ class ImportRecognitionController @Inject constructor(
         val outcome = engine.recognizeWar(
             frames = frames,
             roster = roster,
-            onProgress = { done, total -> _state.value = RecognitionUi.Running(done, total) },
+            onProgress = { done, total -> _state.value = RecognitionUi.Running(done, total, resumed) },
+            batchId = batchId,
         )
         bitmaps.forEach { it.recycle() }
         when (outcome) {
             is OcrOutcome.Success -> {
+                engine.clearCheckpoint()
                 _state.value = null
                 onFinished(RecognitionOutcome.Success(buildWarCsv(outcome.result)))
             }

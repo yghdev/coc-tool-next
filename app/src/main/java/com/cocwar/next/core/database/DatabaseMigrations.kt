@@ -79,7 +79,87 @@ object DatabaseMigrations {
     }
 
     /** 按 `startVersion` 升序登记的全部迁移。 */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * v3 → v4（花名册截图分类）：新增截图批次索引表。
+     *
+     * 只做 CREATE TABLE，不触碰既有五张业务表与 member_operations；
+     * 旧截图没有索引行，读取时按「未分类」处理。
+     */
+    val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `screenshot_batches` (" +
+                    "`batch_id` TEXT NOT NULL, " +
+                    "`kind` TEXT NOT NULL, " +
+                    "`source` TEXT NOT NULL, " +
+                    "`confidence` REAL, " +
+                    "`captured_at` INTEGER NOT NULL, " +
+                    "`roster_updated_at` INTEGER, " +
+                    "PRIMARY KEY(`batch_id`))",
+            )
+        }
+    }
+
+    /**
+     * v4 → v5（同名成员）：
+     * - 删除 `members.canonical_name` 的 UNIQUE 索引，改为普通索引；
+     * - 删除 `war_members(event_id, player_name)` 的 UNIQUE 索引，展示名允许同名。
+     *
+     * 不重建表、不改写任何历史名字；旧数据中的「余味1」原样保留。
+     */
+    val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP INDEX IF EXISTS `index_members_canonical_name`")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_members_canonical_name` " +
+                    "ON `members` (`canonical_name`)",
+            )
+            db.execSQL("DROP INDEX IF EXISTS `index_war_members_event_id_player_name`")
+        }
+    }
+
+    /**
+     * v5 → v6（上传行溯源图，PRD FR-7.7）：
+     * - 新增 `recognition_traces` 表 + 两个索引（batch_id 唯一、event_id 普通）。
+     *
+     * 只做 CREATE TABLE / CREATE INDEX，不触碰既有七张表与任何历史数据；
+     * 升级后旧的识别批次没有溯源图，查看入口按「无溯源图」处理，不报错。
+     */
+    val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `recognition_traces` (" +
+                    "`trace_id` TEXT NOT NULL, " +
+                    "`batch_id` TEXT, " +
+                    "`kind` TEXT NOT NULL, " +
+                    "`file_name` TEXT NOT NULL, " +
+                    "`row_count` INTEGER NOT NULL, " +
+                    "`width` INTEGER NOT NULL, " +
+                    "`height` INTEGER NOT NULL, " +
+                    "`bytes` INTEGER NOT NULL, " +
+                    "`created_at` INTEGER NOT NULL, " +
+                    "`event_id` TEXT, " +
+                    "PRIMARY KEY(`trace_id`))",
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_recognition_traces_batch_id` " +
+                    "ON `recognition_traces` (`batch_id`)",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_recognition_traces_event_id` " +
+                    "ON `recognition_traces` (`event_id`)",
+            )
+        }
+    }
+
+    /** 按 `startVersion` 升序登记的全部迁移。 */
+    val ALL: Array<Migration> = arrayOf(
+        MIGRATION_1_2,
+        MIGRATION_2_3,
+        MIGRATION_3_4,
+        MIGRATION_4_5,
+        MIGRATION_5_6,
+    )
 
     /**
      * 计算 [fromVersion] → [toVersion] 需要的迁移链。

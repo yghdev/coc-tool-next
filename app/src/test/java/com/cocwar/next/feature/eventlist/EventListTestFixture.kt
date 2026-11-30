@@ -149,6 +149,12 @@ internal class FakeWarEventRepository(
         return details[eventId]
     }
 
+    /** 列表页成员数批量读：真实实现一次 GROUP BY，这里按 details 映射模拟。 */
+    override suspend fun getMemberCounts(eventIds: List<String>): Map<String, Int> {
+        calls += "getMemberCounts:${eventIds.size}"
+        return eventIds.mapNotNull { id -> details[id]?.let { id to it.members.size } }.toMap()
+    }
+
     override suspend fun restoreEvent(detail: WarEventDetail) {
         calls += "restoreEvent:${detail.event.id}"
         restoreError?.let { throw it }

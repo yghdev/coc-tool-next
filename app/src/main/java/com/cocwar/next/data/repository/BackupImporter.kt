@@ -2,6 +2,7 @@ package com.cocwar.next.data.repository
 
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
+import com.cocwar.next.data.local.dao.RecognitionTraceDao
 import com.cocwar.next.data.local.dao.RosterDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
@@ -40,6 +41,7 @@ internal class BackupImporter(
     private val warMemberDao: WarMemberDao,
     private val attackDao: AttackDao,
     private val rosterDao: RosterDao,
+    private val traceDao: RecognitionTraceDao,
     private val clock: () -> Long,
 ) {
 
@@ -52,6 +54,8 @@ internal class BackupImporter(
         val now = clock()
         if (clearExisting) {
             // PRD FR-8.2 / 8.8：先删 events（级联参战/进攻）再删 members（级联在册）。
+            // 溯源图没有外键（FR-7.7 有意不建），必须显式清空，否则旧图会挂到同 key 的新战报上。
+            traceDao.all().forEach { traceDao.deleteById(it.traceId) }
             warEventDao.deleteAll()
             memberDao.deleteAll()
         }
@@ -115,6 +119,8 @@ internal class BackupImporter(
                         // PRD FR-8.2：业务字段全等 ⇒ 跳过（幂等的根基）；不解析身份、不写任何数据。
                         skippedSameEvents++
                     } else if (row.eventKey in adoptBackupEventKeys) {
+                        // 采用备份替换本机场次：连它的溯源行一起删，避免孤儿行挂到重建后的同 id 战报。
+                        traceDao.deleteByEvent(match.local.id)
                         warEventDao.deleteById(match.local.id)
                         insertEvent(
                             eventId = match.local.id,
@@ -279,7 +285,8 @@ internal class BackupImporter(
                 }
             }
 
-            val canonicalName = uniqueName(preferredName)
+            // 同名允许：备份里的名字原样恢复，不再自动加 1/2 后缀。
+            val canonicalName = preferredName
             val newKey = key?.takeIf { it !in usedKeys } ?: UUID.randomUUID().toString()
             val newId = memberDao.insert(
                 MemberEntity(key = newKey, canonicalName = canonicalName, createdAt = now),
@@ -291,16 +298,6 @@ internal class BackupImporter(
             if (key == null) aliasNameToId[preferredName] = newId
             createdCount++
             return newId
-        }
-
-        /** PRD 4.6.1：同场编号算法同样用于保证 canonicalName 全局唯一（跳过已存在名字）。 */
-        private fun uniqueName(preferredName: String): String {
-            if (!nameCounts.containsKey(preferredName)) return preferredName
-            var suffix = 1
-            while (nameCounts.containsKey(preferredName + suffix)) {
-                suffix++
-            }
-            return preferredName + suffix
         }
     }
 

@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 参战记录编辑测试（PRD FR-3.3 本场改名 / FR-1.10 身份纠正 / RL-2）。
@@ -36,6 +37,11 @@ class WarMemberEditTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
     }
 

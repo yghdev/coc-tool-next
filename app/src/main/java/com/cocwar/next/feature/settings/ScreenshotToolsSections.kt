@@ -31,6 +31,7 @@ import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
+import com.cocwar.next.domain.capture.ScreenshotKind
 import com.cocwar.next.domain.capture.ScreenshotToolItem
 
 /**
@@ -121,8 +122,10 @@ private fun CaptureHintBanner(text: String) {
 @Composable
 internal fun CaptureNotificationFallbackCard(
     latestBatch: ScreenshotGroup?,
+    latestBatchKind: ScreenshotKind?,
     requestDenied: Boolean,
     onOpenImport: (batchId: String?) -> Unit,
+    onOpenRoster: (batchId: String?) -> Unit,
     onRequestPermission: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
@@ -159,10 +162,12 @@ internal fun CaptureNotificationFallbackCard(
                     )
                     PrimaryButton(
                         text = stringResource(
-                            R.string.capture_notify_blocked_import,
+                            if (latestBatchKind == ScreenshotKind.ROSTER) R.string.capture_notify_blocked_roster else R.string.capture_notify_blocked_import,
                             batch.entries.size,
                         ),
-                        onClick = { onOpenImport(batch.groupId) },
+                        onClick = {
+                            if (latestBatchKind == ScreenshotKind.ROSTER) onOpenRoster(batch.groupId) else onOpenImport(batch.groupId)
+                        },
                         fillMaxWidth = true,
                         modifier = Modifier.weight(1f),
                         tone = PrimaryButtonTone.Tonal,

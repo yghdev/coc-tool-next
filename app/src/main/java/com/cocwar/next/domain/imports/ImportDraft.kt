@@ -148,8 +148,11 @@ data class MemberCandidateProfile(
 
 /** 三档闸门（PRD FR-1.5：阈值是产品行为，不得擅自调整）。 */
 enum class IdentityMatchGate {
-    /** 原始名与某个 canonicalName 完全相等且唯一：高置信自动关联（confirmed）。 */
+    /** 原始名与某个 canonicalName 完全相等且唯一且在册：高置信自动关联（confirmed）。 */
     EXACT_UNIQUE,
+
+    /** 精确/模糊命中一个已离队身份：疑似旧成员回归（pending，必须用户确认）。 */
+    RETURN_SUSPECTED,
 
     /** 原始名命中多个同名身份：按出现顺序预选（pending，待确认）。 */
     EXACT_AMBIGUOUS,

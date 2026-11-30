@@ -29,5 +29,6 @@ includeBuild("ocr-kit") {
     dependencySubstitution {
         substitute(module("cococr:core")).using(project(":core"))
         substitute(module("cococr:android")).using(project(":android"))
+        substitute(module("cococr:roster")).using(project(":roster"))
     }
 }

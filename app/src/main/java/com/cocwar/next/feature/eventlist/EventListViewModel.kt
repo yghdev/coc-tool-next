@@ -2,6 +2,7 @@ package com.cocwar.next.feature.eventlist
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -21,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
@@ -84,11 +86,14 @@ class EventListViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            dataStore.data.collect { preferences ->
-                if (filterState.value == null) {
-                    filterState.value = parseFilter(preferences)
+            dataStore.data
+                // 偏好文件损坏时回落默认筛选，不能把异常抛进 viewModelScope 让进程崩溃。
+                .catch { emit(emptyPreferences()) }
+                .collect { preferences ->
+                    if (filterState.value == null) {
+                        filterState.value = parseFilter(preferences)
+                    }
                 }
-            }
         }
     }
 
@@ -111,6 +116,17 @@ class EventListViewModel @Inject constructor(
             buildContentState(filter, typedEvents, monthEvents, totalEventCount)
         }
     }
+        // Room 读失败（库损坏 / 迁移后约束不满足）必须落到错误态并允许重试，
+        // 否则 stateIn 的上游终止，页面会永远停在「加载中」。
+        .catch { throwable ->
+            emit(
+                EventListUiState(
+                    filter = filterState.value ?: defaultFilter(),
+                    isLoading = false,
+                    errorMessage = throwable.message ?: "读取战报失败",
+                ),
+            )
+        }
 
     /**
      * 页面状态：查询结果 + 一次性 UI 状态。
@@ -128,6 +144,16 @@ class EventListViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = EventListUiState(filter = defaultFilter(), isLoading = true),
         )
+    }
+
+    /**
+     * 错误态重试：把筛选流重新发一次，触发上游重新订阅 Room。
+     *
+     * 单纯「再 collect 一次」不会重建已被 catch 终止的上游，因此先写回当前筛选值。
+     */
+    fun retry() {
+        val current = filterState.value ?: return
+        filterState.value = current
     }
 
     /** 切换类型（部落战 / 联赛），结果持久化（PRD FR-2.2）。 */
@@ -231,13 +257,13 @@ class EventListViewModel @Inject constructor(
         totalEventCount: Int,
     ): EventListUiState {
         val orderedEvents = typedEvents.sortedByDescending(WarEvent::createdAt)
+        // 成员数不在 WarEvent 上：一次批量聚合拿全，读不到显示「—」。
+        // 不能逐场 getEventDetail（三表事务读 × N），那会让列表在 Room 每次变更时重跑 N 次事务。
+        val memberCounts = runCatching {
+            warEventRepository.getMemberCounts(orderedEvents.map(WarEvent::id))
+        }.getOrDefault(emptyMap())
         val items = orderedEvents.map { event ->
-            // 成员数不在 WarEvent 上；用与删除撤销同一条读取路径取快照，读不到显示「—」。
-            val memberCount = runCatching { warEventRepository.getEventDetail(event.id) }
-                .getOrNull()
-                ?.members
-                ?.size
-            EventListItem(event = event, memberCount = memberCount)
+            EventListItem(event = event, memberCount = memberCounts[event.id])
         }
         val emptyState = when {
             totalEventCount == 0 -> EventListEmptyState.NoEventsAnywhere

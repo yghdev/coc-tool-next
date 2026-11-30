@@ -38,6 +38,9 @@ class MemberRepositoryImpl @Inject constructor(
     override suspend fun findByCanonicalName(canonicalName: String): Member? =
         memberDao.findByCanonicalName(canonicalName)?.let(MemberMapper::toDomain)
 
+    override suspend fun findAllByCanonicalName(canonicalName: String): List<Member> =
+        memberDao.findAllByCanonicalName(canonicalName).map(MemberMapper::toDomain)
+
     /**
      * 身份候选（PRD FR-1.5 / 4.6.3）：全部身份 + 在册状态。
      *
@@ -66,11 +69,6 @@ class MemberRepositoryImpl @Inject constructor(
         }
         memberDao.getByKey(member.key)?.let { existing ->
             throw IllegalStateException("Member.key 已存在：${member.key}（已有身份 id=${existing.id}）")
-        }
-        memberDao.findByCanonicalName(member.canonicalName)?.let { existing ->
-            throw IllegalStateException(
-                "Member.canonicalName 已被占用：${member.canonicalName}（已有身份 id=${existing.id}）",
-            )
         }
         val newId = try {
             memberDao.insert(MemberMapper.toEntity(member))

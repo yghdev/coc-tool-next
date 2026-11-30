@@ -86,11 +86,15 @@ sealed interface RosterSnackbar {
  */
 data class RosterBatchUpdateState(
     val rawText: String = "",
+    /** 从花名册截图识别进入时的批次 id；用于应用成功后标记该批次已更新。 */
+    val screenshotBatchId: String? = null,
     val parsed: RosterBatchParseResult? = null,
     val outcome: RosterReplaceOutcome? = null,
     /** 花名册版识别提示词（复用 `ImportPromptBuilder.rosterPrompt`，注入真实在册名单）。 */
     val identityPrompt: String = "",
     val isApplying: Boolean = false,
+    /** 回归条目的用户选择：sourceIndex → 绑定旧成员（true）/ 新建（false）。 */
+    val returnOverrides: Map<Int, Boolean> = emptyMap(),
     /** 应用失败原因；null 表示尚未失败。备份失败时本地数据未做任何改动。 */
     val failure: RosterBatchApplyError? = null,
     val result: RosterReplaceResult? = null,

@@ -56,7 +56,7 @@ class ImportIdentityViewModelTest : ImportViewModelTestBase() {
         val rows = parseToPreview(viewModel, "余味,1,3,80\n余味,2,2,70").rows
 
         assertEquals("余味", rows[0].playerName)
-        assertEquals("余味1", rows[1].playerName)
+        assertEquals("余味", rows[1].playerName)
         assertEquals(11L, (rows[0].identity as RowIdentityChoice.UseExisting).memberId)
         assertEquals(LinkStatus.PENDING, (rows[0].identity as RowIdentityChoice.UseExisting).linkStatus)
         assertEquals(12L, (rows[1].identity as RowIdentityChoice.UseExisting).memberId)

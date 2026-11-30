@@ -44,6 +44,11 @@ class ScreenshotAccessibilityService : AccessibilityService() {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -60,7 +65,13 @@ class ScreenshotAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         if (instance === this) instance = null
-        return super.onUnbind(intent)
+        // 允许系统在当前服务未禁用时重新绑定；onRebind 会恢复实例。
+        return true
+    }
+
+    override fun onRebind(intent: android.content.Intent?) {
+        super.onRebind(intent)
+        instance = this
     }
 
     override fun onDestroy() {

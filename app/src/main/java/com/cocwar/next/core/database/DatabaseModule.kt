@@ -4,7 +4,9 @@ import android.content.Context
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
 import com.cocwar.next.data.local.dao.MemberOperationDao
+import com.cocwar.next.data.local.dao.RecognitionTraceDao
 import com.cocwar.next.data.local.dao.RosterDao
+import com.cocwar.next.data.local.dao.ScreenshotBatchDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
 import dagger.Module
@@ -50,4 +52,12 @@ object DatabaseModule {
     @Provides
     fun provideMemberOperationDao(database: WarToolDatabase): MemberOperationDao =
         database.memberOperationDao()
+
+    @Provides
+    fun provideScreenshotBatchDao(database: WarToolDatabase): ScreenshotBatchDao =
+        database.screenshotBatchDao()
+
+    @Provides
+    fun provideRecognitionTraceDao(database: WarToolDatabase): RecognitionTraceDao =
+        database.recognitionTraceDao()
 }

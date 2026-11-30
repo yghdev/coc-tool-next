@@ -21,6 +21,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 备份仓储测试支撑：固定时钟、内存 Room、导出/读取小工具与固定 fixture。
@@ -54,6 +55,7 @@ internal object BackupTestSupport {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             rosterDao = db.rosterDao(),
+            recognitionTraceDao = db.recognitionTraceDao(),
             clock = clock,
         )
 
@@ -190,6 +192,9 @@ internal suspend fun seedBackupFixture(db: WarToolDatabase): BackupFixture {
         warMemberDao = db.warMemberDao(),
         attackDao = db.attackDao(),
         memberDao = db.memberDao(),
+        traceDao = db.recognitionTraceDao(),
+
+        store = FakeTraceStore(),
     )
     val memberA = db.insertMember(TestData.member(canonicalName = "余味", key = "key-yuwei"))
     val memberB = db.insertMember(TestData.member(canonicalName = "余味1", key = "key-yuwei1"))

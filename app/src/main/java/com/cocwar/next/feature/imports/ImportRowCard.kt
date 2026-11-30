@@ -127,9 +127,10 @@ private fun attackText(attack: ImportAttackRowUi): String {
 /** 身份状态：语义色只出现在这一个标签上，行本身保持中性。 */
 @Composable
 private fun IdentityStatusChip(row: ImportRowUi) {
+    val existing = row.identity as? RowIdentityChoice.UseExisting
     val tone = when {
         row.identity is RowIdentityChoice.CreateNew -> StatusTone.Info
-        (row.identity as? RowIdentityChoice.UseExisting)?.linkStatus == LinkStatus.PENDING ->
+        existing != null && (existing.linkStatus == LinkStatus.PENDING || existing.returnSuspected) ->
             StatusTone.Warning
 
         else -> StatusTone.Selected
@@ -139,14 +140,13 @@ private fun IdentityStatusChip(row: ImportRowUi) {
 
 @Composable
 private fun identityLabel(row: ImportRowUi): String = when (val identity = row.identity) {
-    is RowIdentityChoice.UseExisting ->
-        if (identity.linkStatus == LinkStatus.PENDING) {
-            stringResource(R.string.imports_identity_existing_pending, identity.memberName)
-        } else {
-            stringResource(R.string.imports_identity_existing, identity.memberName)
-        }
+    is RowIdentityChoice.UseExisting -> when {
+        identity.returnSuspected -> stringResource(R.string.imports_identity_short_return)
+        identity.linkStatus == LinkStatus.PENDING -> stringResource(R.string.imports_identity_short_pending)
+        else -> stringResource(R.string.imports_identity_short_existing)
+    }
 
-    is RowIdentityChoice.CreateNew -> stringResource(R.string.imports_identity_new, identity.canonicalName)
+    is RowIdentityChoice.CreateNew -> stringResource(R.string.imports_identity_short_new)
 }
 
 /** 导入预览总星数满分：两刀各 3 星。 */

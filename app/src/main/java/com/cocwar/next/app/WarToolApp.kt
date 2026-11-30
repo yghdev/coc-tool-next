@@ -35,6 +35,7 @@ import com.cocwar.next.feature.stats.StatsScreen
 import com.cocwar.next.feature.eventlist.EventListScreen
 import com.cocwar.next.feature.dataoverview.DataOverviewScreen
 import com.cocwar.next.feature.gallery.ScreenshotGalleryScreen
+import com.cocwar.next.feature.trace.TraceViewerScreen
 import com.cocwar.next.feature.guide.GuideScreen
 import com.cocwar.next.feature.identity.IdentityScreen
 import com.cocwar.next.feature.imports.ImportScreen
@@ -46,79 +47,6 @@ import com.cocwar.next.feature.settings.OcrKeysScreen
 import kotlinx.serialization.Serializable
 
 /**
- * 类型安全路由（PRD 9.1：Navigation Compose + 类型安全路由，2.8+）。
- *
- * 路由是 `@Serializable` 类型而不是字符串：路由拼错、参数漏传在编译期就报错。
- */
-@Serializable
-data object EventListRoute
-
-/**
- * 导入页（PRD FR-1 / FR-11.7）。
- *
- * [batchId] 非空 = 从截屏完成通知进来：直达本页并预选该批次。
- * 默认 null 时与原无参路由等价（底栏 / 战报页 / 统计页入口）。
- */
-@Serializable
-data class ImportRoute(val batchId: String? = null)
-
-@Serializable
-data class EventDetailRoute(val eventId: String)
-
-/** 统计三视图（总览 / 成员数据 / 预警）。 */
-@Serializable
-data object StatsRoute
-
-/** 联赛赛季视图（某年某月 1~7 场）。 */
-@Serializable
-data class SeasonRoute(val year: Int, val month: Int)
-
-/** 花名册（FR-6.1–6.5 / 6.8 / 6.9）。 */
-@Serializable
-data object RosterRoute
-
-/** 成员详情（FR-6.5 / UI-DESIGN-SPEC §7.5）：从花名册行进入的二级页。 */
-@Serializable
-data class MemberDetailRoute(val memberId: Long)
-
-/** 成员身份管理（FR-6.6 / 6.7 / 6.10）。 */
-@Serializable
-data object IdentityRoute
-
-@Serializable
-data object SettingsRoute
-
-/** 设置 → 数据管理（备份导出/导入）。 */
-@Serializable
-data object DataManagementRoute
-
-/** 设置 → 数据与安全 → 数据概览（库内计数，v3.3 由首页迁入）。 */
-@Serializable
-data object DataOverviewRoute
-
-/** 设置 → 使用说明（PRD FR-12 唯一入口）。 */
-@Serializable
-data object GuideRoute
-
-/**
- * 设置 → 截图工具（悬浮球 / 无障碍截屏 / 图库入口）。
- *
- * [highlight] 非空 = 从战报页「去截屏」（PRD FR-11.6）带缺项进来，
- * 工具页据此滚动 + 高亮那一项；null = 从设置页正常进入。
- * 用枚举名而不是枚举类型传参：类型安全路由的参数以基础类型最稳。
- */
-@Serializable
-data class ScreenshotToolsRoute(val highlight: String? = null)
-
-/** 设置 → 截图工具 → 截图图库（PRD FR-11.5）。 */
-@Serializable
-data object ScreenshotGalleryRoute
-
-/** 设置 → 在线识别 Key（v3.5 FR-7：云端识别的两家引擎 Key 配置）。 */
-@Serializable
-data object OcrKeysRoute
-
-/**
  * 应用导航壳（v3.3：战报 / 统计 / 导入 / 成员 / 设置）。
  *
  * 屏幕内容都放在 [Surface] 里，避免页面切换时透出窗口底色。
@@ -128,6 +56,8 @@ fun WarToolApp(
     modifier: Modifier = Modifier,
     // 截屏完成通知带进来的批次 id（FR-11.7）；null = 普通启动。
     entryBatchId: String? = null,
+    // 截屏完成通知的批次类型（WAR / ROSTER）；旧通知没有该 extra 时按 WAR 处理。
+    entryBatchKind: String? = null,
     // 入口批次已被导航消费：Activity 据此抹掉 Intent extra，避免旋屏重建重复跳转。
     onEntryBatchConsumed: () -> Unit = {},
 ) {
@@ -136,9 +66,14 @@ fun WarToolApp(
     val selectedTab = backStackEntry?.destination?.bottomNavDestination()
 
     // FR-11.7：从截屏完成通知进入 → 直达导入页并把批次带过去预选；只消费一次。
-    LaunchedEffect(entryBatchId) {
+    LaunchedEffect(entryBatchId, entryBatchKind) {
         val batchId = entryBatchId ?: return@LaunchedEffect
-        navController.navigate(ImportRoute(batchId)) { launchSingleTop = true }
+        if (entryBatchKind == "ROSTER") {
+            // 花名册截图不能进战报导入（会被 WAR 过滤成空页），回到花名册页由用户进入批量更新。
+            navController.navigate(RosterRoute) { launchSingleTop = true }
+        } else {
+            navController.navigate(ImportRoute(batchId)) { launchSingleTop = true }
+        }
         onEntryBatchConsumed()
     }
 
@@ -222,6 +157,10 @@ fun WarToolApp(
                 ImportScreen(
                     onNavigateBack = { navController.popBackStack() },
                     presetBatchId = route.batchId,
+                    // PRD FR-7.7：预览页「查看上传行」→ 溯源图查看页。
+                    onOpenTrace = { batchId ->
+                        navController.navigate(TraceViewerRoute(batchId = batchId))
+                    },
                     onImported = { eventId ->
                         // 保存成功后直接进入详情；导入草稿不应留在返回栈里。
                         // 先退出导入页再入详情，等价于原来 popUpTo(ImportRoute) { inclusive = true }。
@@ -235,6 +174,10 @@ fun WarToolApp(
                 RosterScreen(
                     onOpenMemberDetail = { memberId ->
                         navController.navigate(MemberDetailRoute(memberId))
+                    },
+                    // PRD FR-7.7：花名册批次也能翻回当初上传的行。
+                    onOpenTrace = { batchId ->
+                        navController.navigate(TraceViewerRoute(batchId = batchId))
                     },
                 )
             }
@@ -275,6 +218,10 @@ fun WarToolApp(
                 EventDetailScreen(
                     eventId = route.eventId,
                     onNavigateBack = { navController.popBackStack() },
+                    // PRD FR-7.7：截图来源的场次可以翻回当初上传的行。
+                    onOpenTrace = { batchId ->
+                        navController.navigate(TraceViewerRoute(batchId = batchId))
+                    },
                 )
             }
             composable<IdentityRoute> {
@@ -302,12 +249,16 @@ fun WarToolApp(
                     onOpenGallery = { navController.navigate(ScreenshotGalleryRoute) },
                     // FR-11.7 兜底：通知权限被拒时，工具页把最近一批直接带进导入页。
                     onOpenImport = { batchId -> navController.navigate(ImportRoute(batchId)) },
+                    onOpenRoster = { navController.navigate(RosterRoute) { launchSingleTop = true } },
                     // FR-11.6：从战报页体检带进来的缺项。
                     highlight = screenshotToolItemOf(entry.toRoute<ScreenshotToolsRoute>().highlight),
                 )
             }
             composable<ScreenshotGalleryRoute> {
                 ScreenshotGalleryScreen(onNavigateBack = { navController.popBackStack() })
+            }
+            composable<TraceViewerRoute> {
+                TraceViewerScreen(onNavigateBack = { navController.popBackStack() })
             }
             composable<GuideRoute> {
                 GuideScreen(onNavigateBack = { navController.popBackStack() })

@@ -3,8 +3,10 @@ package com.cocwar.next.data.repository
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.withTransaction
 import com.cocwar.next.core.database.WarToolDatabase
+import com.cocwar.next.core.platform.capture.TraceStore
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
+import com.cocwar.next.data.local.dao.RecognitionTraceDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
 import com.cocwar.next.data.mapper.AttackMapper
@@ -49,6 +51,8 @@ class WarEventRepositoryImpl @Inject constructor(
     private val warMemberDao: WarMemberDao,
     private val attackDao: AttackDao,
     private val memberDao: MemberDao,
+    private val traceDao: RecognitionTraceDao,
+    private val store: TraceStore,
 ) : WarEventRepository {
 
     override fun observeEvents(): Flow<List<WarEvent>> =
@@ -150,9 +154,22 @@ class WarEventRepositoryImpl @Inject constructor(
         }
     }
 
-    /** 删除战报：参战记录与进攻由外键 CASCADE 删除；Member / 在册记录保留（PRD 4.8）。 */
+    /**
+     * 删除战报：参战记录与进攻由外键 CASCADE 删除；Member / 在册记录保留（PRD 4.8）。
+     *
+     * 溯源图（PRD FR-7.7 v3.9）：**连索引行一起删**。
+     * 本产品是单人小工具，删战报即代表这场的核对需求结束；留着长图只白占空间。
+     * 文件删除放在事务**之后**：事务只保证「战报 + 索引行」一致，
+     * 文件删失败最多留下一个没人引用的孤儿文件，不会出现「表里没行、详情页还挂着入口」。
+     */
     override suspend fun deleteEvent(eventId: String) {
-        warEventDao.deleteById(eventId)
+        val traces = database.withTransaction {
+            warEventDao.deleteById(eventId)
+            val rows = traceDao.rowsOfEvent(eventId)
+            traceDao.deleteByEvent(eventId)
+            rows
+        }
+        traces.forEach { store.delete(it.fileName) }
     }
 
     // ---------------------------------------------------------------------
@@ -169,6 +186,12 @@ class WarEventRepositoryImpl @Inject constructor(
         return warEventDao
             .observeByTypeAndRange(type.wireValue, range.startInclusiveMillis, range.endExclusiveMillis)
             .map { entities -> entities.map(WarEventMapper::toDomain) }
+    }
+
+    /** 列表页成员数批量读（PRD FR-2.1）：一次 GROUP BY，不做逐场 N+1。 */
+    override suspend fun getMemberCounts(eventIds: List<String>): Map<String, Int> {
+        if (eventIds.isEmpty()) return emptyMap()
+        return warMemberDao.countByEventIds(eventIds).associate { it.eventId to it.memberCount }
     }
 
     /** 一次性完整快照（删除撤销用）：三张表读在同一事务里，避免读到半场数据。 */
@@ -355,6 +378,9 @@ class WarEventRepositoryImpl @Inject constructor(
                         )
                     }
                 }
+                // 撤销删除：把当初解绑的溯源图重新挂回这场战报（PRD FR-7.7）。
+                // 批次 id 记在 event.sourceBatchId 上，长图文件一直没删，所以这里只需回填归属。
+                restored.sourceBatchId?.let { batchId -> traceDao.bindEvent(batchId, restored.id) }
             } catch (exception: SQLiteConstraintException) {
                 throw ImportCommitException("恢复战报失败，已整体回滚：${detail.event.id}", exception)
             }

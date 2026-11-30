@@ -31,6 +31,9 @@ object CaptureNotification {
     /** 批次 id 的 extra key。**不得改名**：通知点击、验收命令、导入页预选都读它。 */
     const val EXTRA_BATCH_ID = "extra_batch_id"
 
+    /** 批次类型（WAR / ROSTER / UNKNOWN）；旧通知没有该 extra，读取时按 UNKNOWN 处理。 */
+    const val EXTRA_BATCH_KIND = "extra_batch_kind"
+
     /**
      * 当前能不能发通知。
      *
@@ -51,9 +54,10 @@ object CaptureNotification {
      *
      * @return 系统拿不到启动 Intent（理论上不会发生）时为 null，调用方据此跳过通知
      */
-    fun contentIntent(context: Context, batchId: String): Intent? =
+    fun contentIntent(context: Context, batchId: String, kind: String = "UNKNOWN"): Intent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
             putExtra(EXTRA_BATCH_ID, batchId)
+            putExtra(EXTRA_BATCH_KIND, kind)
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
 
@@ -62,11 +66,11 @@ object CaptureNotification {
      *
      * @return true = 已发出；false = 没有通知权限 / 拿不到启动 Intent / 系统拒绝
      */
-    fun notifyBatchReady(context: Context, batchId: String, frameCount: Int): Boolean {
+    fun notifyBatchReady(context: Context, batchId: String, frameCount: Int, kind: String = "UNKNOWN"): Boolean {
         if (batchId.isBlank() || frameCount <= 0) return false
         if (!canPost(context)) return false
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        val pendingIntent = contentIntent(context, batchId)?.let { intent ->
+        val pendingIntent = contentIntent(context, batchId, kind)?.let { intent ->
             PendingIntent.getActivity(
                 context,
                 REQUEST_CODE,

@@ -7,6 +7,7 @@
 
     <!-- 页面状态与导航 -->
     <string name="eventdetail_back">返回</string>
+    <string name="eventdetail_load_failed">战报详情读取失败</string>
     <string name="eventdetail_loading">正在读取战报</string>
     <string name="eventdetail_not_found">战报不存在</string>
     <string name="eventdetail_not_found_hint">该战报可能已被删除。</string>

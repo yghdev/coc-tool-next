@@ -37,6 +37,8 @@ class StorageInfoRepositoryImpl @Inject constructor(
             databaseBytes = databaseBytes(),
             backupBytes = directoryBytes(File(context.filesDir, BackupRepositoryImpl.AUTO_BACKUP_DIRECTORY)),
             screenshotBytes = directoryBytes(File(context.filesDir, SCREENSHOT_DIRECTORY_NAME)),
+            // PRD FR-7.7：溯源图与截图分目录，单独统计，用户才知道识别在占多少空间。
+            traceBytes = directoryBytes(File(context.filesDir, TRACE_DIRECTORY_NAME)),
         )
     }
 
@@ -70,6 +72,9 @@ class StorageInfoRepositoryImpl @Inject constructor(
          * 无需改本类即可被统计。不得与备份目录混用。
          */
         internal const val SCREENSHOT_DIRECTORY_NAME: String = "screenshots"
+
+        /** 上传行溯源图目录（PRD FR-7.7），相对 `filesDir`。 */
+        internal const val TRACE_DIRECTORY_NAME: String = "traces"
 
         private const val WAL_SUFFIX: String = "-wal"
         private const val SHM_SUFFIX: String = "-shm"

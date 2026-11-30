@@ -15,3 +15,4 @@ rootProject.name = "ocr-kit"
 include(":core")
 include(":jvm")
 include(":android")
+include(":roster")

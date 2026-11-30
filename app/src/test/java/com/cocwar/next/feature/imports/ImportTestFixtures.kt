@@ -75,6 +75,7 @@ internal fun createImportViewModel(
         warEventRepository = FakeWarEventRepository(eventSignatures = eventSignatures),
         warImportRepository = importRepository,
         settingsDataStore = fakeSettingsDataStore(),
+        traceRepository = FakeRecognitionTraceRepository(),
     )
     viewModel.clock = { FIXED_NOW }
     return viewModel

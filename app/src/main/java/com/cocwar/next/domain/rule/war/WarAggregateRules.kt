@@ -30,9 +30,6 @@ object WarAggregateRules {
         warMembers.groupBy { it.rank }.values.firstOrNull { it.size > 1 }?.let {
             violations += Violation(true, "本场排名重复：rank=${it.first().rank}")
         }
-        warMembers.groupBy { it.playerName }.values.firstOrNull { it.size > 1 }?.let {
-            violations += Violation(true, "本场展示名重复：${it.first().playerName}")
-        }
         warMembers.groupBy { it.memberId }.values.firstOrNull { it.size > 1 }?.let {
             violations += Violation(
                 true,

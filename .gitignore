@@ -25,3 +25,9 @@ __pycache__/
 # 本机临时截图 / 图标试验（不入库）
 /.tmp/
 /.icon-previews/
+
+# OCR 评测素材（真机截图，几十 MB；缺失时测试自动跳过，不入库）
+/ocr-kit/jvm/src/test/fixtures/
+# 临时构建日志
+/buildtmp*.log
+*.log

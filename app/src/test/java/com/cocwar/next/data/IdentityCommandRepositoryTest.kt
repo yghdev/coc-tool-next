@@ -86,19 +86,16 @@ class IdentityCommandRepositoryTest {
     }
 
     @Test
-    fun `改名到已被占用的名字被拒绝且数据不变`() = runBlocking {
+    fun `改名到同名身份的名字允许成功`() = runBlocking {
         val memberId = insertMember("余味")
         insertMember("余味1")
 
-        val failure = runCatching { repository.renameMember(memberId, "余味1", NOW) }.exceptionOrNull()
+        val result = repository.renameMember(memberId, "余味1", NOW)
 
-        assertTrue(
-            "期望 MemberNameOccupiedException，实际：${failure ?: "改名成功"}",
-            failure is MemberNameOccupiedException,
-        )
-        assertEquals("余味1", (failure as MemberNameOccupiedException).name)
-        assertEquals("余味", db.memberDao().getById(memberId)!!.canonicalName)
-        assertEquals(0, db.memberOperationDao().countAll())
+        assertEquals("余味1", result.member.canonicalName)
+        assertEquals("余味1", db.memberDao().getById(memberId)!!.canonicalName)
+        assertEquals(2, db.memberDao().findAllByCanonicalName("余味1").size)
+        assertEquals(1, db.memberOperationDao().countAll())
     }
 
     @Test

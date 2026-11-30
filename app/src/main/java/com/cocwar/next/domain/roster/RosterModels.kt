@@ -3,6 +3,8 @@ package com.cocwar.next.domain.roster
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.RosterMember
+import com.cocwar.next.domain.imports.MemberCandidateProfile
+import com.cocwar.next.domain.imports.MemberSuggestion
 
 /**
  * 花名册领域模型（PRD FR-6.1–6.5 / 6.8 / 6.9）。
@@ -47,9 +49,23 @@ sealed interface RosterAddOutcome {
 data class RosterBatchEntry(
     val name: String,
     val role: Role = Role.MEMBER,
+    /** 同名组内第 k 个（0-based）；解析时按文本顺序生成。 */
+    val occurrence: Int = 0,
+    /** 源文本行序（用户改绑/回归确认的稳定键）。 */
+    val sourceIndex: Int = -1,
+    /** 已确定的旧身份（回归/用户改绑）；null 表示新建。 */
+    val existingMemberId: Long? = null,
+    /** 规划器发现的旧成员候选；非空时 UI 可切换“绑定旧成员/作为新成员”。 */
+    val returnCandidateId: Long? = null,
+    /** 旧成员候选的显示名，预览页展示“疑似回归：xxx”。 */
+    val returnCandidateName: String? = null,
+    /** 模糊匹配建议；预览编辑时可采纳为已有身份。 */
+    val identitySuggestions: List<MemberSuggestion> = emptyList(),
 ) {
     init {
         require(name.isNotBlank())
+        require(occurrence >= 0)
+        require(existingMemberId == null || existingMemberId > 0L)
     }
 }
 
@@ -65,6 +81,8 @@ data class RosterRoleChange(
     val member: Member,
     val from: Role,
     val to: Role,
+    /** 对应批次文本的行号；旧调用方没有时保持 -1。 */
+    val sourceIndex: Int = -1,
 )
 
 /**
@@ -78,6 +96,8 @@ data class RosterReplacePlan(
     val toRemove: List<RosterMember>,
     val unchanged: List<RosterMember>,
     val newMemberNames: List<String> = emptyList(),
+    /** 身份编辑可选的全部成员。 */
+    val candidateProfiles: List<MemberCandidateProfile> = emptyList(),
     val warnings: List<String> = emptyList(),
     val errors: List<String> = emptyList(),
 ) {

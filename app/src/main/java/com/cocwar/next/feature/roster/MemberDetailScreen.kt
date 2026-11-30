@@ -63,6 +63,7 @@ fun MemberDetailScreen(
             onConfirmRemove = viewModel::onConfirmRemove,
             onUndoRemove = viewModel::onUndoRemove,
             onDismissSnackbar = viewModel::dismissSnackbar,
+            onRetry = { viewModel.load(memberId) },
         ),
         modifier = modifier,
     )
@@ -81,6 +82,8 @@ internal data class MemberDetailActions(
     val onConfirmRemove: () -> Unit = {},
     val onUndoRemove: () -> Unit = {},
     val onDismissSnackbar: () -> Unit = {},
+    /** 读取失败时的重试（UI-DESIGN-SPEC §9：错误必须可恢复）。 */
+    val onRetry: () -> Unit = {},
 )
 
 /** 无状态内容层：Loading / Failed / Content + 两个弹层 + 撤销 Snackbar。 */
@@ -126,6 +129,7 @@ internal fun MemberDetailContent(
                 MemberDetailUiState.Failed -> ErrorState(
                     title = stringResource(R.string.roster_failed_title),
                     message = stringResource(R.string.roster_detail_failed),
+                    onRetry = actions.onRetry,
                     modifier = Modifier.align(Alignment.Center),
                 )
 

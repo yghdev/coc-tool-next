@@ -60,6 +60,35 @@ object CsvImportParser : ImportParser {
         val unclearCells: Int,
     )
 
+    /**
+     * 根据 CSV 数据自动判断战报类型：
+     * - 有第二次进攻/对手2，或总星数 > 3：部落战；
+     * - 只有 5 列（联赛常见的单刀格式），或 6/7 列但第二次进攻列为空：联赛；
+     * - 4 列老格式无法区分时按部落战兼容，避免把旧部落战误判成联赛。
+     */
+    fun detectType(csvText: String, fallback: WarType = WarType.WAR): WarType {
+        if (csvText.contains("TYPE=LEAGUE", ignoreCase = true) || csvText.contains("联赛")) return WarType.LEAGUE
+        if (csvText.contains("TYPE=WAR", ignoreCase = true) || csvText.contains("部落战")) return WarType.WAR
+        val rows = CsvTextCleaner.clean(csvText).mapNotNull { line ->
+            val cells = CsvTextCleaner.splitCsvLine(line.text) ?: return@mapNotNull null
+            val trimmed = cells.map { it.trim() }
+            if (trimmed.size < MIN_COLUMNS || looksLikeHeader(trimmed)) return@mapNotNull null
+            trimmed
+        }
+        if (rows.isEmpty()) return fallback
+        val maxColumns = rows.maxOf { it.size }
+        val hasSecondAttack = rows.any { cells ->
+            (cells.size >= 5 && cells[4].isNotBlank()) ||
+                (cells.size >= 7 && cells[6].isNotBlank())
+        }
+        val maxStars = rows.maxOfOrNull { it.getOrNull(2)?.toIntOrNull() ?: -1 } ?: -1
+        if (hasSecondAttack || maxStars > 3) return WarType.WAR
+        return when {
+            maxColumns >= 6 && rows.all { it.getOrNull(4).isNullOrBlank() && it.getOrNull(6).isNullOrBlank() } -> WarType.LEAGUE
+            else -> fallback
+        }
+    }
+
     override fun parse(csvText: String, type: WarType, createdAt: Long): ImportParseResult {
         val lines = CsvTextCleaner.clean(csvText)
         if (lines.isEmpty()) {

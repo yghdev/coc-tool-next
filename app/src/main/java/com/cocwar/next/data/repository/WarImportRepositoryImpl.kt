@@ -26,7 +26,6 @@ import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.DuplicateSourceBatchException
 import com.cocwar.next.domain.repository.ImportCommitException
 import com.cocwar.next.domain.repository.LeagueMonthFullException
-import com.cocwar.next.domain.repository.MemberNameConflictException
 import com.cocwar.next.domain.repository.WarEventValidationException
 import com.cocwar.next.domain.repository.WarImportRepository
 import com.cocwar.next.domain.rule.naming.WarNaming
@@ -128,7 +127,7 @@ class WarImportRepositoryImpl @Inject constructor(
         ensureRosterEntries(request.rows, resolution.memberIds, now)
         val warMembers = buildWarMembers(event, request.rows, resolution.memberIds)
 
-        // PRD FR-1.6：聚合校验（rank / playerName / 同一身份重复 / 槽位）有 error 一律拒绝。
+        // PRD FR-1.6 / v3.7：聚合校验（rank / 同一身份重复 / 槽位）有 error 一律拒绝；展示名允许同名。
         val errors = WarAggregateRules.validate(event, warMembers).filter { it.isError }
         if (errors.isNotEmpty()) {
             throw WarEventValidationException(errors)
@@ -214,7 +213,7 @@ class WarImportRepositoryImpl @Inject constructor(
      * PRD 4.6.3 / FR-1.6：为每行确定 `memberId`。
      *
      * - `Existing`：身份必须存在，否则整体拒绝（不能留下指向空身份的参战记录）；
-     * - `New`：`canonicalName` 必须全局唯一，冲突抛 [MemberNameConflictException]；
+     * - `New`：允许与既有成员同名（身份由新 id/key 区分）；
      *   插入时 `Member.key` 用新 UUID（身份稳定键，PRD 4.2.2）。
      */
     private suspend fun resolveIdentities(
@@ -232,9 +231,6 @@ class WarImportRepositoryImpl @Inject constructor(
                     memberIds += choice.memberId
                 }
                 is ImportIdentityChoice.New -> {
-                    if (memberDao.findByCanonicalName(choice.canonicalName) != null) {
-                        throw MemberNameConflictException(choice.canonicalName)
-                    }
                     val newId = memberDao.insert(
                         MemberEntity(
                             key = UUID.randomUUID().toString(),

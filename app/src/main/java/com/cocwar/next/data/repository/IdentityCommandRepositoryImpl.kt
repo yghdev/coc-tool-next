@@ -59,15 +59,8 @@ class IdentityCommandRepositoryImpl @Inject constructor(
             if (trimmed == member.canonicalName) {
                 return@withTransaction RenameResult(MemberMapper.toDomain(member))
             }
-            memberDao.findByCanonicalName(trimmed)?.let { occupied ->
-                if (occupied.id != memberId) throw MemberNameOccupiedException(trimmed)
-            }
-            try {
-                memberDao.updateCanonicalName(memberId, trimmed)
-            } catch (exception: SQLiteConstraintException) {
-                // 唯一索引兜底（并发/预检查漏网）：事务回滚，翻译成领域异常。
-                throw MemberNameOccupiedException(trimmed)
-            }
+            // 同名不再冲突：改名只改这个 memberId 的显示名，其他同名身份不受影响。
+            memberDao.updateCanonicalName(memberId, trimmed)
             val affectedWarRecords = warMemberDao.countByMemberId(memberId)
             insertOperation(
                 type = IdentityOperationType.RENAME,

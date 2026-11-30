@@ -1,9 +1,11 @@
 package com.cocwar.next.feature.imports
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,12 +41,11 @@ class ImportContentTest {
     fun `预览渲染看不清红条行表与身份 chip`() {
         renderPreview(previewState(leagueFull = false, unclearCount = 3))
 
-        composeRule.onNodeWithText("3 处看不清，保存时按「0 / 未记录」处理").assertIsDisplayed()
-        composeRule.onNodeWithText("共 2 名成员").assertIsDisplayed()
-        composeRule.onNodeWithText("#1 余味").assertIsDisplayed()
-        composeRule.onNodeWithText("已有「余味」").assertIsDisplayed()
-        composeRule.onNodeWithText("新成员「余味2」").assertIsDisplayed()
-        composeRule.onNodeWithText("保存战报").assertIsDisplayed()
+        composeRule.onNodeWithText("需处理（1 行）").assertIsDisplayed()
+        composeRule.onNodeWithText("#2 余味2").assertIsDisplayed()
+        composeRule.onNodeWithText("新成员").assertIsDisplayed()
+        composeRule.onAllNodesWithText("已有「余味」").assertCountEquals(0)
+        composeRule.onNodeWithText("保存战报（共 2 行）").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("返回").assertIsDisplayed()
     }
 
@@ -53,7 +54,7 @@ class ImportContentTest {
         renderPreview(previewState(leagueFull = true, unclearCount = 0))
 
         composeRule.onNodeWithText("本月联赛已满 7 场，不能再保存联赛").assertIsDisplayed()
-        composeRule.onNodeWithText("保存战报").assertIsNotEnabled()
+        composeRule.onNodeWithText("保存战报（共 2 行）").assertIsNotEnabled()
     }
 
     private fun renderPreview(state: ImportUiState) {

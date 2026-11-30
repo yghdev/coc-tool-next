@@ -12,9 +12,12 @@ import kotlinx.serialization.json.put
 class QwenProvider(
     private val apiKey: String,
     private val model: String = "qwen3.5-ocr",
-    private val task: String = "table_parsing",
+    /** null = 不传 ocr_options.task（按提示词自由识别，按行切块 JSON 用）。 */
+    private val task: String? = "table_parsing",
     private val transport: OcrTransport,
     private val maxTokens: Int? = null,
+    /** 默认提示词（整帧 table_parsing）；按行切块时传 RowPrompts.WAR_ROW。 */
+    private val prompt: String = TABLE_PROMPT,
 ) : OcrProvider {
     override val id = "qwen:" + model
 
@@ -25,14 +28,17 @@ class QwenProvider(
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     }
 
-    override fun recognize(png: ByteArray, name: String): OcrText {
+    override fun recognize(png: ByteArray, name: String): OcrText = recognize(png, name, prompt)
+
+    override fun recognize(png: ByteArray, name: String, prompt: String): OcrText {
         val started = System.currentTimeMillis()
+        val usedPrompt = prompt.ifBlank { this.prompt }
         val content = buildJsonArray {
             add(buildJsonObject { put("image", "data:image/png;base64," + okhttpBase64(png)) })
-            add(buildJsonObject { put("text", TABLE_PROMPT) })
+            add(buildJsonObject { put("text", usedPrompt) })
         }
         val parameters = buildJsonObject {
-            put("ocr_options", buildJsonObject { put("task", task) })
+            if (task != null) put("ocr_options", buildJsonObject { put("task", task) })
             if (maxTokens != null) put("max_tokens", maxTokens)
         }
         val body = buildJsonObject {

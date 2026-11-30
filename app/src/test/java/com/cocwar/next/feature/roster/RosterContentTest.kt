@@ -178,12 +178,11 @@ class RosterContentTest {
             ),
         )
 
-        composeRule.onNodeWithText("新增（2）").assertExists()
-        composeRule.onNodeWithText("职位变更（1）").assertExists()
-        composeRule.onNodeWithText("移出（1）").assertExists()
-        composeRule.onNodeWithText("无变化（1）").assertExists()
-        composeRule.onNodeWithText("阿蛮：首领 → 副首领").assertExists()
-        composeRule.onNodeWithText("应用新名单").assertExists()
+        composeRule.onNodeWithText("花名册 3 人 · 新增 2 · 移出 1 · 职位变更 1").assertExists()
+        composeRule.onNodeWithText("新增成员").assertExists()
+        composeRule.onNodeWithText("职位变更").assertExists()
+        composeRule.onNodeWithText("移出").assertExists()
+        composeRule.onNodeWithText("应用新名单（4）").assertExists()
     }
 
     private fun setContent(state: RosterUiState, darkTheme: Boolean = false) {

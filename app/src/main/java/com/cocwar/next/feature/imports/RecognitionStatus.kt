@@ -5,13 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
@@ -34,23 +39,58 @@ internal fun RecognitionStatusStrip(
     val shapes = LocalCocWarShapes.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.x1)) {
         when (recognition) {
-            is RecognitionUi.Running -> Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shapes.inset)
-                    .background(colors.infoContainer)
-                    .padding(horizontal = spacing.x3, vertical = spacing.x2),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.imports_recognize_running,
-                        recognition.done,
-                        recognition.total,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onInfoContainer,
-                )
+            is RecognitionUi.Running -> {
+                val target = if (recognition.total == 0) 0f else {
+                    recognition.done.toFloat() / recognition.total
+                }
+                val progress by animateFloatAsState(target, label = "ocr_progress")
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shapes.inset)
+                        .background(colors.infoContainer)
+                        .padding(horizontal = spacing.x3, vertical = spacing.x2),
+                    verticalArrangement = Arrangement.spacedBy(spacing.x2),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.imports_recognize_running_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onInfoContainer,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.imports_recognize_running_count,
+                                recognition.done,
+                                recognition.total,
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onInfoContainer,
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(shapes.inset),
+                        color = colors.info,
+                        trackColor = colors.infoContainer,
+                    )
+                    if (recognition.resumed) {
+                        Text(
+                            text = stringResource(R.string.imports_recognize_resumed),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.onInfoContainer,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.imports_recognize_running_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onInfoContainer,
+                    )
+                }
             }
 
             is RecognitionUi.Failure -> Text(

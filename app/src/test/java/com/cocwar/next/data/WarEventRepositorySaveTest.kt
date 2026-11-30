@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 事务保存测试（PRD FR-1.6 / 6.9 / 8.2）。
@@ -40,6 +41,11 @@ class WarEventRepositorySaveTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
     }
 
@@ -134,11 +140,11 @@ class WarEventRepositorySaveTest {
     }
 
     @Test
-    fun `校验错误抛 WarEventValidationException 且不落库`() = runBlocking {
+    fun `同场展示名重复允许保存`() = runBlocking {
         val memberA = db.insertMember(TestData.member(canonicalName = "余味"))
         val memberB = db.insertMember(TestData.member(canonicalName = "余味1"))
         val event = TestData.warEvent(id = "evt-dup-name")
-        // 同场展示名重复：WarAggregateRules.validate 必须拦截（PRD FR-1.6）。
+        // v3.7：展示名允许重复，身份只认 memberId；这里两个不同身份可以同名。
         val warMembers = listOf(
             TestData.withAttacks(
                 TestData.warMember(event.id, memberA, rank = 1, rawName = "余味", playerName = "余味"),
@@ -148,12 +154,10 @@ class WarEventRepositorySaveTest {
             ),
         )
 
-        val failure = runCatching { repository.saveWarEvent(event, warMembers) }.exceptionOrNull()
+        repository.saveWarEvent(event, warMembers)
 
-        assertTrue("期望校验异常，实际：${failure ?: "保存成功"}", failure is WarEventValidationException)
-        assertTrue((failure as WarEventValidationException).violations.any { it.isError })
-        assertNothingPersisted()
-        assertEquals("校验失败不得影响已有身份", 2, db.rowCount("members"))
+        assertEquals(2, db.rowCount("war_members"))
+        assertEquals("两个身份都必须保留", 2, db.rowCount("members"))
     }
 
     @Test

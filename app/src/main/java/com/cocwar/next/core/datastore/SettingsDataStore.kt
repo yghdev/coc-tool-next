@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.cocwar.next.domain.capture.ScreenshotRetention
+import com.cocwar.next.domain.repository.ScreenshotRetentionSettings
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +27,14 @@ internal val ImportModePreferenceKey = stringPreferencesKey("import_mode")
 internal val CaptureNotificationPromptedKey = booleanPreferencesKey("capture_notification_prompted")
 
 /**
- * 在线识别 API Key 的密文键（前缀 + 引擎标识：ocr_dashscope_key / ocr_deepseek_key）。
+ * 截图保留期（PRD FR-11.8）：已导入战报的截图批次保留多少天。
+ *
+ * 存的是 [ScreenshotRetention.wireValue]；未设置过或存值损坏时按默认 7 天。
+ */
+internal val ScreenshotRetentionKey = stringPreferencesKey("screenshot_retention")
+
+/**
+ * 在线识别 API Key 的密文键（前缀 + 引擎标识：ocr_dashscope_key）。
  *
  * 存的是 OcrKeyVault 加密后的密文，不是明文；这些键不进备份（PRD 7.8）。
  */
@@ -42,7 +51,7 @@ internal fun ocrKeyBlobKey(engine: String) = stringPreferencesKey("ocr_" + engin
 @Singleton
 class SettingsDataStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-) {
+) : ScreenshotRetentionSettings {
 
     /** 主题模式流；未设置过或存值损坏时发射 [ThemeMode.SYSTEM]。 */
     val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
@@ -77,6 +86,18 @@ class SettingsDataStore @Inject constructor(
     suspend fun markCaptureNotificationPrompted() {
         dataStore.edit { preferences ->
             preferences[CaptureNotificationPromptedKey] = true
+        }
+    }
+
+    /** 截图保留期流；未设置过或存值损坏时发射 [ScreenshotRetention.DEFAULT]（FR-11.8）。 */
+    override val screenshotRetention: Flow<ScreenshotRetention> = dataStore.data.map { preferences ->
+        ScreenshotRetention.fromWireValue(preferences[ScreenshotRetentionKey])
+    }
+
+    /** 持久化截图保留期；返回即代表写入完成。 */
+    override suspend fun setScreenshotRetention(retention: ScreenshotRetention) {
+        dataStore.edit { preferences ->
+            preferences[ScreenshotRetentionKey] = retention.wireValue
         }
     }
 

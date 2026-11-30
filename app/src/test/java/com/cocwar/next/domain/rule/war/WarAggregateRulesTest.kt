@@ -245,13 +245,13 @@ class WarAggregateRulesTest {
     }
 
     @Test
-    fun `同场展示名重复是错误`() {
+    fun `同场展示名允许重复`() {
         val members = listOf(
             WarMemberWithAttacks(createMember(id = 1, memberId = 1, playerName = "余味", rank = 1)),
             WarMemberWithAttacks(createMember(id = 2, memberId = 2, playerName = "余味", rank = 2)),
         )
 
-        assertTrue(WarAggregateRules.validate(createEvent(), members).any { it.isError })
+        assertTrue(WarAggregateRules.validate(createEvent(), members).none { it.isError })
     }
 
     @Test

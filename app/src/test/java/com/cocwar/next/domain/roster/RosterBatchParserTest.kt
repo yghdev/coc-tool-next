@@ -18,7 +18,7 @@ class RosterBatchParserTest {
     fun `整行无逗号时视为只有名字且职位为成员`() {
         val result = RosterBatchParser.parse("张三")
 
-        assertEquals(listOf(RosterBatchEntry("张三", Role.MEMBER)), result.entries)
+        assertEquals(listOf(RosterBatchEntry("张三", Role.MEMBER, sourceIndex = 0)), result.entries)
         assertTrue(result.warnings.isEmpty())
         assertTrue(result.errors.isEmpty())
     }
@@ -67,7 +67,7 @@ class RosterBatchParserTest {
     fun `无法识别的职位记warning并落成员`() {
         val result = RosterBatchParser.parse("张三,长老级")
 
-        assertEquals(listOf(RosterBatchEntry("张三", Role.MEMBER)), result.entries)
+        assertEquals(listOf(RosterBatchEntry("张三", Role.MEMBER, sourceIndex = 0)), result.entries)
         assertEquals(1, result.warnings.size)
         assertTrue(result.warnings.single().contains("职位「长老级」无法识别，已按成员处理"))
         assertTrue(result.errors.isEmpty())
@@ -93,13 +93,17 @@ class RosterBatchParserTest {
     }
 
     @Test
-    fun `同名两行保留首次出现且后续记warning`() {
+    fun `同名两行都保留 并按occurrence排序`() {
         val result = RosterBatchParser.parse("张三,长老\n张三,首领")
 
-        assertEquals(listOf(RosterBatchEntry("张三", Role.ELDER)), result.entries)
-        assertEquals(1, result.warnings.size)
-        assertTrue(result.warnings.single().contains("同名成员「张三」重复"))
-        assertTrue(result.warnings.single().contains("已保留首次出现"))
+        assertEquals(
+            listOf(
+                RosterBatchEntry("张三", Role.ELDER, occurrence = 0, sourceIndex = 0),
+                RosterBatchEntry("张三", Role.LEADER, occurrence = 1, sourceIndex = 1),
+            ),
+            result.entries,
+        )
+        assertTrue(result.warnings.isEmpty())
     }
 
     @Test
@@ -142,10 +146,21 @@ class RosterBatchParserTest {
     }
 
     @Test
+    fun `未加引号的名字含半角或全角逗号也能解析`() {
+        val result = RosterBatchParser.parse(
+            "小样,我就这样,长老\nA,B,首领\nC，D，成员",
+        )
+
+        assertEquals(listOf("小样,我就这样", "A,B", "C，D"), result.entries.map { it.name })
+        assertEquals(listOf(Role.ELDER, Role.LEADER, Role.MEMBER), result.entries.map { it.role })
+        assertTrue(result.warnings.isEmpty())
+    }
+
+    @Test
     fun `超过两列时记warning并取前两列`() {
         val result = RosterBatchParser.parse("张三,首领,备注")
 
-        assertEquals(listOf(RosterBatchEntry("张三", Role.LEADER)), result.entries)
+        assertEquals(listOf(RosterBatchEntry("张三", Role.LEADER, sourceIndex = 0)), result.entries)
         assertEquals(1, result.warnings.size)
         assertTrue(result.warnings.single().contains("超过两列"))
     }
@@ -163,7 +178,7 @@ class RosterBatchParserTest {
     fun `每行名字与职位都trim`() {
         val result = RosterBatchParser.parse("   张三 ,  首领  ")
 
-        assertEquals(RosterBatchEntry("张三", Role.LEADER), result.entries.single())
+        assertEquals(RosterBatchEntry("张三", Role.LEADER, sourceIndex = 0), result.entries.single())
     }
 
     @Test

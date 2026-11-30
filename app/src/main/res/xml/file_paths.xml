@@ -6,4 +6,6 @@
 -->
 <paths>
     <files-path name="screenshots" path="screenshots/" />
+    <!-- v3.8 上传行溯源图（PRD FR-7.7）：只暴露这一个子目录，供分享单张长图。 -->
+    <files-path name="traces" path="traces/" />
 </paths>

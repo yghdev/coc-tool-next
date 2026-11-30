@@ -53,26 +53,27 @@ internal fun ImportMaterialCard(
     onPasteClipboard: () -> Unit,
     onChooseFile: () -> Unit,
     onChangeBatch: () -> Unit,
-    onPickScreenshot: () -> Unit,
     modifier: Modifier = Modifier,
     /** 图库里的批次都已导入时的空态（阶段3B）；null = 没有截图或还有可用批次。 */
     materialEmpty: ScreenshotMaterialEmpty? = null,
 ) {
     val spacing = LocalSpacing.current
     SectionCard(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.imports_material_type),
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalCocWarColors.current.textSecondary,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            ImportTypeSelector(selected = state.type, onTypeSelected = onTypeSelected)
+        if (mode == ImportMode.SCREENSHOT) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.imports_material_type),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalCocWarColors.current.textSecondary,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                ImportTypeSelector(selected = state.type, onTypeSelected = onTypeSelected)
+            }
+            SectionDivider(modifier = Modifier.padding(top = spacing.x3))
         }
-        SectionDivider(modifier = Modifier.padding(top = spacing.x3))
         if (mode == ImportMode.CSV) {
             CsvMaterialBody(
                 state = state,
@@ -87,7 +88,6 @@ internal fun ImportMaterialCard(
                 isLatestBatch = isLatestBatch,
                 materialEmpty = materialEmpty,
                 onChangeBatch = onChangeBatch,
-                onPickScreenshot = onPickScreenshot,
                 modifier = Modifier.padding(top = spacing.x3),
             )
         }
@@ -142,7 +142,6 @@ private fun ScreenshotMaterialBody(
     isLatestBatch: Boolean,
     materialEmpty: ScreenshotMaterialEmpty?,
     onChangeBatch: () -> Unit,
-    onPickScreenshot: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -173,7 +172,7 @@ private fun ScreenshotMaterialBody(
             )
             SecondaryButton(
                 text = stringResource(R.string.imports_batch_pick),
-                onClick = onPickScreenshot,
+                onClick = onChangeBatch,
                 modifier = Modifier.padding(top = spacing.x3),
                 fillMaxWidth = true,
             )

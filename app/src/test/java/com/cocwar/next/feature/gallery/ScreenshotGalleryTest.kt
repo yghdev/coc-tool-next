@@ -117,6 +117,8 @@ class ScreenshotGalleryTest {
                     state = state,
                     onNavigateBack = {},
                     onDelete = onDelete,
+                    onChangeKind = { _, _ -> },
+                    onFilter = {},
                     imagePath = { null },
                 )
             }

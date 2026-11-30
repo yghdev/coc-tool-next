@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.cocwar.next.core.datastore.SettingsDataStore
 import com.cocwar.next.domain.model.LinkStatus
 import com.cocwar.next.domain.model.WarType
+import com.cocwar.next.domain.imports.parse.CsvImportParser
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import com.cocwar.next.domain.repository.MemberRepository
+import com.cocwar.next.domain.repository.RecognitionTraceRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
@@ -40,6 +42,7 @@ class ImportViewModel @Inject constructor(
     private val warEventRepository: WarEventRepository,
     private val warImportRepository: WarImportRepository,
     private val settingsDataStore: SettingsDataStore,
+    private val traceRepository: RecognitionTraceRepository,
 ) : ViewModel() {
 
     /** 业务时间来源；单测可替换成固定时钟（时间口径见 PRD 6.10）。 */
@@ -134,6 +137,13 @@ class ImportViewModel @Inject constructor(
         scope = viewModelScope,
         publish = { newState -> _state.value = newState },
         onImported = { eventId ->
+            // PRD FR-7.7：把溯源图绑到刚落库的这场战报；绑定失败不影响保存结果。
+            val batchId = selectedBatchId.value
+            if (batchId != null) {
+                viewModelScope.launch {
+                    runCatching { traceRepository.bindEvent(batchId, eventId) }
+                }
+            }
             batchController.onImportSucceeded()
             _imported.tryEmit(eventId)
         },
@@ -230,7 +240,7 @@ class ImportViewModel @Inject constructor(
 
     fun onParseClicked() {
         val current = _state.value as? ImportUiState.Editing ?: return
-        startParse(current.csvText, current.type, previous = null)
+        startParse(current.csvText, CsvImportParser.detectType(current.csvText, current.type), previous = null)
     }
 
     /** 预览态「返回修改」：回到输入态，保留文本与类型。 */
@@ -367,17 +377,10 @@ class ImportViewModel @Inject constructor(
         commitRunner.run(preview, preview.data, batchController.selectedBatchId.value)
     }
 
-    // ------------------------------------------------------------------
-    // 提示词（FR-1.9 / 9.1 / 9.2 / 9.3）
-    // ------------------------------------------------------------------
+    /** 提示词（FR-1.9 / 9.1–9.3）：加载与关闭都委托给控制器。 */
+    fun onLoadPrompt(kind: PromptKind) = promptController.load(kind)
 
-    fun onLoadPrompt(kind: PromptKind) {
-        promptController.load(kind)
-    }
-
-    fun onDismissPrompt() {
-        promptController.dismiss()
-    }
+    fun onDismissPrompt() = promptController.dismiss()
 
     /**
      * 取战报/花名册提示词文本（不弹层），供「分享截图给外部 AI」自动注入。
@@ -391,4 +394,5 @@ class ImportViewModel @Inject constructor(
         val month = MonthWindow.yearMonthOf(createdAt)
         return ImportFailure.LeagueMonthFull(month.year, month.month)
     }
+
 }

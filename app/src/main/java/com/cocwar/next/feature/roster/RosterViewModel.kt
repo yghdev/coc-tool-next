@@ -10,6 +10,7 @@ import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterLimitExceededException
 import com.cocwar.next.domain.repository.RosterRepository
+import com.cocwar.next.domain.repository.ScreenshotIndexRepository
 import com.cocwar.next.domain.roster.RosterAddOutcome
 import com.cocwar.next.domain.roster.RosterAddPlanner
 import com.cocwar.next.domain.roster.RosterAddPlan
@@ -46,6 +47,7 @@ class RosterViewModel @Inject constructor(
     private val memberRepository: MemberRepository,
     private val rosterCommandRepository: RosterCommandRepository,
     private val backupRepository: BackupRepository,
+    private val screenshotIndexRepository: ScreenshotIndexRepository? = null,
 ) : ViewModel() {
 
     private var nowMillis: () -> Long = System::currentTimeMillis
@@ -62,6 +64,7 @@ class RosterViewModel @Inject constructor(
         memberRepository,
         rosterCommandRepository,
         backupRepository,
+        null,
     ) {
         this.nowMillis = nowMillis
     }
@@ -100,6 +103,9 @@ class RosterViewModel @Inject constructor(
         currentRoster = { latestRoster },
         currentMembers = { latestMembers },
         nowMillis = { nowMillis() },
+        markScreenshotUpdated = { batchId ->
+            screenshotIndexRepository?.markRosterUpdated(batchId, nowMillis())
+        },
     )
 
     val state: StateFlow<RosterUiState> = combine(
@@ -301,11 +307,20 @@ class RosterViewModel @Inject constructor(
 
     fun dismissBatchUpdate() = batchUpdater.dismiss()
 
-    fun onBatchTextChange(rawText: String) = batchUpdater.onTextChange(rawText)
+    fun onBatchTextChange(rawText: String, screenshotBatchId: String? = null) =
+        batchUpdater.onTextChange(rawText, screenshotBatchId)
 
     fun previewBatch() = batchUpdater.preview()
 
     fun applyBatch() = batchUpdater.apply()
+
+    fun backToBatchEdit() = batchUpdater.backToEdit()
+
+    fun setBatchReturnBinding(sourceIndex: Int, bind: Boolean) =
+        batchUpdater.setReturnBinding(sourceIndex, bind)
+
+    fun updateBatchEntry(sourceIndex: Int, name: String, role: com.cocwar.next.domain.model.Role) =
+        batchUpdater.updateEntry(sourceIndex, name, role)
 
     // ---- 内部工具 --------------------------------------------------------
 

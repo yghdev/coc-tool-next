@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 同名成员身份隔离测试（PRD 4.6 / 6.4 / RL-15 / 8.3「身份关联有隔离测试」）。
@@ -35,6 +36,11 @@ class IdentityIsolationTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
     }
 

@@ -2,6 +2,7 @@ package com.cocwar.next.feature.imports
 
 import com.cocwar.next.core.platform.capture.ScreenshotEntry
 import com.cocwar.next.core.platform.capture.ScreenshotGrouping
+import com.cocwar.next.domain.capture.ScreenshotKind
 
 /**
  * 一批截图在导入页的展示模型（UI-DESIGN-SPEC 7.7.3）。
@@ -41,8 +42,12 @@ internal const val MAX_PREVIEW_FRAMES = 4
  */
 internal fun toBatches(
     entries: List<ScreenshotEntry>,
+    kindOf: (String) -> ScreenshotKind? = { null },
+    includeKind: ScreenshotKind? = null,
     pathOf: (String) -> String?,
-): List<ScreenshotBatchUi> = ScreenshotGrouping.group(entries).map { group ->
+): List<ScreenshotBatchUi> = ScreenshotGrouping.group(entries)
+    .filter { group -> includeKind == null || kindOf(group.groupId) == includeKind }
+    .map { group ->
     ScreenshotBatchUi(
         groupId = group.groupId,
         capturedAtMillis = group.capturedAtMillis,

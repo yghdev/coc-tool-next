@@ -38,7 +38,6 @@ internal fun ScreenshotBatchPickerDialog(
     batches: List<ScreenshotBatchUi>,
     selectedGroupId: String?,
     onSelect: (String) -> Unit,
-    onPickFromAlbum: () -> Unit,
     onDismiss: () -> Unit,
     /** 已导入批次 → 第 N 场（阶段3B）：这些行显示「已导入 · 第 N 场」并禁止再选。 */
     importedBatches: Map<String, Int> = emptyMap(),
@@ -78,11 +77,6 @@ internal fun ScreenshotBatchPickerDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.imports_batch_picker_close))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onPickFromAlbum) {
-                Text(text = stringResource(R.string.imports_batch_picker_album))
             }
         },
     )

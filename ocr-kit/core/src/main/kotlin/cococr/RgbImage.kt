@@ -20,6 +20,6 @@ interface RgbImage {
         return (((((v shr 16) and 0xFF) * 19595 + ((v shr 8) and 0xFF) * 38470 + (v and 0xFF) * 7471 + 0x8000) shr 16)).toFloat()
     }
 
-    /** 裁剪子图（闭区间 [x0,x1] x [y0,y1]）。 */
+    /** 裁剪子图（右、下边界开区间；与 Python Image.crop 一致）。 */
     fun crop(x0: Int, y0: Int, x1: Int, y1: Int): RgbImage
 }

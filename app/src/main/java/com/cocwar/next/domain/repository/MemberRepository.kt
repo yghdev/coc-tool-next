@@ -23,6 +23,10 @@ interface MemberRepository {
     /** 精确按 canonicalName 查询（同名消歧与导入匹配用；不区分后缀）。 */
     suspend fun findByCanonicalName(canonicalName: String): Member?
 
+    /** 同名成员列表（按 id 升序）；同名匹配必须用列表，禁止取第一个。 */
+    suspend fun findAllByCanonicalName(canonicalName: String): List<Member> =
+        listOfNotNull(findByCanonicalName(canonicalName))
+
     /**
      * 全部成员身份及其在册状态（PRD FR-1.5 候选来源）。
      *

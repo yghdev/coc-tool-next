@@ -36,7 +36,23 @@ object RosterBatchParser {
      * - 引号未闭合时回退到简单分隔，保持旧脏输入行为（不抛异常）。
      */
     private fun splitCells(line: String): List<String> {
-        if ('"' !in line) return line.split(COLUMN_SEPARATOR).map { it.trim() }
+        if ('"' !in line) {
+            // 无引号粘贴最容易踩的坑：名字本身含逗号，例如
+            // 「小样,我就这样,长老」「A,B,首领」。最后一个逗号分隔符的后缀
+            // 如果能识别为职位，就把前面全部内容当作名字，而不是按第一个逗号切坏。
+            val lastHalf = line.lastIndexOf(',')
+            val lastFull = line.lastIndexOf('，')
+            val last = maxOf(lastHalf, lastFull)
+            if (last >= 0) {
+                val namePart = line.substring(0, last).trim()
+                val rolePart = line.substring(last + 1).trim()
+                val knownRole = rolePart.isEmpty() || RoleNormalizer.normalize(rolePart) != null
+                if (namePart.isNotEmpty() && knownRole) {
+                    return listOf(namePart, rolePart)
+                }
+            }
+            return line.split(COLUMN_SEPARATOR).map { it.trim() }
+        }
         val cells = ArrayList<String>()
         val current = StringBuilder()
         var inQuotes = false
@@ -88,7 +104,7 @@ object RosterBatchParser {
         val entries = mutableListOf<RosterBatchEntry>()
         val warnings = mutableListOf<String>()
         val errors = mutableListOf<String>()
-        val seenNames = HashSet<String>()
+        val occurrenceByName = HashMap<String, Int>()
 
         rawText.replace("\uFEFF", "")
             .split(LINE_BREAK)
@@ -110,11 +126,14 @@ object RosterBatchParser {
                 }
 
                 val role = parseRole(cells.getOrNull(1).orEmpty(), lineNumber, warnings)
-                if (!seenNames.add(name)) {
-                    warnings += "第 $lineNumber 行：同名成员「$name」重复，已保留首次出现"
-                    return@forEachIndexed
-                }
-                entries += RosterBatchEntry(name = name, role = role)
+                val occurrence = occurrenceByName.getOrDefault(name, 0)
+                occurrenceByName[name] = occurrence + 1
+                entries += RosterBatchEntry(
+                    name = name,
+                    role = role,
+                    occurrence = occurrence,
+                    sourceIndex = entries.size,
+                )
             }
 
         return RosterBatchParseResult(entries = entries, warnings = warnings, errors = errors)

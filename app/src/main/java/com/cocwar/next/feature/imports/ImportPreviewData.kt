@@ -68,6 +68,8 @@ sealed interface RowIdentityChoice {
         val memberId: Long,
         val memberName: String,
         val linkStatus: LinkStatus,
+        /** 该身份当前不在花名册：疑似旧成员回归，需用户确认。 */
+        val returnSuspected: Boolean = false,
     ) : RowIdentityChoice
 
     /** 新建成员身份；[canonicalName] 允许用户改名。 */

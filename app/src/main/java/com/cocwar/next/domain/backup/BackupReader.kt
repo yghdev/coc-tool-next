@@ -123,10 +123,12 @@ object BackupReader {
         val meta = entries[BackupWriter.ENTRY_META]?.let { bytes ->
             decodeUtf8(bytes)?.let(BackupMetaCodec::decodeOrNull)
         }
-        // 只有历史/外来备份才启用「容错 + 整场跳过」：自家 v1 备份出现这些异常说明文件已损坏，
-        // 明确报错比悄悄少导入几场更安全（PRD 第 10 章只要求历史迁移兼容）。
-        val historicalFormat = (meta?.formatVersion ?: 1) > 1
-        val tolerant = historicalFormat
+        // 容错 + 整场跳过的启用条件（PRD 第 10 章）：只有历史/外来备份（formatVersion > 1）。
+        //
+        // meta 缺失本身不是「宽松」的理由：PRD 7.6 只要求「meta.json 缺失 ⇒ meta = null，正常导入」，
+        // 即在**数据完好**时不因缺 meta 而拒绝；自家 v1 备份的数据损坏仍应整体报错，
+        // 否则用户会得到一份「悄悄少了几场」的库（PRD FR-8.2 的幂等与可恢复性都依赖严格校验）。
+        val tolerant = (meta?.formatVersion ?: 1) > 1
 
         val eventsBytes = entries[BackupWriter.ENTRY_EVENTS]
             ?: return failure(
@@ -213,7 +215,7 @@ object BackupReader {
         val normalized = BackupNormalizer.normalize(
             events = events,
             members = members,
-            repairRanks = historicalFormat,
+            repairRanks = tolerant,
         )
         val finalEvents = normalized.events
         val finalMembers = normalized.members
@@ -224,7 +226,7 @@ object BackupReader {
             members = finalMembers,
             requireMembers = finalMembers.isNotEmpty(),
         )
-        if (!historicalFormat) {
+        if (!tolerant) {
             val unknownRefs = finalMembers.map { it.eventKey }.distinct() - finalEvents.map { it.eventKey }.toSet()
             if (unknownRefs.isNotEmpty()) {
                 return failure(
@@ -233,7 +235,7 @@ object BackupReader {
                 )
             }
         }
-        if (!historicalFormat && eventProblems.isNotEmpty()) {
+        if (!tolerant && eventProblems.isNotEmpty()) {
             val (firstKey, firstReason) = eventProblems.entries.first()
             return failure(BackupFailureReason.INVALID_CSV, "事件 $firstKey：$firstReason")
         }

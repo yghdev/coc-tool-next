@@ -20,6 +20,18 @@ interface WarMemberDao {
     @Query("SELECT * FROM war_members WHERE event_id = :eventId ORDER BY rank ASC")
     suspend fun getByEvent(eventId: String): List<WarMemberEntity>
 
+    /**
+     * 列表页成员数（PRD FR-2.1）：一次 GROUP BY 取全月各场人数，替代逐场读详情。
+     *
+     * 用 `IN (:eventIds)` 而不是 JOIN 月窗口：调用方已经拿到当月的场次 id，
+     * 这里只做聚合，SQL 简单、命中 `event_id` 索引。
+     */
+    @Query(
+        "SELECT event_id AS eventId, COUNT(*) AS memberCount FROM war_members " +
+            "WHERE event_id IN (:eventIds) GROUP BY event_id",
+    )
+    suspend fun countByEventIds(eventIds: List<String>): List<EventMemberCountRow>
+
     @Query("SELECT * FROM war_members WHERE id = :warMemberId LIMIT 1")
     suspend fun getById(warMemberId: Long): WarMemberEntity?
 

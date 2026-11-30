@@ -76,6 +76,14 @@ internal object ImportRequestBuilder {
             IdentityMatchGate.EXACT_UNIQUE ->
                 RowIdentityChoice.UseExisting(best.memberId, best.canonicalName, LinkStatus.CONFIRMED)
 
+            IdentityMatchGate.RETURN_SUSPECTED ->
+                RowIdentityChoice.UseExisting(
+                    best.memberId,
+                    best.canonicalName,
+                    LinkStatus.PENDING,
+                    returnSuspected = true,
+                )
+
             IdentityMatchGate.EXACT_AMBIGUOUS,
             IdentityMatchGate.FUZZY_AUTO,
             ->

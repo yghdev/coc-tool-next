@@ -89,21 +89,6 @@ fun OcrKeysScreen(
                     viewModel.clear(OcrEngineKind.DASHSCOPE, onCleared = { messageId = R.string.ocr_cleared })
                 },
             )
-            OcrKeyCard(
-                label = stringResource(R.string.ocr_deepseek_label),
-                configured = state.deepseekConfigured,
-                onSave = { key ->
-                    viewModel.save(
-                        OcrEngineKind.DEEPSEEK,
-                        key,
-                        onSaved = { messageId = R.string.ocr_saved },
-                        onError = { res -> messageId = res },
-                    )
-                },
-                onClear = {
-                    viewModel.clear(OcrEngineKind.DEEPSEEK, onCleared = { messageId = R.string.ocr_cleared })
-                },
-            )
             messageId?.let { res ->
                 Text(
                     text = stringResource(res),

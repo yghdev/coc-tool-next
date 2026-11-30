@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.ZipInputStream
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 备份导出与「导出 → 空库 → 导入」往返测试（PRD FR-8.1 / 7.1 / 7.2 / 7.8 / RL-6 / RL-16）。
@@ -226,6 +227,11 @@ class BackupExportImportTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
         val memberIds = (1..3).map { index ->
             db.insertMember(TestData.member(canonicalName = "成员$index", key = "key-成员$index"))

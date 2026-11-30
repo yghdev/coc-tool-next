@@ -22,6 +22,7 @@ internal class ImportIdentityEditor(
                     memberId = suggestion.memberId,
                     memberName = suggestion.canonicalName,
                     linkStatus = LinkStatus.CONFIRMED,
+                    returnSuspected = !suggestion.inRoster,
                 ),
             )
         }
@@ -45,6 +46,7 @@ internal class ImportIdentityEditor(
                                 memberId = candidate.memberId,
                                 memberName = candidate.canonicalName,
                                 linkStatus = LinkStatus.CONFIRMED,
+                                returnSuspected = !candidate.inRoster,
                             ),
                         )
                     } else {

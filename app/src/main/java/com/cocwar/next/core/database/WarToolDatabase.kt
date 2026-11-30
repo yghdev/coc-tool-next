@@ -7,13 +7,17 @@ import androidx.room.RoomDatabase
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
 import com.cocwar.next.data.local.dao.MemberOperationDao
+import com.cocwar.next.data.local.dao.RecognitionTraceDao
 import com.cocwar.next.data.local.dao.RosterDao
+import com.cocwar.next.data.local.dao.ScreenshotBatchDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
 import com.cocwar.next.data.local.entity.AttackEntity
 import com.cocwar.next.data.local.entity.MemberEntity
 import com.cocwar.next.data.local.entity.MemberOperationEntity
 import com.cocwar.next.data.local.entity.RosterEntryEntity
+import com.cocwar.next.data.local.entity.RecognitionTraceEntity
+import com.cocwar.next.data.local.entity.ScreenshotBatchEntity
 import com.cocwar.next.data.local.entity.WarEventEntity
 import com.cocwar.next.data.local.entity.WarMemberEntity
 
@@ -39,6 +43,8 @@ import com.cocwar.next.data.local.entity.WarMemberEntity
         AttackEntity::class,
         RosterEntryEntity::class,
         MemberOperationEntity::class,
+        ScreenshotBatchEntity::class,
+        RecognitionTraceEntity::class,
     ],
     version = WarToolDatabase.VERSION,
     exportSchema = true,
@@ -57,6 +63,10 @@ abstract class WarToolDatabase : RoomDatabase() {
 
     abstract fun memberOperationDao(): MemberOperationDao
 
+    abstract fun screenshotBatchDao(): ScreenshotBatchDao
+
+    abstract fun recognitionTraceDao(): RecognitionTraceDao
+
     companion object {
         const val DB_NAME: String = "coc_war_tool.db"
 
@@ -69,8 +79,15 @@ abstract class WarToolDatabase : RoomDatabase() {
          * v3（阶段3A）：`war_events` 新增可空列 `source_batch_id` + UNIQUE 索引
          * （截图批次与战报 1:1），迁移见 [DatabaseMigrations.MIGRATION_2_3]；
          * 升级后既有场次该列为 NULL，备份四文件格式不变。
+         *
+         * v4（花名册截图分类）：新增截图批次索引 `screenshot_batches`，迁移见
+         * [DatabaseMigrations.MIGRATION_3_4]；该表只是截图元数据，不进备份。
+         *
+         * v5（同名成员）：`members.canonical_name` 去掉 UNIQUE（允许同名），
+         * `war_members(event_id, player_name)` 去掉 UNIQUE（不再自动编号）；
+         * 迁移见 [DatabaseMigrations.MIGRATION_4_5]。
          */
-        const val VERSION: Int = 3
+        const val VERSION: Int = 6
 
         /**
          * 生产库装配（Hilt 通过 `DatabaseModule` 调用本函数）。

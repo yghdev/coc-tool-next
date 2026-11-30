@@ -2,12 +2,12 @@ package com.cocwar.next.feature.imports
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,14 +21,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cocwar.next.R
 import com.cocwar.next.core.platform.PlatformEntryPoint
 import com.cocwar.next.core.platform.capture.ScreenshotEntry
+import com.cocwar.next.core.platform.capture.ScreenshotKindBackfill
+import com.cocwar.next.domain.capture.ScreenshotKind
+import com.cocwar.next.domain.repository.ScreenshotIndexRepository
 import com.cocwar.next.core.platform.ocr.OcrEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -50,6 +57,8 @@ fun ImportScreen(
     onImported: (eventId: String) -> Unit,
     modifier: Modifier = Modifier,
     presetBatchId: String? = null,
+    /** 查看本次上传行溯源图（PRD FR-7.7）；null = 未接线，不显示入口。 */
+    onOpenTrace: ((batchId: String) -> Unit)? = null,
     viewModel: ImportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -61,12 +70,15 @@ fun ImportScreen(
         EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
             .screenshotGallery()
     }
+    val screenshotIndexRepository = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
+            .screenshotIndexRepository()
+    }
     var galleryEntries by remember { mutableStateOf(emptyList<ScreenshotEntry>()) }
+    var screenshotKinds by remember { mutableStateOf(emptyMap<String, ScreenshotKind>()) }
     var batchDialogVisible by remember { mutableStateOf(false) }
     /** 换材料时显式选中的批次；null 表示「跟最新一批走」。 */
     var selectedBatchId by rememberSaveable { mutableStateOf<String?>(null) }
-    /** 外部 AI 回程接续条（spec 7.7.7）：分享成功后记住张数，粘贴成功即清除。 */
-    var externalAiSharedCount by remember { mutableStateOf<Int?>(null) }
     val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -99,63 +111,35 @@ fun ImportScreen(
         }
     }
 
-    // FR-11.4：把截图交给外部 AI 识别——App 只负责「发出去」与「把提示词带上」。
-    val shareGateway = remember(context) {
-        EntryPointAccessors.fromApplication(
-            context.applicationContext,
-            PlatformEntryPoint::class.java,
-        ).shareGateway()
-    }
-    val shareChooserTitle = stringResource(R.string.imports_share_chooser_title)
-    val shareFailedText = stringResource(R.string.imports_share_failed)
-
-    /**
-     * 分享一组截图给外部 AI：EXTRA_TEXT 带上战报提示词，同时写入剪贴板。
-     *
-     * 为什么同时复制到剪贴板：不是所有外部 AI 应用都读取 EXTRA_TEXT，
-     * 剪贴板是唯一在各家 App 都可靠的兜底；用户点一下输入框粘贴即可。
-     */
-    fun shareScreenshots(uris: List<android.net.Uri>) {
-        if (uris.isEmpty()) return
-        scope.launch {
-            val promptText = viewModel.buildPromptText(PromptKind.WAR_REPORT)
-            promptText?.takeIf { it.isNotBlank() }?.let { clipboard.setText(AnnotatedString(it)) }
-            val shared = shareGateway.shareImages(
-                uris = uris,
-                mimeType = "image/*",
-                text = promptText,
-                chooserTitle = shareChooserTitle,
-            )
-            if (shared) {
-                // 回程：切到 CSV 模式并留一条接续条，材料不会因为离开 App 而丢。
-                externalAiSharedCount = uris.size
-                viewModel.setImportMode(ImportMode.CSV)
-            }
-            snackbarHostState.showSnackbar(
-                if (shared) {
-                    context.getString(R.string.imports_share_prompt_injected, uris.size)
-                } else {
-                    shareFailedText
-                },
-            )
+    // 截图材料：进页面、切模式、从游戏/通知回来时都刷新图库；批次按整批展示。
+    suspend fun refreshScreenshotGallery() {
+        val entries = runCatching { withContext(Dispatchers.IO) { gallery.list() } }.getOrNull() ?: return
+        galleryEntries = entries
+        screenshotKinds = runCatching {
+            ScreenshotKindBackfill.ensureKinds(entries, gallery, screenshotIndexRepository)
+        }.getOrElse {
+            runCatching { screenshotIndexRepository.observeAll().first() }
+                .getOrDefault(emptyList()).associate { it.batchId to it.kind }
         }
-    }
-
-    // 相册兜底：图库里没有截图（或用户想用系统截图）时选 1 张直接分享。
-    val albumSharePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) shareScreenshots(listOf(uri))
-    }
-
-    // 截图材料：进页面与切模式时刷新图库；批次按整批展示，选中项默认跟最新一批。
-    LaunchedEffect(importMode) {
-        galleryEntries = withContext(Dispatchers.IO) { gallery.list() }
         // 图库变化后重读「已导入批次」：选择器禁用与材料卡默认选中都依赖它（阶段3B）。
         viewModel.refreshImportedBatches()
     }
-    val screenshotBatches = remember(galleryEntries) {
-        toBatches(galleryEntries) { fileName -> gallery.absolutePath(fileName) }
+    LaunchedEffect(importMode) { refreshScreenshotGallery() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) scope.launch { refreshScreenshotGallery() }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val screenshotBatches = remember(galleryEntries, screenshotKinds) {
+        toBatches(
+            entries = galleryEntries,
+            pathOf = { fileName -> gallery.absolutePath(fileName) },
+            kindOf = { groupId -> screenshotKinds[groupId] },
+            includeKind = ScreenshotKind.WAR,
+        )
     }
     val importedGroupIds = importedBatches.keys
     val selectedBatch = resolveSelectedBatch(screenshotBatches, selectedBatchId, importedGroupIds)
@@ -171,12 +155,14 @@ fun ImportScreen(
         selectedBatchId = batchId
     }
 
-    // 只有这一批真的存在且没导入过，才把它记成材料来源；否则保持「没有批次来源」，
-    // 避免把通知里的旧批次 id 写到回落后的另一批上（回落由 resolveSelectedBatch 负责）。
-    LaunchedEffect(presetBatchId, selectedBatch?.groupId) {
-        if (presetBatchId != null && selectedBatch?.groupId == presetBatchId) {
-            viewModel.onSourceBatchSelected(presetBatchId)
-        }
+    // 截图模式下，材料卡展示的那一批就是本场材料来源：保存时据此写 source_batch_id，
+    // 并把溯源长图绑到这场战报（PRD FR-7.7）。
+    // 之前只认通知带来的 presetBatchId，普通进入时批次来源一直是 null，
+    // 于是「查看上传行」入口在详情页永远不出现——真机就是这样漏掉的。
+    // 回落由 resolveSelectedBatch 负责：它给出的一定是「存在且未导入」的批次。
+    LaunchedEffect(importMode, selectedBatch?.groupId) {
+        if (importMode != ImportMode.SCREENSHOT) return@LaunchedEffect
+        viewModel.onSourceBatchSelected(selectedBatch?.groupId)
     }
 
     LaunchedEffect(viewModel) {
@@ -224,7 +210,6 @@ fun ImportScreen(
                         )
 
                         is ClipboardPasteKind.Csv -> {
-                            externalAiSharedCount = null
                             viewModel.onClipboardLoaded(kind.text)
                         }
                     }
@@ -256,29 +241,21 @@ fun ImportScreen(
                     snackbarHostState.showSnackbar(context.getString(R.string.imports_prompt_copied))
                 }
             },
-            onPickFromAlbum = {
-                albumSharePicker.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
             screenshotBatch = selectedBatch,
             isLatestBatch = isLatestBatch,
-            externalAiSharedCount = externalAiSharedCount,
             materialEmpty = materialEmpty,
             recognition = recognition,
             onRecognize = {
                 // 对当前选中的整批截图发起云端识别；没有材料时按钮已置灰。
-                selectedBatch?.let { target -> recognitionController.start(target.fileNames) }
+                selectedBatch?.let { target ->
+                    // PRD FR-7.7：批次 id 一起传进去，识别成功时据此落溯源图。
+                    recognitionController.start(target.fileNames, target.groupId)
+                }
             },
             onChangeBatch = { batchDialogVisible = true },
-            onShareBatch = {
-                // 主按钮：把当前整批截图 + 提示词交给外部 AI。
-                selectedBatch?.let { target ->
-                    scope.launch {
-                        val uris = withContext(Dispatchers.IO) { gallery.urisOf(target.fileNames) }
-                        shareScreenshots(uris)
-                    }
-                }
+            // PRD FR-7.7：只有截图来源的预览才有溯源图；批次 id 取当前选中项。
+            onOpenTrace = onOpenTrace?.let { open ->
+                selectedBatch?.let { batch -> { open(batch.groupId) } }
             },
         )
 
@@ -292,12 +269,6 @@ fun ImportScreen(
                     // 换材料即换批次来源：保存时写进 source_batch_id（阶段3B）。
                     viewModel.onSourceBatchSelected(groupId)
                     batchDialogVisible = false
-                },
-                onPickFromAlbum = {
-                    batchDialogVisible = false
-                    albumSharePicker.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                    )
                 },
                 onDismiss = { batchDialogVisible = false },
             )

@@ -22,7 +22,7 @@ import org.junit.Test
 /**
  * 导入契约模型的构造约束（PRD FR-1.1 / 1.4 / 1.6 / 7.5 / 6.8）。
  *
- * 这些约束是「不产出半份数据」「库内永不出现 -1」「同场 playerName 唯一」的最后闸门。
+ * 这些约束是「不产出半份数据」「库内永不出现 -1」「同场 memberId 唯一；展示名允许同名」的最后闸门。
  */
 class ImportModelConstraintsTest {
 
@@ -207,7 +207,7 @@ class ImportModelConstraintsTest {
     }
 
     @Test
-    fun `提交请求rank与playerName必须唯一`() {
+    fun `提交请求rank必须唯一 playerName允许同名`() {
         assertThrows(IllegalArgumentException::class.java) {
             ImportCommitRequest(
                 type = WarType.WAR,
@@ -215,13 +215,11 @@ class ImportModelConstraintsTest {
                 rows = listOf(commitRow(rank = 1), commitRow(rank = 1, playerName = "李四")),
             )
         }
-        assertThrows(IllegalArgumentException::class.java) {
-            ImportCommitRequest(
-                type = WarType.WAR,
-                createdAt = CREATED_AT,
-                rows = listOf(commitRow(rank = 1), commitRow(rank = 2, playerName = "张三")),
-            )
-        }
+        ImportCommitRequest(
+            type = WarType.WAR,
+            createdAt = CREATED_AT,
+            rows = listOf(commitRow(rank = 1), commitRow(rank = 2, playerName = "张三")),
+        )
     }
 
     @Test

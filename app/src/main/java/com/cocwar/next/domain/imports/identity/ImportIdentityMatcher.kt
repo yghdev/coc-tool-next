@@ -61,19 +61,42 @@ object ImportIdentityMatcher {
             .distinctBy { it.memberId }
         val usedMemberIds = HashSet<Long>()
         val occurrenceByName = HashMap<String, Int>()
+        val results = arrayOfNulls<ImportRowIdentityMatch>(rawNames.size)
 
+        // 第一趟：只做字面精确匹配（PRD 4.6.3「exact 优先」）。
+        //
+        // 必须与模糊分两趟：旧实现按行序处理，一行 0.5~0.6 的模糊命中会先占掉某个 memberId，
+        // 后面真正的字面同名行就拿不到它，被判成「新成员」——同一个人被拆成两个身份，
+        // 统计从此静默分叉。精确匹配是确定性事实，必须无条件优先于启发式猜测。
+        rawNames.forEachIndexed { rowIndex, rawName ->
+            results[rowIndex] = matchExact(
+                rowIndex = rowIndex,
+                rawName = rawName,
+                orderedCandidates = orderedCandidates,
+                usedMemberIds = usedMemberIds,
+                occurrenceByName = occurrenceByName,
+            )
+        }
+
+        // 第二趟：剩下的行才走模糊闸门（此时精确匹配占用的身份已经锁定）。
         return rawNames.mapIndexed { rowIndex, rawName ->
-            matchOne(rowIndex, rawName, orderedCandidates, usedMemberIds, occurrenceByName)
+            results[rowIndex] ?: matchFuzzy(
+                rowIndex = rowIndex,
+                rawName = rawName,
+                orderedCandidates = orderedCandidates,
+                usedMemberIds = usedMemberIds,
+            )
         }
     }
 
-    private fun matchOne(
+    /** 第一趟：字面精确匹配。命中返回结果，未命中返回 null 交给第二趟。 */
+    private fun matchExact(
         rowIndex: Int,
         rawName: String,
         orderedCandidates: List<MemberCandidateProfile>,
         usedMemberIds: MutableSet<Long>,
         occurrenceByName: MutableMap<String, Int>,
-    ): ImportRowIdentityMatch {
+    ): ImportRowIdentityMatch? {
         // EXACT 判定是「原始字符串完全相等」（PRD FR-1.5 / 4.6.3 字面命中）：
         // 归一化只用于相似度计算，绝不能把 "ABC" 静默关联到 "abc" 并置 confirmed。
         val exactCandidates = orderedCandidates.filter { it.canonicalName == rawName }
@@ -85,10 +108,10 @@ object ImportIdentityMatcher {
 
         if (preselected != null) {
             usedMemberIds += preselected.memberId
-            val gate = if (exactCandidates.size == 1) {
-                IdentityMatchGate.EXACT_UNIQUE
-            } else {
-                IdentityMatchGate.EXACT_AMBIGUOUS
+            val gate = when {
+                exactCandidates.size > 1 -> IdentityMatchGate.EXACT_AMBIGUOUS
+                !preselected.inRoster -> IdentityMatchGate.RETURN_SUSPECTED
+                else -> IdentityMatchGate.EXACT_UNIQUE
             }
             val best = MemberSuggestion(
                 memberId = preselected.memberId,
@@ -101,8 +124,16 @@ object ImportIdentityMatcher {
                 .map { it to NameSimilarity.similarity(rawName, it.canonicalName) }
             return buildMatch(rowIndex, rawName, gate, best, others)
         }
+        return null
+    }
 
-        // 模糊闸门：只用尚未被本场其他行占用的身份。
+    /** 第二趟：模糊闸门，只用尚未被本场其他行占用的身份。 */
+    private fun matchFuzzy(
+        rowIndex: Int,
+        rawName: String,
+        orderedCandidates: List<MemberCandidateProfile>,
+        usedMemberIds: MutableSet<Long>,
+    ): ImportRowIdentityMatch {
         val scored = orderedCandidates
             .filter { it.memberId !in usedMemberIds }
             .map { it to NameSimilarity.similarity(rawName, it.canonicalName) }
@@ -122,10 +153,11 @@ object ImportIdentityMatcher {
         }
 
         usedMemberIds += bestEntry.first.memberId
-        val gate = if (bestEntry.second >= FUZZY_AUTO_THRESHOLD) {
-            IdentityMatchGate.FUZZY_AUTO
-        } else {
-            IdentityMatchGate.FUZZY_CONFIRM
+        val gate = when {
+            bestEntry.second >= FUZZY_AUTO_THRESHOLD && !bestEntry.first.inRoster ->
+                IdentityMatchGate.RETURN_SUSPECTED
+            bestEntry.second >= FUZZY_AUTO_THRESHOLD -> IdentityMatchGate.FUZZY_AUTO
+            else -> IdentityMatchGate.FUZZY_CONFIRM
         }
         val best = MemberSuggestion(
             memberId = bestEntry.first.memberId,
@@ -180,6 +212,7 @@ object ImportIdentityMatcher {
     private fun recommendedLinkStatus(gate: IdentityMatchGate): LinkStatus = when (gate) {
         IdentityMatchGate.EXACT_UNIQUE, IdentityMatchGate.NO_MATCH -> LinkStatus.CONFIRMED
         IdentityMatchGate.EXACT_AMBIGUOUS,
+        IdentityMatchGate.RETURN_SUSPECTED,
         IdentityMatchGate.FUZZY_AUTO,
         IdentityMatchGate.FUZZY_CONFIRM,
         -> LinkStatus.PENDING

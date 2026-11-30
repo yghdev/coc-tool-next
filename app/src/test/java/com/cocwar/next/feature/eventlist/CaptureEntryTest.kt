@@ -15,6 +15,7 @@ import com.cocwar.next.core.ui.theme.CocWarToolTheme
 import com.cocwar.next.domain.capture.ScreenshotToolItem
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,7 +74,7 @@ class CaptureEntryTest {
     }
 
     @Test
-    fun `无障碍已启用但服务没连上时仍高亮无障碍截屏`() {
+    fun `无障碍已启用但服务没连上时先等待重连而不跳工具页`() {
         ShadowSettings.setCanDrawOverlays(true)
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Settings.Secure.putString(
@@ -85,10 +86,10 @@ class CaptureEntryTest {
 
         composeRule.onNodeWithText(ENTRY_LABEL).performClick()
 
-        // 服务实例在单测里永远是 null（真机由系统绑定），所以这一步仍然停在无障碍项，
-        // 而不是误判成「已开启可以截屏」。
-        composeRule.waitUntil(WAIT_TIMEOUT_MILLIS) { openedCount == 1 }
-        assertEquals(ScreenshotToolItem.ACCESSIBILITY_CAPTURE, openedTool)
+        // 服务实例在单测里永远是 null（真机由系统绑定），这里只验证不再直接跳工具页。
+        composeRule.waitForIdle()
+        assertEquals(0, openedCount)
+        assertNull(openedTool)
     }
 
     private fun setHost() {

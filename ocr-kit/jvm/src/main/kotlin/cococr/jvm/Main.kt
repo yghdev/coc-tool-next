@@ -4,6 +4,7 @@ import cococr.CocOcr
 import cococr.DeepSeekProvider
 import cococr.OcrProvider
 import cococr.QwenProvider
+import cococr.RowPrompts
 import cococr.StarCnn
 import cococr.WarFrame
 import cococr.jvm.JvmImage.Companion.load
@@ -19,6 +20,9 @@ import cococr.jvm.JvmImage.Companion.load
  * CSV 约定（与 App/真值一致）：未使用的进攻对手序号写 0；缺失摧毁率写 -1。
  */
 fun main(args: Array<String>) {
+    if (args.firstOrNull() == "roster") {
+        kotlin.system.exitProcess(runRoster(args.drop(1)))
+    }
     var cmd: String? = null
     var rosterPath: String? = null
     var outDir: String? = null
@@ -27,7 +31,7 @@ fun main(args: Array<String>) {
     var i = 0
     while (i < args.size) {
         when (args[i]) {
-            "ocr", "full" -> cmd = args[i]
+            "ocr", "full", "rows", "strips" -> cmd = args[i]
             "--roster" -> rosterPath = args[++i]
             "--out" -> outDir = args[++i]
             "--csv" -> csvPath = args[++i]
@@ -36,8 +40,11 @@ fun main(args: Array<String>) {
         i++
     }
     if (cmd == null || files.isEmpty()) {
-        println("用法: ocr-kit <ocr|full> [--roster <txt|csv>] [--out <dir>] [--csv <file>] <png...>")
+        println("用法: ocr-kit <ocr|full|rows|strips|roster> [--roster <txt|csv>] [--out <dir>] [--csv <file>] <png...>")
         return
+    }
+    if (cmd == "strips") {
+        kotlin.system.exitProcess(runStrips(files, outDir))
     }
     val (provider, fallback) = pickProviders()
     val cnn = StarCnn.fromResource()
@@ -70,6 +77,21 @@ fun main(args: Array<String>) {
             if (csvPath != null) java.io.File(csvPath).writeText(joined, Charsets.UTF_8)
             for (l in res.rows) println(l.joinToString(",") { CocOcr.csvField(it) })
         }
+        "rows" -> {
+            val rowProvider = pickRowProvider()
+            if (outDir != null) java.io.File(outDir).mkdirs()
+            val frames = files.map { WarFrame(java.io.File(it).name, load(it)) }
+            val res = CocOcr.fullScanRows(cnn, rowProvider, frames, roster, PngEncoderJvm(), { name, text ->
+                if (outDir != null) {
+                    java.io.File(outDir, name.substringBeforeLast('.') + ".rows.json.txt")
+                        .writeText(text, Charsets.UTF_8)
+                }
+            })
+            for (d in res.frameDebug) println("% " + d)
+            val joined = res.rows.joinToString("\n") { l -> l.joinToString(",") { CocOcr.csvField(it) } } + "\n"
+            if (csvPath != null) java.io.File(csvPath).writeText(joined, Charsets.UTF_8)
+            for (l in res.rows) println(l.joinToString(",") { CocOcr.csvField(it) })
+        }
         else -> println("未知命令 " + cmd)
     }
 }
@@ -91,6 +113,13 @@ fun pickProviders(): Pair<OcrProvider, OcrProvider?> {
     }
 }
 
+/** 按行切块的 qwen provider：提示词走 RowPrompts，task 不传（自由文本 JSON）。 */
+fun pickRowProvider(): OcrProvider {
+    val dashscope = System.getenv("DASHSCOPE_API_KEY")
+    if (dashscope.isNullOrBlank()) error("rows 需要 DASHSCOPE_API_KEY")
+    return QwenProvider(dashscope, transport = JvmTransport(), task = null, prompt = RowPrompts.WAR_ROW)
+}
+
 /** roster 文件：txt 每行一名；csv 取第一列（跳表头）。 */
 fun loadRoster(path: String): List<String> {
     val text = java.io.File(path).readText(Charsets.UTF_8)
@@ -101,7 +130,25 @@ fun loadRoster(path: String): List<String> {
         .toList()
 }
 
-/** JVM PNG 编码：crop 结果一定是 JvmImage。 */
+/** JVM PNG 编码：兼容 JvmImage 与 roster 模块的内存位图。 */
 class PngEncoderJvm : cococr.PngEncoder {
-    override fun encode(im: cococr.RgbImage): ByteArray = (im as JvmImage).toPngBytes()
+    override fun encode(im: cococr.RgbImage): ByteArray {
+        if (im is cococr.roster.BufferedRgbImage) {
+            val buffered = java.awt.image.BufferedImage(
+                im.width, im.height, java.awt.image.BufferedImage.TYPE_INT_ARGB,
+            )
+            buffered.setRGB(0, 0, im.width, im.height, im.pixelsRef(), 0, im.width)
+            return png(buffered)
+        }
+        if (im is JvmImage) return im.toPngBytes()
+        val buffered = java.awt.image.BufferedImage(im.width, im.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        for (y in 0 until im.height) for (x in 0 until im.width) buffered.setRGB(x, y, im.pixel(x, y))
+        return png(buffered)
+    }
+
+    private fun png(image: java.awt.image.BufferedImage): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        javax.imageio.ImageIO.write(image, "png", out)
+        return out.toByteArray()
+    }
 }

@@ -13,8 +13,8 @@ import androidx.room.PrimaryKey
  * - `event_id` → [WarEventEntity].id，**ON DELETE CASCADE**：删战报连带删参战记录与进攻；
  * - `member_id` → [MemberEntity].id，**ON DELETE RESTRICT**：有历史战报的身份不允许删除，
  *   必须先合并或清空历史（PRD 4.8）；
- * - `(event_id, rank)` / `(event_id, player_name)` / `(event_id, member_id)` 三个唯一索引：
- *   同场排名唯一、同场展示名唯一、同一身份在一场里只出现一次（PRD 4.2.6 / 4.6.3）。
+ * - `(event_id, rank)` / `(event_id, member_id)` 唯一索引：同场排名唯一、同一身份在一场里只出现一次；
+ *   同名成员的 `player_name` 允许重复，展示靠 rank 区分，不再自动编号（PRD 4.6.3）。
  *
  * [rawName] 是截图/CSV 的原始名字，一字不改；[playerName] 是同场消歧后的展示名。
  * 枚举 `roleSnapshot` / `linkStatus` 以 wire value 落库（`coLeader`、`pending` 等）。
@@ -37,7 +37,6 @@ import androidx.room.PrimaryKey
     ],
     indices = [
         Index(value = ["event_id", "rank"], unique = true),
-        Index(value = ["event_id", "player_name"], unique = true),
         Index(value = ["event_id", "member_id"], unique = true),
         // 按身份查历史（统计一律按 memberId 聚合，PRD 4.6 / 6.4）。
         Index(value = ["member_id"]),

@@ -12,6 +12,7 @@ import com.cocwar.next.domain.model.WarEventDetail
 import com.cocwar.next.domain.model.WarMemberWithAttacks
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.MemberAlreadyInEventException
+import com.cocwar.next.domain.repository.RecognitionTraceRepository
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.WarEventRepository
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -59,6 +61,7 @@ class EventDetailViewModel @Inject constructor(
     memberRepository: MemberRepository,
     rosterRepository: RosterRepository,
     private val csvExportRepository: CsvExportRepository,
+    private val traceRepository: RecognitionTraceRepository,
     @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -88,8 +91,16 @@ class EventDetailViewModel @Inject constructor(
                     warEventRepository.observeEventDetail(id),
                     rosterRepository.observeRoster(),
                     memberRepository.observeMembers(),
-                ) { detail, roster, members -> buildState(detail, roster, members) }
+                    // PRD FR-7.7：有溯源图才显示「查看上传行」；查不到就是 null，界面自动隐藏。
+                    traceRepository.observeTraceBatchId(id),
+                ) { detail, roster, members, traceBatchId ->
+                    buildState(detail, roster, members, traceBatchId)
+                }
             }
+        }
+        // 读取失败要落到明确的错误态，否则 stateIn 上游终止、页面卡在加载中。
+        .catch { throwable ->
+            emit(EventDetailUiState.Failed(throwable.message ?: "读取战报详情失败"))
         }
         // 状态合并与三态换算搬离主线程，首帧组合不再与重计算抢 Main。
         .flowOn(defaultDispatcher)
@@ -293,6 +304,7 @@ class EventDetailViewModel @Inject constructor(
         detail: WarEventDetail?,
         roster: List<RosterMember>,
         members: List<Member>,
+        traceBatchId: String? = null,
     ): EventDetailUiState {
         if (detail == null) return EventDetailUiState.NotFound
 
@@ -319,6 +331,7 @@ class EventDetailViewModel @Inject constructor(
             },
             pendingCount = sortedMembers.count { it.warMember.linkStatus == LinkStatus.PENDING },
             allMembers = members.sortedBy { it.canonicalName },
+            traceBatchId = traceBatchId,
         )
     }
 

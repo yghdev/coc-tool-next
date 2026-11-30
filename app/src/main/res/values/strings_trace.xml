@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trace_title">上传行</string>
+    <string name="trace_title_with_rows">上传行 · %1$d 行</string>
+    <string name="trace_loading">正在读取溯源图…</string>
+    <string name="trace_description">这是本次识别实际上传的 %1$d 行，与下方数据逐行对应。</string>
+    <string name="trace_image_description">上传行溯源长图</string>
+    <string name="trace_missing_title">溯源图已不存在</string>
+    <string name="trace_missing_description">这张长图可能已被清理。重新识别该批次可以再生成一张。</string>
+    <string name="trace_entry">查看上传行</string>
+</resources>

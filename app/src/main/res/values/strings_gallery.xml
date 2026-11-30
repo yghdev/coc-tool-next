@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="gallery_title">截图图库（%1$d 张）</string>
+    <string name="gallery_load_failed">截图读取失败</string>
     <string name="gallery_loading">正在读取截图…</string>
     <string name="gallery_empty_title">还没有截图</string>
     <string name="gallery_empty_description">开启悬浮球后在游戏里长按悬浮球即可截屏；截图保存在应用内部，不会进入系统相册。</string>
@@ -9,4 +10,9 @@
     <string name="gallery_group_single">单张截图</string>
     <string name="gallery_group_summary">连续截屏 · 共 %1$d 张</string>
     <string name="gallery_viewer_position">%1$d / %2$d</string>
+    <string name="gallery_kind_war">战报</string>
+    <string name="gallery_kind_roster">花名册</string>
+    <string name="gallery_kind_unknown">未分类</string>
+    <string name="gallery_filter_all">全部</string>
+    <string name="gallery_change_kind">改类型</string>
 </resources>

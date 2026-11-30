@@ -22,6 +22,14 @@ sealed interface EventDetailUiState {
     /** 事件不存在（被删除或路由失效）：中性空态，不显示「加载失败」。 */
     data object NotFound : EventDetailUiState
 
+    /**
+     * 读取失败（库损坏 / 迁移后约束不满足）：与 [NotFound] 严格区分。
+     *
+     * 没有这一支时，Room 读异常会让 Flow 终止、页面永远停在 Loading；
+     * 而把失败当成 NotFound 又会告诉用户「这场战报不存在」，都是错的。
+     */
+    data class Failed(val message: String) : EventDetailUiState
+
     data class Content(
         val event: WarEvent,
         val stats: SingleEventStats,
@@ -33,6 +41,11 @@ sealed interface EventDetailUiState {
         val pendingCount: Int,
         /** 身份纠正弹层的全部候选身份（按 canonicalName 排序）。 */
         val allMembers: List<Member>,
+        /**
+         * 上传行溯源图的批次 id（PRD FR-7.7）；null = 这场没有溯源图
+         * （CSV 导入、手工新建、或识别时还没开这个能力）。
+         */
+        val traceBatchId: String? = null,
     ) : EventDetailUiState
 }
 

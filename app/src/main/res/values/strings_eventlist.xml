@@ -49,6 +49,7 @@
     <!-- 空态：全库无数据 / 当月无任何类型 / 当月有数据但当前类型无（PRD FR-2.2 / FR-4.5） -->
     <!-- 空月份永远显示中性空态，绝不出现「加载失败」类错误文案 -->
     <string name="eventlist_loading">正在读取战报</string>
+    <string name="eventlist_load_failed">战报读取失败</string>
     <string name="eventlist_empty_all_title">还没有战报</string>
     <string name="eventlist_empty_all_description">导入第一份战报后，就能在这里查看和筛选。</string>
     <string name="eventlist_empty_month_title">%1$s 暂无战报</string>

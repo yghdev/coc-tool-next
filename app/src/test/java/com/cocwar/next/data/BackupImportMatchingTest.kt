@@ -14,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 导入四步匹配、冲突默认策略与预览统计测试（PRD FR-8.2 / 11.4 场景 2–4 / 9）。
@@ -39,6 +40,11 @@ class BackupImportMatchingTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
     }
 

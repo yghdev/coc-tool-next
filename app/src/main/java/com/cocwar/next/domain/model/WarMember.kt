@@ -5,8 +5,8 @@ package com.cocwar.next.domain.model
  *
  * 三种名字必须分清：
  * - [rawName]：截图/CSV 里的原始名字，一字不改；
- * - [playerName]：同场消歧后的展示名（如 `余味2`），同场唯一；
- * - 关联到谁由 [memberId] 决定，编号后缀不参与身份判定。
+ * - [playerName]：本场展示名，允许同名；展示用 [rank] 区分；
+ * - 关联到谁由 [memberId] 决定，名字不参与身份判定。
  *
  * [rank] 同时承担「游戏显示排名」与「截图行序」两种职责，非空且同场唯一。
  * [totalStars] 是**有效贡献星数**（游戏显示值），不是逐次进攻星数之和。

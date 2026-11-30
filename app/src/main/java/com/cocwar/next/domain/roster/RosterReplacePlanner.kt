@@ -1,5 +1,8 @@
 package com.cocwar.next.domain.roster
 
+import com.cocwar.next.domain.imports.IdentityMatchGate
+import com.cocwar.next.domain.imports.MemberCandidateProfile
+import com.cocwar.next.domain.imports.identity.ImportIdentityMatcher
 import com.cocwar.next.domain.model.Member
 import com.cocwar.next.domain.model.RosterMember
 
@@ -14,7 +17,7 @@ import com.cocwar.next.domain.model.RosterMember
  * - `parsed.errors` 非空 ⇒ 禁止确认（[RosterReplaceOutcome.Invalid]）；
  * - 空名单 ⇒ 禁止执行，防误清空（[RosterReplaceOutcome.Empty]），无论当前花名册是否为空；
  * - 新名单人数 > 上限（默认 50）⇒ [RosterReplaceOutcome.TooMany]；
- * - 名字按 `canonicalName` 精确匹配已有 [Member]：唯一命中复用身份，否则加入 `newMemberNames` 等待新建；
+ * - 同名候选按在册顺序排列，解析行的 `occurrence` 决定绑定第几个；无法命中则加入 `newMemberNames` 等待新建；
  * - **不删除 Member、不改历史战报**：移出只表现为 RosterEntry 删除（由 Repository 执行）。
  */
 object RosterReplacePlanner {
@@ -26,6 +29,7 @@ object RosterReplacePlanner {
         members: List<Member>,
         roster: List<RosterMember>,
         limit: Int = DEFAULT_LIMIT,
+        returnOverrides: Map<Int, Boolean> = emptyMap(),
     ): RosterReplaceOutcome {
         require(limit >= 0) { "花名册上限不能为负：$limit" }
 
@@ -37,11 +41,18 @@ object RosterReplacePlanner {
             return RosterReplaceOutcome.TooMany(limit = limit, total = parsed.entries.size)
         }
 
-        // 名字 → 已有 Member；同名时在册记录优先（它带当前职位）。
-        val memberByName = LinkedHashMap<String, Member>()
-        roster.forEach { memberByName.putIfAbsent(it.member.canonicalName, it.member) }
-        members.forEach { memberByName.putIfAbsent(it.canonicalName, it) }
-        val rosterByMemberId = roster.associateBy { it.member.id }
+        val rosterById = roster.associateBy { it.member.id }
+        val candidateProfiles = (members + roster.map { it.member }).distinctBy { it.id }.map { member ->
+            val rosterEntry = rosterById[member.id]
+            MemberCandidateProfile(
+                memberId = member.id,
+                canonicalName = member.canonicalName,
+                inRoster = rosterEntry != null,
+                sortOrder = rosterEntry?.entry?.sortOrder,
+                role = rosterEntry?.entry?.role,
+            )
+        }
+        val matches = ImportIdentityMatcher.match(parsed.entries.map { it.name }, candidateProfiles)
 
         val toAdd = mutableListOf<RosterBatchEntry>()
         val newMemberNames = mutableListOf<String>()
@@ -49,23 +60,36 @@ object RosterReplacePlanner {
         val unchanged = mutableListOf<RosterMember>()
         val keptMemberIds = HashSet<Long>()
 
-        parsed.entries.forEach { entry ->
-            val existingMember = memberByName[entry.name]
-            val existingRosterEntry = existingMember?.let { rosterByMemberId[it.id] }
-                ?: roster.firstOrNull { it.member.canonicalName == entry.name }
-            when {
-                existingRosterEntry == null -> {
-                    toAdd += entry
-                    if (existingMember == null) newMemberNames += entry.name
+        parsed.entries.forEachIndexed { index, entry ->
+            val match = matches[index]
+            val best = match.bestSuggestion
+            val active = best?.let { rosterById[it.memberId] }
+            val exactMatch = match.gate == IdentityMatchGate.EXACT_UNIQUE ||
+                match.gate == IdentityMatchGate.EXACT_AMBIGUOUS
+            if (active != null && exactMatch) {
+                if (active.entry.role == entry.role) {
+                    unchanged += active
+                } else {
+                    roleChanges += RosterRoleChange(
+                        member = active.member,
+                        from = active.entry.role,
+                        to = entry.role,
+                        sourceIndex = entry.sourceIndex,
+                    )
                 }
-                existingRosterEntry.entry.role == entry.role -> unchanged += existingRosterEntry
-                else -> roleChanges += RosterRoleChange(
-                    member = existingRosterEntry.member,
-                    from = existingRosterEntry.entry.role,
-                    to = entry.role,
+                keptMemberIds += active.member.id
+            } else {
+                val left = best?.takeIf { !it.inRoster }
+                val bindReturn = returnOverrides[entry.sourceIndex] ?: true
+                val chosenId = if (bindReturn) left?.memberId else null
+                toAdd += entry.copy(
+                    existingMemberId = chosenId,
+                    returnCandidateId = left?.memberId,
+                    returnCandidateName = left?.canonicalName,
+                    identitySuggestions = match.suggestions,
                 )
+                if (chosenId == null) newMemberNames += entry.name
             }
-            existingMember?.let { keptMemberIds += it.id }
         }
 
         // 移出 = 在当前在册、但新名单里没有对应身份的人（Member 本身保留）。
@@ -78,6 +102,7 @@ object RosterReplacePlanner {
                 toRemove = toRemove,
                 unchanged = unchanged,
                 newMemberNames = newMemberNames,
+                candidateProfiles = candidateProfiles,
                 warnings = parsed.warnings,
             ),
         )

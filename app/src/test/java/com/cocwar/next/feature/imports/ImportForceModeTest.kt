@@ -72,6 +72,7 @@ class ImportForceModeTest : ImportViewModelTestBase() {
         warEventRepository = FakeWarEventRepository(),
         warImportRepository = FakeWarImportRepository(),
         settingsDataStore = store,
+        traceRepository = FakeRecognitionTraceRepository(),
     )
 }
 

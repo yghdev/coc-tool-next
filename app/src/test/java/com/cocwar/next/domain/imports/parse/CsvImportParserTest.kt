@@ -101,6 +101,16 @@ class CsvImportParserTest {
     }
 
     @Test
+    fun `对手序号为0时静默按未记录处理不产生异常提示`() {
+        val result = draft("$HEADER\n张三,1,3,100,80,0,0")
+
+        val attacks = result.rows.single().attacks
+        assertEquals(listOf(null, null), attacks.map { it.opponentRank })
+        assertTrue("0 是未记录对手，不应产生 warning", result.warnings.none { it.contains("对手序号") })
+        assertEquals(0, result.unclearCellCount)
+    }
+
+    @Test
     fun `7列格式 第二槽位对手序号写入`() {
         val result = draft("$HEADER\n张三,1,3,100,80,7,9")
 

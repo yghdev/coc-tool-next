@@ -38,4 +38,10 @@ interface OcrProvider {
     val id: String
 
     fun recognize(png: ByteArray, name: String): OcrText
+
+    /**
+     * 带提示词的识别（按行切块用）。默认忽略提示词，保持旧 provider 行为不变；
+     * 支持自定义提示词的引擎（QwenProvider）覆盖本方法。
+     */
+    fun recognize(png: ByteArray, name: String, prompt: String): OcrText = recognize(png, name)
 }

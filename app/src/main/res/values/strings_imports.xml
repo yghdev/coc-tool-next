@@ -36,11 +36,31 @@
     <!-- 导入页 · 预览 -->
     <string name="imports_preview_title">预览</string>
     <string name="imports_rows_count">共 %1$d 名成员</string>
+    <string name="imports_rows_filtered">逐行身份（%1$d / %2$d 行）</string>
     <string name="imports_unclear_banner">%1$d 处看不清，保存时按「0 / 未记录」处理</string>
     <string name="imports_warnings_title">解析提示</string>
     <string name="imports_league_full_banner">本月联赛已满 7 场，不能再保存联赛</string>
     <string name="imports_auto_name">保存后自动取名：%1$s</string>
     <string name="imports_save">保存战报</string>
+    <string name="imports_save_count">保存战报（共 %1$d 行）</string>
+    <string name="imports_review_summary">本场%1$s %2$d 名成员 · 新成员 %3$d · 待确认 %4$d · 总星数 %5$d</string>
+    <string name="imports_review_metric_rows">本场行数</string>
+    <string name="imports_review_metric_pending">待确认</string>
+    <string name="imports_review_metric_new">新成员</string>
+    <string name="imports_review_metric_existing">已有成员</string>
+    <string name="imports_review_filter_all">需处理 %1$d</string>
+    <string name="imports_review_filter_pending">待确认 %1$d</string>
+    <string name="imports_review_filter_new">新成员 %1$d</string>
+    <string name="imports_review_filter_existing">已有 %1$d</string>
+    <string name="imports_review_filter_unclear">看不清 %1$d</string>
+    <string name="imports_review_search">搜索名字或身份</string>
+    <string name="imports_review_empty">没有匹配的行</string>
+    <string name="imports_review_empty_all">没有需要处理的成员，可直接保存</string>
+    <string name="imports_review_rows_attention">需处理（%1$d 行）</string>
+    <string name="imports_review_hidden_note">已隐藏 %1$d 行已有成员；筛选只影响查看，保存仍使用全部 %2$d 行；校验失败会整体回滚。</string>
+    <string name="imports_review_type">本场类型</string>
+    <string name="imports_review_save_note">筛选只影响查看，保存仍使用全部 %1$d 行；校验失败会整体回滚。</string>
+    <string name="imports_review_pending_banner">%1$d 行身份待确认，点行可修改绑定。</string>
     <string name="imports_saving">正在保存…</string>
     <string name="imports_back_to_input">返回修改</string>
 
@@ -54,7 +74,12 @@
     <string name="imports_attack_destruction">%1$d%%</string>
     <string name="imports_opponent">对手 %1$d</string>
     <string name="imports_identity_existing">已有「%1$s」</string>
+    <string name="imports_identity_short_existing">已有</string>
+    <string name="imports_identity_short_pending">待确认</string>
+    <string name="imports_identity_short_return">疑似回归</string>
+    <string name="imports_identity_short_new">新成员</string>
     <string name="imports_identity_existing_pending">已有「%1$s」· 待确认</string>
+    <string name="imports_identity_return_suspected">疑似旧成员回归：%1$s</string>
     <string name="imports_identity_new">新成员「%1$s」</string>
     <string name="imports_identity_suggestion">建议「%1$s」· 相似度 %2$d%%</string>
     <string name="imports_identity_alternatives">另有 %1$d 个相近候选</string>

@@ -63,18 +63,12 @@ internal fun ImportContent(
     modifier: Modifier = Modifier,
     onDuplicateConfirmed: () -> Unit = {},
     onDuplicateCancelled: () -> Unit = {},
-    /** 相册兜底：图库没有截图时从系统相册选 1 张分享给外部 AI。 */
-    onPickFromAlbum: () -> Unit = {},
     /** 截图模式当前选中的批次（spec 7.7.3）；CSV 模式为 null。 */
     screenshotBatch: ScreenshotBatchUi? = null,
     /** 选中的是不是最新一批，只影响材料卡标题措辞。 */
     isLatestBatch: Boolean = true,
     /** 换材料：打开整批选择器。 */
     onChangeBatch: () -> Unit = {},
-    /** 主按钮：把当前批次（整批截图 + 提示词）分享给外部 AI。 */
-    onShareBatch: () -> Unit = {},
-    /** 外部 AI 回程接续条的张数（spec 7.7.7）；null 表示不显示。 */
-    externalAiSharedCount: Int? = null,
     /** 导入模式（v2.4 §7.7.2）：截图 / CSV，记忆上次选择。 */
     importMode: ImportMode = ImportMode.CSV,
     onImportModeChange: (ImportMode) -> Unit = {},
@@ -84,6 +78,8 @@ internal fun ImportContent(
     recognition: RecognitionUi? = null,
     /** 识别主按钮：对当前选中批次发起云端 OCR。 */
     onRecognize: () -> Unit = {},
+    /** 查看本次实际上传的行（PRD FR-7.7）；null = 非截图来源，不显示入口。 */
+    onOpenTrace: (() -> Unit)? = null,
 ) {
     var editingRank by rememberSaveable { mutableIntStateOf(0) }
 
@@ -142,10 +138,7 @@ internal fun ImportContent(
                         onChooseFile = onChooseFile,
                         batch = screenshotBatch,
                         isLatestBatch = isLatestBatch,
-                        onPickFromAlbum = onPickFromAlbum,
                         onChangeBatch = onChangeBatch,
-                        onShareBatch = onShareBatch,
-                        externalAiStrip = externalAiSharedCount,
                         materialEmpty = materialEmpty,
                         recognition = recognition,
                         onRecognize = onRecognize,
@@ -158,10 +151,11 @@ internal fun ImportContent(
                         type = state.type,
                         data = state.data,
                         saving = false,
-                        onTypeSelected = onTypeSelected,
                         onSave = onSave,
                         onBackToInput = onBackToInput,
                         onEditIdentity = { rank -> editingRank = rank },
+                        onTypeSelected = onTypeSelected,
+                        onOpenTrace = onOpenTrace,
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -169,10 +163,10 @@ internal fun ImportContent(
                         type = state.type,
                         data = state.data,
                         saving = true,
-                        onTypeSelected = onTypeSelected,
                         onSave = onSave,
                         onBackToInput = onBackToInput,
                         onEditIdentity = { rank -> editingRank = rank },
+                        onOpenTrace = onOpenTrace,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

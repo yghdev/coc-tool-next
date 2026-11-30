@@ -3,7 +3,7 @@
 
     <!--
       v3.5 恢复云端 OCR（PRD FR-7）：导入页「在 App 内识别」需要联网调用
-      百炼 / DeepSeek 的 OCR 接口；只上传裁剪后的战报截图区域，不上传其他数据。
+      百炼的 OCR 接口；只上传裁剪后的战报截图区域，不上传其他数据。
       不开在线识别时 App 依旧零请求。
     -->
     <uses-permission android:name="android.permission.INTERNET" />

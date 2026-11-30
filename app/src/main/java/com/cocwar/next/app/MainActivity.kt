@@ -38,23 +38,30 @@ class MainActivity : ComponentActivity() {
      * 两条路都写这里；导航壳消费后清空，避免重组或旋屏重复跳转。
      */
     private val pendingCaptureBatchId = MutableStateFlow<String?>(null)
+    private val pendingCaptureBatchKind = MutableStateFlow<String?>(null)
 
     private val captureBatchId: StateFlow<String?> = pendingCaptureBatchId.asStateFlow()
+    private val captureBatchKind: StateFlow<String?> = pendingCaptureBatchKind.asStateFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         pendingCaptureBatchId.value = intent.captureBatchId()
+        pendingCaptureBatchKind.value = intent.captureBatchKind()
         setContent {
             val themeMode by settingsDataStore.themeMode.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
             val batchId by captureBatchId.collectAsStateWithLifecycle()
+            val batchKind by captureBatchKind.collectAsStateWithLifecycle()
             CocWarToolTheme(themeMode = themeMode) {
                 WarToolApp(
                     entryBatchId = batchId,
+                    entryBatchKind = batchKind,
                     onEntryBatchConsumed = {
                         // 消费即抹掉 Intent 里的 extra：否则同一次启动内旋屏重建会再跳一次导入页。
                         intent?.removeExtra(CaptureNotification.EXTRA_BATCH_ID)
+                        intent?.removeExtra(CaptureNotification.EXTRA_BATCH_KIND)
                         pendingCaptureBatchId.value = null
+                        pendingCaptureBatchKind.value = null
                     },
                 )
             }
@@ -65,6 +72,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         pendingCaptureBatchId.value = intent.captureBatchId()
+        pendingCaptureBatchKind.value = intent.captureBatchKind()
     }
 }
 
@@ -75,5 +83,10 @@ class MainActivity : ComponentActivity() {
  */
 private fun android.content.Intent?.captureBatchId(): String? = this
     ?.getStringExtra(CaptureNotification.EXTRA_BATCH_ID)
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+
+private fun android.content.Intent?.captureBatchKind(): String? = this
+    ?.getStringExtra(CaptureNotification.EXTRA_BATCH_KIND)
     ?.trim()
     ?.takeIf { it.isNotEmpty() }

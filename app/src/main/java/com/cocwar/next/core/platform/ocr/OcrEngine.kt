@@ -1,13 +1,15 @@
 package com.cocwar.next.core.platform.ocr
 
+import com.cocwar.next.core.platform.capture.TraceRecorder
+import com.cocwar.next.domain.model.RecognitionTraceKind
 import cococr.CocOcr
-import cococr.OcrProvider
+import cococr.RowPrompts
 import cococr.StarCnn
 import cococr.WarFrame
+import cococr.WarOcrCheckpoint
+import cococr.OcrTransport
 import cococr.WarScanResult
 import cococr.android.AndroidImage
-import cococr.android.AndroidTransport
-import cococr.DeepSeekProvider
 import cococr.QwenProvider
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +22,7 @@ sealed interface OcrOutcome {
     /** 识别完成；[WarScanResult.rows] 即导入页 CSV 数据行。 */
     data class Success(val result: WarScanResult) : OcrOutcome
 
-    /** 两个引擎的 API Key 都没配置：引导用户去设置页。 */
+    /** 未配置百炼 API Key：引导用户去设置页。 */
     data object MissingKeys : OcrOutcome
 
     /** 引擎/网络失败（消息已带人话上下文，直接展示）。 */
@@ -28,14 +30,18 @@ sealed interface OcrOutcome {
 }
 
 /**
- * 在线识别引擎：把 ocr-kit 的 [CocOcr.fullScan] 与 App 的 Key 管理/位图/网络接起来。
+ * 在线识别引擎：把 ocr-kit 的 [CocOcr.fullScanRows] 与 App 的 Key 管理/位图/网络接起来。
  *
- * 引擎选择与 CLI 一致：两把 Key 都有 → 百炼 qwen3.5-ocr 主 + DeepSeek 兜底；
- * 只有一把 → 该引擎主、无兜底；一把都没有 → [OcrOutcome.MissingKeys]。
+ * 只使用百炼 DashScope Key：按行切块（JSON 行条带）。
+ * 未配置 Key → [OcrOutcome.MissingKeys]。
  */
 @Singleton
 class OcrEngine @Inject constructor(
     private val keyStore: OcrKeyStore,
+    private val checkpointStore: WarOcrCheckpointStore,
+    private val traceRecorder: TraceRecorder,
+    /** HTTP 传输由 Hilt 注入（[OcrTransportModule]）：测试可替身，也避免每处 new。 */
+    private val transport: OcrTransport,
 ) {
 
     /** 星数 CNN 权重随 ocr-kit core 一起打包；首次识别时加载一次。 */
@@ -46,44 +52,57 @@ class OcrEngine @Inject constructor(
      *
      * @param frames 已裁剪前的原始截图（裁剪/数星在门面内部完成）。
      * @param roster 花名册 canonical 名单（用于把识别名收敛到成员身份）；可为空。
+     * @param batchId 来源截图批次；非空时识别成功会生成上传行溯源图（PRD FR-7.7）。
      */
     suspend fun recognizeWar(
         frames: List<WarFrame>,
         roster: List<String>,
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
         onOcrText: (frame: String, text: String) -> Unit = { _, _ -> },
-        onFallbackText: (frame: String, text: String) -> Unit = { _, _ -> },
+        batchId: String? = null,
     ): OcrOutcome = withContext(Dispatchers.IO) {
         val dashscopeKey = keyStore.load(OcrEngineKind.DASHSCOPE)
-        val deepseekKey = keyStore.load(OcrEngineKind.DEEPSEEK)
-        if (dashscopeKey == null && deepseekKey == null) return@withContext OcrOutcome.MissingKeys
+            ?: return@withContext OcrOutcome.MissingKeys
 
-        val transport = AndroidTransport()
-        val (primary, fallback) = when {
-            dashscopeKey != null && deepseekKey != null ->
-                qwen(dashscopeKey, transport) to deepseek(deepseekKey, transport)
-            dashscopeKey != null -> qwen(dashscopeKey, transport) to null
-            else -> deepseek(deepseekKey!!, transport) to null
+        val onFrameText: (String, String) -> Unit = { frame, text ->
+            onOcrText(frame, text)
         }
-
-        var done = 0
         runCatching {
-            CocOcr.fullScan(
+            // 战报截图：按行切块（每行 1536×130 条带 + JSON），避免整帧 OCR 丢行/错位。
+            val rowProvider = QwenProvider(
+                apiKey = dashscopeKey,
+                transport = transport,
+                task = null,
+                prompt = RowPrompts.WAR_ROW,
+            )
+            CocOcr.fullScanRows(
                 cnn = cnn,
-                provider = primary,
+                provider = rowProvider,
                 frames = frames,
                 roster = roster,
                 encodePng = { im -> AndroidImage.pngBytes(im) },
-                onOcrText = { frame, text ->
-                    done++
-                    onProgress(done, frames.size)
-                    onOcrText(frame, text)
+                onOcrText = onFrameText,
+                rankProvider = rowProvider,
+                rankPrompt = RowPrompts.WAR_RANK,
+                onRowProgress = onProgress,
+                checkpoint = object : WarOcrCheckpoint {
+                    override fun read(key: String): String? =
+                        checkpointStore.read(CHECKPOINT_NAMESPACE + key)
+
+                    override fun write(key: String, value: String) =
+                        checkpointStore.write(CHECKPOINT_NAMESPACE + key, value)
                 },
-                fallbackProvider = fallback,
-                onFallbackText = onFallbackText,
             )
         }.fold(
-            onSuccess = { OcrOutcome.Success(it) },
+            onSuccess = { result ->
+                // PRD FR-7.7：把实际上传的行拼成长图留档；失败只记日志，不影响识别结果。
+                runCatching {
+                    traceRecorder.record(batchId, RecognitionTraceKind.WAR, result.uploadedRows)
+                }.onFailure {
+                    android.util.Log.w("cococr", "trace record failed", it)
+                }
+                OcrOutcome.Success(result)
+            },
             onFailure = { e ->
                 // 完整因果链进 logcat（tag=cococr）；用户可见消息带上因果链首行。
                 android.util.Log.e("cococr", "fullScan failed", e)
@@ -91,6 +110,12 @@ class OcrEngine @Inject constructor(
             },
         )
     }
+
+    /** 是否存在上次未完成的识别缓存。 */
+    fun hasCheckpoint(): Boolean = checkpointStore.hasAny(CHECKPOINT_NAMESPACE)
+
+    /** 识别全成功后清空断点；失败时保留，下次从已完成的行走。 */
+    fun clearCheckpoint() = checkpointStore.clear(CHECKPOINT_NAMESPACE)
 
     /** 异常及全部 cause 串成一行，避免 detail 丢掉真正根因。 */
     private fun chainOf(e: Throwable): String? {
@@ -104,7 +129,8 @@ class OcrEngine @Inject constructor(
         return if (parts.size <= 1) null else parts.joinToString(" <- ")
     }
 
-    private fun qwen(key: String, transport: cococr.OcrTransport): OcrProvider = QwenProvider(apiKey = key, transport = transport)
-
-    private fun deepseek(key: String, transport: cococr.OcrTransport): OcrProvider = DeepSeekProvider(apiKey = key, transport = transport)
+    private companion object {
+        /** 断点命名空间：与花名册识别共用同一个 SharedPreferences 文件，必须按前缀隔离。 */
+        const val CHECKPOINT_NAMESPACE: String = "war:"
+    }
 }

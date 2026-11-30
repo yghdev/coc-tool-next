@@ -10,6 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 截图批次 → 「第 N 场」查询测试（阶段3A，PRD 4.3 取号顺序 / 6.10 固定 UTC+8 自然月）。
@@ -32,6 +33,11 @@ class WarEventImportedBatchesTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+
+            traceDao = db.recognitionTraceDao(),
+
+
+            store = FakeTraceStore(),
         )
     }
 

@@ -74,19 +74,15 @@ class MemberRepositoryTest {
     }
 
     @Test
-    fun `canonicalName 重复抛清晰异常`() = runBlocking {
-        repository.insertMember(TestData.member(canonicalName = "余味", key = "uuid-1"))
+    fun `canonicalName 允许重复 并可按名查列表`() = runBlocking {
+        val first = repository.insertMember(TestData.member(canonicalName = "余味", key = "uuid-1"))
+        val second = repository.insertMember(TestData.member(canonicalName = "余味", key = "uuid-2"))
 
-        val failure = runCatching {
-            repository.insertMember(TestData.member(canonicalName = "余味", key = "uuid-2"))
-        }.exceptionOrNull()
-
-        assertTrue("期望 IllegalStateException，实际：${failure ?: "插入成功"}", failure is IllegalStateException)
-        assertTrue(
-            "异常信息必须点明 canonicalName 冲突",
-            failure!!.message.orEmpty().contains("canonicalName"),
+        assertEquals(2, db.rowCount("members"))
+        assertEquals(
+            listOf(first.id, second.id),
+            repository.findAllByCanonicalName("余味").map { it.id },
         )
-        assertEquals(1, db.rowCount("members"))
     }
 
     @Test

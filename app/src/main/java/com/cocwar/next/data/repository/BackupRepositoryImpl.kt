@@ -7,6 +7,7 @@ import com.cocwar.next.BuildConfig
 import com.cocwar.next.core.database.WarToolDatabase
 import com.cocwar.next.data.local.dao.AttackDao
 import com.cocwar.next.data.local.dao.MemberDao
+import com.cocwar.next.data.local.dao.RecognitionTraceDao
 import com.cocwar.next.data.local.dao.RosterDao
 import com.cocwar.next.data.local.dao.WarEventDao
 import com.cocwar.next.data.local.dao.WarMemberDao
@@ -53,6 +54,7 @@ class BackupRepositoryImpl @Inject constructor(
     private val warMemberDao: WarMemberDao,
     private val attackDao: AttackDao,
     private val rosterDao: RosterDao,
+    private val recognitionTraceDao: RecognitionTraceDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : BackupRepository {
 
@@ -110,6 +112,7 @@ class BackupRepositoryImpl @Inject constructor(
                     warMemberDao = warMemberDao,
                     attackDao = attackDao,
                     rosterDao = rosterDao,
+                    traceDao = recognitionTraceDao,
                     clock = clock,
                 ).importInTransaction(
                     content = content,

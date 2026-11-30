@@ -66,10 +66,10 @@ class RosterAddPlannerTest {
     }
 
     @Test
-    fun `同批重复行只保留首次出现`() {
+    fun `同批重复行保留并各自形成目标`() {
         val targets = testAddTargets(RosterAddPlanner.plan("张三\n李四\n张三\n 李四 ", emptyList(), emptyList()))
 
-        assertEquals(listOf("张三", "李四"), targets.map { it.name })
+        assertEquals(listOf("张三", "李四", "张三", "李四"), targets.map { it.name })
     }
 
     @Test

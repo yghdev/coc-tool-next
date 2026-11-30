@@ -21,7 +21,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -42,13 +45,18 @@ import com.cocwar.next.core.platform.capture.ScreenshotGrouping
 import com.cocwar.next.core.platform.overlay.FloatingBallController
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.SecondaryButton
+import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionHeader
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
+import com.cocwar.next.domain.capture.ScreenshotKind
+import com.cocwar.next.domain.capture.ScreenshotRetention
 import com.cocwar.next.domain.capture.ScreenshotToolItem
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -76,6 +84,7 @@ fun ScreenshotToolsScreen(
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenImport: (batchId: String?) -> Unit = {},
+    onOpenRoster: (batchId: String?) -> Unit = {},
     highlight: ScreenshotToolItem? = null,
 ) {
     val context = LocalContext.current
@@ -99,10 +108,26 @@ fun ScreenshotToolsScreen(
     var notificationsAllowed by remember { mutableStateOf(CaptureNotification.canPost(context)) }
     var notificationRequestDenied by remember { mutableStateOf(false) }
     var latestBatch by remember { mutableStateOf<ScreenshotGroup?>(null) }
+    var latestBatchKind by remember { mutableStateOf<ScreenshotKind?>(null) }
     var galleryRefreshKey by remember { mutableStateOf(0) }
+    // FR-11.8：保留期存 DataStore；页面持有当前值，选完立即生效。
+    var retention by remember { mutableStateOf(ScreenshotRetention.DEFAULT) }
+    var retentionDialogVisible by remember { mutableStateOf(false) }
+    val retentionSettings = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
+            .screenshotRetentionSettings()
+    }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        retention = retentionSettings.screenshotRetention.first()
+    }
     val gallery = remember(context) {
         EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
             .screenshotGallery()
+    }
+    val screenshotIndexRepository = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
+            .screenshotIndexRepository()
     }
     val notificationPermission = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -115,6 +140,9 @@ fun ScreenshotToolsScreen(
     LaunchedEffect(galleryRefreshKey) {
         latestBatch = withContext(Dispatchers.IO) {
             ScreenshotGrouping.group(gallery.list()).firstOrNull()
+        }
+        latestBatchKind = latestBatch?.let { batch ->
+            runCatching { screenshotIndexRepository.get(batch.groupId)?.kind }.getOrNull()
         }
     }
 
@@ -180,8 +208,10 @@ fun ScreenshotToolsScreen(
                 ) {
                     CaptureNotificationFallbackCard(
                         latestBatch = latestBatch,
+                        latestBatchKind = latestBatchKind,
                         requestDenied = notificationRequestDenied,
                         onOpenImport = onOpenImport,
+                        onOpenRoster = onOpenRoster,
                         onRequestPermission = {
                             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         },
@@ -323,7 +353,50 @@ fun ScreenshotToolsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            // PRD FR-11.8：截图是识别的原始输入，导入后只剩占空间的作用，
+            // 因此给一个保留期；「从不清理」与具体天数并列，用户不必理解「关闭」是什么。
+            SectionHeader(title = stringResource(R.string.settings_retention_section))
+            SectionCard(title = stringResource(R.string.settings_retention_title)) {
+                Text(
+                    text = stringResource(R.string.settings_retention_description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = sizes.minTouchTarget)
+                        .clickable { retentionDialogVisible = true },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (retention.isNever) {
+                                R.string.settings_retention_value_never
+                            } else {
+                                R.string.settings_retention_value
+                            },
+                            if (retention.isNever) "" else retention.days,
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
         }
+    }
+
+    if (retentionDialogVisible) {
+        RetentionPickerDialog(
+            current = retention,
+            onSelect = { picked ->
+                retention = picked
+                retentionDialogVisible = false
+                scope.launch { retentionSettings.setScreenshotRetention(picked) }
+            },
+            onDismiss = { retentionDialogVisible = false },
+        )
     }
 }
 

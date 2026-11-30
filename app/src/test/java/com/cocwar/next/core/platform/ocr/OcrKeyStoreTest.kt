@@ -37,8 +37,8 @@ class OcrKeyStoreTest {
     fun plainKeyNeverHitsDisk() = runTest {
         val fake = InMemoryPreferencesDataStore()
         val keyStore = OcrKeyStore(SettingsDataStore(fake), SuffixVault())
-        keyStore.save(OcrEngineKind.DEEPSEEK, "sk-secret")
-        val blob = fake.peek("ocr_deepseek_key")
+        keyStore.save(OcrEngineKind.DASHSCOPE, "sk-secret")
+        val blob = fake.peek("ocr_dashscope_key")
         assertEquals("密文应带加密痕迹", "enc:sk-secret", blob)
     }
 
@@ -53,9 +53,9 @@ class OcrKeyStoreTest {
     @Test
     fun clearRemovesKey() = runTest {
         val keyStore = store(SuffixVault())
-        keyStore.save(OcrEngineKind.DEEPSEEK, "sk-abc")
-        keyStore.clear(OcrEngineKind.DEEPSEEK)
-        assertNull(keyStore.load(OcrEngineKind.DEEPSEEK))
+        keyStore.save(OcrEngineKind.DASHSCOPE, "sk-abc")
+        keyStore.clear(OcrEngineKind.DASHSCOPE)
+        assertNull(keyStore.load(OcrEngineKind.DASHSCOPE))
         assertTrue(keyStore.hasNone())
     }
 

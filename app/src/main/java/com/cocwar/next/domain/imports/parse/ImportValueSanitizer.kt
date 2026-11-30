@@ -74,7 +74,11 @@ internal object ImportValueSanitizer {
             onUnclear()
             return null
         }
-        if (value <= 0) {
+        if (value == 0) {
+            // 0 = 未记录对手，按设计静默按对位处理，不算异常提示。
+            return null
+        }
+        if (value < 0) {
             warn("第 $lineNumber 行$columnLabel $value 不在 1..$MAX_OPPONENT_RANK，已按未记录处理")
             return null
         }

@@ -113,8 +113,9 @@ class RosterReplaceTest {
     @Test
     fun `批量替换新增时复用已有身份不新建`() = runBlocking {
         db.insertMember(TestData.member(canonicalName = "老人", key = "key-老人"))
+        val oldId = requireNotNull(db.memberDao().findByCanonicalName("老人")).id
         val plan = RosterReplacePlan(
-            toAdd = listOf(RosterBatchEntry("老人", Role.ELDER)),
+            toAdd = listOf(RosterBatchEntry("老人", Role.ELDER, existingMemberId = oldId)),
             roleChanges = emptyList(),
             toRemove = emptyList(),
             unchanged = emptyList(),

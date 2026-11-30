@@ -17,9 +17,9 @@ import org.junit.runner.RunWith
 /**
  * 唯一约束测试（PRD 4.2.6 约束汇总表）。
  *
- * 逐条验证：`externalKey`、`Member.key`、`Member.canonicalName`、
- * `(eventId, rank)`、`(eventId, playerName)`、`(eventId, memberId)`、
- * `(warMemberId, order)`、`sortOrder` 冲突时**数据库自己拒绝写入**。
+ * 逐条验证：`externalKey`、`Member.key`、`(eventId, rank)`、`(eventId, memberId)`、
+ * `(warMemberId, order)`、`sortOrder` 冲突时数据库拒绝写入；
+ * 成员名与同场 `playerName` 允许重复（同名身份由 id/key 区分）。
  */
 @RunWith(AndroidJUnit4::class)
 class DatabaseUniqueConstraintTest {
@@ -55,12 +55,10 @@ class DatabaseUniqueConstraintTest {
     }
 
     @Test
-    fun `members canonicalName 重复被拒绝`() = runBlocking {
+    fun `members canonicalName 允许重复`() = runBlocking {
         db.memberDao().insert(TestEntities.member(canonicalName = "余味", key = "uuid-1"))
-        assertWriteRejected {
-            db.memberDao().insert(TestEntities.member(canonicalName = "余味", key = "uuid-2"))
-        }
-        assertEquals(1, db.rowCount("members"))
+        db.memberDao().insert(TestEntities.member(canonicalName = "余味", key = "uuid-2"))
+        assertEquals(2, db.rowCount("members"))
     }
 
     @Test
@@ -78,17 +76,17 @@ class DatabaseUniqueConstraintTest {
     }
 
     @Test
-    fun `war_members 同场 playerName 重复被拒绝`() = runBlocking {
+    fun `war_members 同场 playerName 允许重复`() = runBlocking {
         val eventId = seedEvent()
         val firstMember = seedMember("余味")
-        val secondMember = seedMember("余味1")
+        val secondMember = db.memberDao().insert(
+            TestEntities.member(canonicalName = "余味", key = "member-key-2"),
+        )
         db.warMemberDao().insert(TestEntities.warMember(eventId, firstMember, rank = 1, playerName = "余味"))
-        assertWriteRejected {
-            db.warMemberDao().insert(
-                TestEntities.warMember(eventId, secondMember, rank = 2, playerName = "余味"),
-            )
-        }
-        assertEquals(1, db.rowCount("war_members"))
+        db.warMemberDao().insert(
+            TestEntities.warMember(eventId, secondMember, rank = 2, playerName = "余味"),
+        )
+        assertEquals(2, db.rowCount("war_members"))
     }
 
     @Test

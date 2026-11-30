@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 /** 设置页在线识别 Key 的状态：只暴露「是否已配置」，明文 Key 永不出 [OcrKeyStore]。 */
 data class OcrKeysUiState(
     val dashscopeConfigured: Boolean = false,
-    val deepseekConfigured: Boolean = false,
 )
 
 /**
@@ -34,12 +33,9 @@ class OcrKeysViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(
-                keyStore.observeConfigured(OcrEngineKind.DASHSCOPE),
-                keyStore.observeConfigured(OcrEngineKind.DEEPSEEK),
-            ) { dashscope, deepseek ->
-                OcrKeysUiState(dashscopeConfigured = dashscope, deepseekConfigured = deepseek)
-            }.collect { _uiState.value = it }
+            keyStore.observeConfigured(OcrEngineKind.DASHSCOPE).collect { dashscope ->
+                _uiState.value = OcrKeysUiState(dashscopeConfigured = dashscope)
+            }
         }
     }
 

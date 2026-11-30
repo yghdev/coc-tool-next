@@ -126,9 +126,25 @@ object Pipeline {
         return best to (cnt.sizeDistinct > 1)
     }
 
-    /** merge_rank（verify_full.py:534-560）。 */
-    fun mergeRank(cands: List<OcrRow>): Merged {
-        val best = cands.minWith(compareBy({ it.issues.size }, { if (it.interior) 0 else 1 }, { it.source }))
+    /**
+     * merge_rank（verify_full.py:534-560）。
+     *
+     * [preference] 非空时先按它降序选“更完整”的候选（大值优先），再按 issue 数 / interior / source
+     * 决胜；默认 null 完全保持旧行为（整帧链路与对齐测试不变）。按行切块用它优先保留字段更全、
+     * 或来自更后一帧的重复行。
+     */
+    fun mergeRank(cands: List<OcrRow>, preference: ((OcrRow) -> Int)? = null): Merged {
+        val comparator = if (preference == null) {
+            compareBy<OcrRow>({ it.issues.size }, { if (it.interior) 0 else 1 }, { it.source })
+        } else {
+            compareBy<OcrRow>(
+                { -preference(it) },
+                { it.issues.size },
+                { if (it.interior) 0 else 1 },
+                { it.source },
+            )
+        }
+        val best = cands.minWith(comparator)
         val out = best.copy()
         out.issues = best.issues.toMutableList()
         out.reocr = best.reocr.toMutableList()

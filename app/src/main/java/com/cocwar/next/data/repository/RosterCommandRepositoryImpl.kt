@@ -170,8 +170,10 @@ class RosterCommandRepositoryImpl @Inject constructor(
             var addedCount = 0
             var createdMemberCount = 0
             plan.toAdd.forEach { entry ->
-                val memberId = memberDao.findByCanonicalName(entry.name)?.id
-                    ?: createMember(entry.name, now).also { createdMemberCount++ }
+                val memberId = entry.existingMemberId?.let { id ->
+                    memberDao.getById(id)?.id
+                        ?: throw NoSuchElementException("要复用的成员身份不存在：memberId=$id")
+                } ?: createMember(entry.name, now).also { createdMemberCount++ }
                 if (rosterDao.getEntry(memberId) != null) return@forEach
                 val sortOrder = RosterSortOrder.next(maxSortOrder)
                 rosterDao.insert(
@@ -201,21 +203,15 @@ class RosterCommandRepositoryImpl @Inject constructor(
                 ?: throw NoSuchElementException("要复用的成员身份不存在：memberId=$memberId")
         } ?: createMember(target.name, now)
 
+    /** 同名不再冲突：每次新建都产生新的 id/key。 */
     private suspend fun createMember(canonicalName: String, now: Long): Long =
-        try {
-            memberDao.insert(
-                MemberEntity(
-                    key = UUID.randomUUID().toString(),
-                    canonicalName = canonicalName,
-                    createdAt = now,
-                ),
-            )
-        } catch (exception: SQLiteConstraintException) {
-            throw IllegalStateException(
-                "成员名「$canonicalName」已被其他身份占用，无法新建（PRD 4.2.2 canonicalName 全局唯一）",
-                exception,
-            )
-        }
+        memberDao.insert(
+            MemberEntity(
+                key = UUID.randomUUID().toString(),
+                canonicalName = canonicalName,
+                createdAt = now,
+            ),
+        )
 
     /** PRD 4.2.6 / FR-6.2 / 6.8：花名册最多 50 人；超限时不写库并给出具体数字。 */
     private fun ensureWithinLimit(currentCount: Int, netNewCount: Int) {

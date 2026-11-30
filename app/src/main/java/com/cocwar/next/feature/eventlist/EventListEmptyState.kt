@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.EmptyState
+import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.format.DateTimeFormat
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -25,6 +26,26 @@ internal fun EventListLoading() {
         contentAlignment = Alignment.Center,
     ) {
         LoadingState(message = stringResource(R.string.eventlist_loading))
+    }
+}
+
+/**
+ * 读取失败态：与空态严格区分（「读不出来」不是「没有数据」），并给出重试。
+ */
+@Composable
+internal fun EventListErrorState(
+    message: String,
+    onRetry: () -> Unit,
+) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        ErrorState(
+            title = stringResource(R.string.eventlist_load_failed),
+            message = message,
+            onRetry = onRetry,
+        )
     }
 }
 

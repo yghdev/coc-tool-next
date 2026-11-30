@@ -2,7 +2,7 @@
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；无账号、无多部落、无云同步。导入有两条途径：**粘贴 CSV**（剪贴板 / `.csv` 文件）与**截图识别**（整批滚动截屏 → 本地裁剪/数星 → 在线 OCR 出 CSV，或分享给外部 AI 后粘回 CSV）。
 
-当前版本：**0.11.0**（schema v3；UI v3.0–v3.3「暖砂·墨玉」；截图在线识别恢复；截屏通知回程；成员详情二级页）。签名发行版见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
+当前版本：**0.12.0**（schema v6；UI v3.0–v3.3「暖砂·墨玉」；成员同名与回归绑定；花名册截图识别；上传行溯源长图；截图保留期清理）。签名发行版见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
 
 ## 下载安装（发行版）
 
@@ -86,7 +86,7 @@
   - 全局合并：同场冲突拒绝、双方在册需选择、单事务迁移参战记录/在册/删除源身份、自动备份、操作记录
   - 成员身份页：待确认清单/批量纠正/合并建议（相似度 ≥0.8 且从未同场）/操作记录/全部成员改名合并
   - database schema **v3**：`member_operations`（1→2）+ `war_events.source_batch_id` 与 UNIQUE 索引（2→3）
-- **导入的两条途径（PRD v3.5）**：
+- **导入的两条途径（PRD v3.6）**：
   - **粘贴 CSV**：剪贴板粘贴 / 选择 `.csv` 文件 → 清障与列序守卫 → 预览（身份三档）→ 单事务保存；
   - **截图识别**：从截图图库选整批滚动截屏、或从系统相册选 1 张：
     - **在 App 内识别**（`ocr-kit`）：本地裁剪 + 数星 → 云端 OCR 文本（DashScope Qwen 主 / DeepSeek 兜底，Key 用户自填）→ CSV → 预览 → 保存；只上传裁剪图；
@@ -213,7 +213,7 @@ scripts/gradlew.sh :app:assembleRelease
 
 | 文档 | 内容 |
 | --- | --- |
-| [PRD v3.5](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [PRD v3.7](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
 | [需求追踪矩阵](docs/需求追踪矩阵.md) | 69 条需求的优先级、里程碑、验收方式与回归锁 |
 | [统计口径 RULES](docs/RULES.md) | PRD 第 6 章同步，实现期唯一口径权威 |
 | [UI-DESIGN-SPEC v3.3](docs/UI-DESIGN-SPEC.md) | UI 设计规范：暖砂·墨玉 / Token / 组件 / 5 槽导航 / 无障碍 |

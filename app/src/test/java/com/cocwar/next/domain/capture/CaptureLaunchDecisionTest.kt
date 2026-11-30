@@ -50,12 +50,13 @@ class CaptureLaunchDecisionTest {
     }
 
     @Test
-    fun `无障碍已启用但服务没连上时也是去无障碍设置但文案不同`() {
+    fun `无障碍已启用但服务没连上时先等待重连而不是跳设置`() {
         val decision = decideCaptureLaunch(ready().copy(accessibilityConnected = false))
 
-        assertEquals(CaptureNextAction.OPEN_ACCESSIBILITY, decision.action)
+        assertEquals(CaptureNextAction.WAIT_ACCESSIBILITY, decision.action)
         assertEquals(CaptureHint.ACCESSIBILITY_NOT_CONNECTED, decision.hint)
-        assertEquals(ScreenshotToolItem.ACCESSIBILITY_CAPTURE, decision.highlight)
+        assertNull(decision.highlight)
+        assertFalse(decision.opensTools)
         assertEquals(listOf(CaptureMissing.ACCESSIBILITY_CONNECTION), decision.missing)
     }
 

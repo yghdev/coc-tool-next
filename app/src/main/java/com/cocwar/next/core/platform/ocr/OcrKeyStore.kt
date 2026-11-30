@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.map
 /** 在线识别支持的两家云端引擎。 */
 enum class OcrEngineKind(val wireValue: String) {
     DASHSCOPE("dashscope"),
-    DEEPSEEK("deepseek"),
     ;
 
     companion object {

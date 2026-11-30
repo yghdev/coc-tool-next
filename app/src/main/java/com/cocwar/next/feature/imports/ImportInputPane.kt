@@ -51,14 +51,8 @@ internal fun ImportInputPane(
     onParseClicked: () -> Unit,
     onPasteClipboard: () -> Unit,
     onChooseFile: () -> Unit,
-    /** 空态里的「从系统相册选一张」（相册没有批次概念，选完直接分享）。 */
-    onPickFromAlbum: () -> Unit = {},
     /** 换材料：打开整批选择器。 */
     onChangeBatch: () -> Unit = {},
-    /** 主按钮：把当前批次（整批截图 + 提示词）分享给外部 AI。 */
-    onShareBatch: () -> Unit = {},
-    /** 外部 AI 回程接续条的张数（spec 7.7.7）；null 表示不显示。 */
-    externalAiStrip: Int? = null,
     /** 图库里的批次都已导入时的空态（阶段3B）；null = 没有截图或还有可用批次。 */
     materialEmpty: ScreenshotMaterialEmpty? = null,
     /** 在 App 内识别（v3.5 FR-7）：过程态；null = 空闲。 */
@@ -78,10 +72,6 @@ internal fun ImportInputPane(
             ),
         verticalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
-        externalAiStrip?.let { count ->
-            ExternalAiReturnStrip(count = count, onPaste = onPasteClipboard)
-        }
-
         ImportMaterialCard(
             mode = mode,
             state = state,
@@ -92,7 +82,6 @@ internal fun ImportInputPane(
             onPasteClipboard = onPasteClipboard,
             onChooseFile = onChooseFile,
             onChangeBatch = onChangeBatch,
-            onPickScreenshot = onPickFromAlbum,
             materialEmpty = materialEmpty,
         )
 
@@ -104,58 +93,21 @@ internal fun ImportInputPane(
             ImportFailureCard(failure = failure)
         }
 
-        PrimaryButton(
-            text = if (mode == ImportMode.CSV) {
-                stringResource(R.string.imports_parse)
-            } else if (batch != null) {
-                stringResource(R.string.imports_share_cta, batch.count)
-            } else {
-                stringResource(R.string.imports_share_cta_empty)
-            },
-            onClick = if (mode == ImportMode.SCREENSHOT) onShareBatch else onParseClicked,
-            enabled = mode != ImportMode.SCREENSHOT || batch != null,
-            fillMaxWidth = true,
-        )
-
-        // v3.5 FR-7：识别是外部 AI 的替代通道，不抢主按钮——放在分享按钮下方。
-        if (mode == ImportMode.SCREENSHOT) {
-            SecondaryButton(
+        if (mode == ImportMode.CSV) {
+            PrimaryButton(
+                text = stringResource(R.string.imports_parse),
+                onClick = onParseClicked,
+                enabled = true,
+                fillMaxWidth = true,
+            )
+        } else {
+            PrimaryButton(
                 text = stringResource(R.string.imports_recognize_cta),
                 onClick = onRecognize,
                 enabled = batch != null && recognition !is RecognitionUi.Running,
                 fillMaxWidth = true,
             )
             recognition?.let { RecognitionStatusStrip(recognition = it) }
-            Text(
-                text = stringResource(R.string.imports_route_hint_share),
-                style = MaterialTheme.typography.labelSmall,
-                color = LocalCocWarColors.current.textTertiary,
-            )
-        }
-    }
-}
-
-/** 外部 AI 回程接续条：告诉用户「材料已经出去了，拿到 CSV 往这儿贴」。 */
-@Composable
-private fun ExternalAiReturnStrip(count: Int, onPaste: () -> Unit) {
-    val spacing = LocalSpacing.current
-    val colors = LocalCocWarColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(LocalCocWarShapes.current.inset)
-            .background(colors.infoContainer)
-            .padding(horizontal = spacing.x3, vertical = spacing.x2),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.imports_external_ai_strip, count),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onInfoContainer,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = onPaste) {
-            Text(text = stringResource(R.string.imports_external_ai_paste))
         }
     }
 }

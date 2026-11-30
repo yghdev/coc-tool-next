@@ -17,4 +17,11 @@ interface PlatformEntryPoint {
     fun shareGateway(): ShareGateway
     fun screenshotGallery(): com.cocwar.next.core.platform.capture.ScreenshotGallery
     fun gameLauncher(): GameLauncher
+    fun screenshotIndexRepository(): com.cocwar.next.domain.repository.ScreenshotIndexRepository
+
+    /** 截图保留期等界面偏好直接走 DataStore，不为一行设置建 ViewModel（PRD FR-11.8）。 */
+    fun settingsDataStore(): com.cocwar.next.core.datastore.SettingsDataStore
+
+    /** 图库与截图工具页只需要保留期这一项偏好（窄接口）。 */
+    fun screenshotRetentionSettings(): com.cocwar.next.domain.repository.ScreenshotRetentionSettings
 }

@@ -11,6 +11,7 @@
 | `core` | 纯 Kotlin 无平台依赖：几何（Geometry/Resize/Cnn/Stars）、解析（Table/Parse）、合并（Pipeline）、名单（NameMatch）、Provider（Qwen/DeepSeek）、门面（CocOcr）。仅依赖 kotlinx-serialization-json 1.8.1 |
 | `jvm` | JVM 适配 + CLI：JvmImage（BufferedImage↔RgbImage、PNG 编码）、JvmTransport、MainKt |
 | `android` | Android 适配：AndroidImage（Bitmap 缓存像素数组 + PNG compress）、AndroidTransport |
+| `roster` | 花名册截图 OCR 的离线模块（裁剪/拼接/解析/合并/报告）；联网 OCR 通过 `RosterOcrGateway` 留缝 |
 
 ## 构建与测试
 
@@ -27,63 +28,64 @@ gray / resize / cnn / geometry / parse / table / namematch / pipeline-replay / s
 
 ```
 jvm.bat full --roster roster.txt --out <存OCR文本目录> --csv out.csv <png...>
+jvm.bat rows --out <dir> --csv out.csv <png...>   # 按行切块 + JSON（真实 qwen）
+jvm.bat strips --out <dir> <png...>               # 只做裁剪样张，不联网
 jvm.bat ocr [--out dir] <png...>   # 单引擎识别原文
-```
-引擎自动选择：有 `DASHSCOPE_API_KEY` → qwen3.5-ocr（table_parsing，主选）；
-否则 `DEEPSEEK_API_KEY` → DeepSeek tools/ocr（备选，multipart text_recognition）。
-
-## App 接入（后续）
-
-1. 依赖方式：把 `core` 源码目录（或打成 aar）加入 App；唯一外部依赖
-   kotlinx-serialization-json 已在 App 版本目录中。**不新增第三方依赖，符合 AGENTS 红线**。
-2. 调用入口（core 门面，无平台 API）：
-
-```kotlin
-val cnn = StarCnn.fromResource()                      // core 资源 star_cnn.json
-val frames = bitmaps.map { WarFrame(name, AndroidImage(bmp)) }
-val res = CocOcr.fullScan(
-    cnn, QwenProvider(dashscopeKey, transport = AndroidTransport()),
-    frames, rosterNames, PngEncoder { AndroidImage.pngBytes(it) },
-) { frameName, ocrText -> cache.save(frameName, ocrText) }
-// res.rows: List<List<String>>，列：成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号
-// res.merged: List<OcrRow>  结构化行（rank/name/stars/a1p/a1t/a1u/a2p/a2t/a2u/issues/sources）
-// res.frameDebug: List<String> 每帧诊断
+jvm.bat roster --pipeline a|b|c --out <dir> [--truth <csv>] [--text-dir <dir>] <图片...>  # 花名册离线调试
 ```
 
-3. 网络在调用线程执行（不做内部线程切换），App 侧自行包协程/worker；
-   Provider connectTimeout 15s / readTimeout 180s。
-4. CSV 字段约定：未使用的进攻 → 对手序号写 `0`；缺失摧毁率写 `-1`。
+## 统一行裁剪（战报 / 花名册共用 `RowGrid`）
 
-## 结果质量（9 张 real 帧真值验收）
+战报与花名册现在用同一套几何：调用方只提供「行锚点」游程（战报=右侧金色总星徽章，花名册=左侧彩色名次徽章），
+`RowGrid.fromRuns` 负责：
 
-| 字段 | 命中 |
+- 只用高度接近中位数的干净游程算行距，两行合并的游程既不参与行距、也不能支撑网格位；
+- 以首个干净游程中心铺等距网格，只在「首个到末个被支撑位」之间成行——中间漏检的锚点按行距补齐
+  （整行高亮会让名次徽章消失，缺一格不等于缺一行）；干净锚点少于 3 个视为不是成员列表，不铺网格；
+- 条带高度固定 `RowStrips.HEIGHT = 130`，必须完整落在浅色面板内（面板外的深色背景就是表格上下边界），
+  且槽位上的锚点要完整落在条带内并留 4px 边距，否则计入 `skippedIncomplete` **严格剔除**；
+- 条带上下边若压在屏幕黑底上（滚动截屏只露出半行、其余被导航栏黑边取代）同样剔除；
+- 花名册上传图从「名次条+名字条拼接格」改为与战报一致的整行条带（面板整宽 × 130）。
+
+## 跨帧重叠行去重（战报 / 花名册共用 `RowOverlapDedupe`）
+
+滚动截屏的相邻帧会重叠若干行（上一帧末尾 = 下一帧开头）。`RowOverlapDedupe.duplicates` 只比这一种形态：
+
+- 行签名 `RowFingerprint.bandSignature`：保留 y 全分辨率、x 取 2%–55% 降采样到 64 列（滚动错位是纵向的）；
+- 对重叠量 1..5 逐一比对，只在「平均差 ≤ 5 且重叠里最差的一行 ≤ 5」的重叠量里取平均最小的那个；
+- 比较时丢掉条带上下各 24 行：那里是行卡片边框/屏幕黑边，同一行在两帧里也能差十几；
+- 判为重复时**删上一帧那份、保留下一帧那份**（后一帧里该行离上下边界更远，裁切更完整）；
+- 判不准就一行都不删——宁可留重复，也不删真人。
+
+战报与花名册都先跑这一层，再交给各自的排名去重。
+
+## 上传行回归锁（`UploadRowsTest`）
+
+App 最终上传哪些行，由 `ocr-kit/jvm/src/test/kotlin/cococr/jvm/UploadRowsTest.kt` 锁住，
+素材是 `jvm/src/test/fixtures/{war,roster}` 里的真实截图（JPEG，随代码走）：
+
+| 场景 | 断言 |
 |---|---|
-| name_raw | 40/40 |
-| stars | 40/40（starsText 文本星数优先于 CNN 误检） |
-| pct | 40/40 |
-| tgt | 39/40（rank31 a2 对手序号 33≠23：OCR 单字符误读，名单匹配不覆盖对手号，框架层不可修） |
+| 战报 9 帧 | 裁剪出的行去掉跨帧重叠后，**只上传 35 条**，且没有同一条被上传两次 |
+| 花名册 11 帧 | 第 28 名在 07、08 两帧各出现一次，去重后**只上传 50 条**，请求 id 不重复 |
 
-## 可疑行兜底（fallback）与双引擎
+这两条断言就是「行上传模型」的验收口径：条带必须是一整行、每行只上传一次。
 
-- `CocOcr.fullScan` 增加 `fallbackProvider: OcrProvider? = null` 与 `onFallbackText: (frame, text) -> Unit`。
-- 帧内出现 MISSING_ 或 NAME_ 开头的可疑行时，用兜底引擎对同一裁剪图整帧重识别，
-  按 `Pipeline.applyFallback`（与 Python verify_full 逐字一致：MISSING 整组且兜底 a1/a2 全有 → 整组替换，否则逐格补）修复。
-- CLI 双引擎：DASHSCOPE_API_KEY 优先主 qwen3.5-ocr、DeepSeek 兜底；只有 DEEPSEEK_API_KEY 则主 DeepSeek。单一 key 无兜底。
-- CLI 产物：`<stem>.txt`（主引擎文本）、`<stem>.fb.txt`（兜底引擎文本，触发才有）。
-- **解析器放宽**（Table.kt，与 Python ocr_table.py 同步）：
-  1. PCT_RE 允许百分比后跟 `★☆`（「76% ★★★」同格）；
-  2. TARGET_HEAD_RE 去掉 `(?!\d)` 守卫（「35.35.6547」对手名粘连 → tgt=35）。
-- **验收（live，qwen 主 + DeepSeek 兜底，unused↔0 归一）**：war-1（40 行）stars/pct/tgt 40/40、name 39/40（名册变体字）；war-2（35 行）stars/pct/tgt 35/35、name 34/35（同一名册变体字）。
-- **Gradle 坑**：`:jvm:build` 含 test，test 失败则 installDist 不执行 → live 用旧二进制；先 test 全绿再 `:jvm:installDist -x test` 或单独调用。
+## 花名册去重（名次优先，指纹兜底）
 
-## 设计要点（防止后人踩坑）
+`RosterRankDedupe.select` 的分层顺序：
 
-- **Python round 是银行家舍入**：Kotlin 统一 `Math.rint`（Geometry.pround）。
-- **row_bands 卷积是 float32 kernel**（1f/11f 顺序点积），浮点精度对齐到 ±0.007 内，
-  阈值边界行不可再动。
-- **CNN 输入是 [0,1] 归一化灰度**，不是 0-255 原始值；窗口尺寸 = (s/2)*2（奇数 s 截 1）。
-- **mergeRank 星数优先级**：OCR 文本提取的 starsText（★/☆ 列）众数 > CNN 星数众数 > -1。
-- **ocr-kit 是独立工程**：不进 app settings，不共享 app 的依赖版本目录；
-  AGP 8.9.2 / Kotlin 2.1.21 与 App 一致，Gradle wrapper 8.11.1（仓库根）。
-- **禁止在 core 用 `(?U)` 正则标志**（UNICODE_CHARACTER_CLASS）：Android ICU 不支持，会抛 PatternSyntaxException（JVM 测试全绿也不暴露）。空白/词字符处理统一走 `UnicodeChars.kt`（collapseSpaces/stripNonWord/stripLeadingTrophy/stripGluedTrophy），语义与 Python re 对 str 默认的 Unicode 行为逐字符对齐。
-- 所有源文件 ≤400 行（AGENTS 红线）。
+1. 名次 montage OCR 成功 → 直接用名次；
+2. 同帧名次连续 → 枚举起始名次，取与 OCR 数字吻合最多的起点，补出该帧缺失名次；
+3. 同名次跨帧只保留一行；
+4. 名次仍未知的行用行图像 dHash 跨帧兜底；判不出来就保留，绝不为去重吞行。
+
+名次 OCR 不足一半时整批跳过去重。
+
+## 花名册合并（名字主键）
+
+`RosterMerge` 不再按 rank 分组（在线绿点会盖住名次）：
+
+- 非空名字按归一化名字分组；可传 `knownNames` 先用编辑距离把 OCR 变体归一到已知花名册身份；
+- 同名组内用行图像 dHash（横向 20%–80% 名字区，Hamming ≤ 6）区分同名不同人；
+- 每簇选字段更完整的一行，role/rank 缺失从同簇补；按首次出现顺序（帧序 + 帧内行号）排序，rank 缺失不再被塞到末尾。

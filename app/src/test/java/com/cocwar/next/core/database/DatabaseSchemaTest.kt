@@ -43,7 +43,7 @@ class DatabaseSchemaTest {
     }
 
     @Test
-    fun `六张业务表真实存在`() {
+    fun `七张表真实存在`() {
         val tables = db.objectNames("table")
         val expected = setOf(
             "war_events",
@@ -52,6 +52,7 @@ class DatabaseSchemaTest {
             "attacks",
             "roster_entries",
             "member_operations",
+            "screenshot_batches",
         )
         assertTrue("缺少业务表：${expected - tables}", tables.containsAll(expected))
     }
@@ -82,9 +83,7 @@ class DatabaseSchemaTest {
             "index_war_events_external_key",
             "index_war_events_source_batch_id",
             "index_members_key",
-            "index_members_canonical_name",
             "index_war_members_event_id_rank",
-            "index_war_members_event_id_player_name",
             "index_war_members_event_id_member_id",
             "index_attacks_war_member_id_attack_order",
             "index_roster_entries_sort_order",
@@ -94,6 +93,17 @@ class DatabaseSchemaTest {
             assertTrue("缺少唯一索引 $name", sql != null)
             assertTrue("索引 $name 必须是 UNIQUE：$sql", sql!!.contains("UNIQUE INDEX"))
         }
+    }
+
+    @Test
+    fun `成员名与同场展示名允许重复`() {
+        val memberNameSql = db.objectSql("index", "index_members_canonical_name")
+        assertTrue("成员名索引应存在：$memberNameSql", memberNameSql != null)
+        assertTrue("成员名索引不应 UNIQUE：$memberNameSql", !memberNameSql!!.contains("UNIQUE INDEX"))
+        assertTrue(
+            "同场 playerName 唯一索引应已删除",
+            db.objectSql("index", "index_war_members_event_id_player_name") == null,
+        )
     }
 
     @Test

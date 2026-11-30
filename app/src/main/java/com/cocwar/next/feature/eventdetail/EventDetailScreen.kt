@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.List
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -36,6 +37,7 @@ import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.AppTopBarAction
 import com.cocwar.next.core.ui.components.EmptyState
+import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
@@ -62,6 +64,8 @@ fun EventDetailScreen(
     eventId: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** 查看本场的上传行溯源图（PRD FR-7.7）；null = 未接线，不显示入口。 */
+    onOpenTrace: ((batchId: String) -> Unit)? = null,
     viewModel: EventDetailViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(eventId) { viewModel.load(eventId) }
@@ -133,6 +137,8 @@ fun EventDetailScreen(
         onEditAttack = { row, slot -> dialog = EventDetailDialog.EditAttack(row, slot) },
         onExportCsv = viewModel::exportCsv,
         onRequestDelete = { dialog = EventDetailDialog.DeleteEvent },
+        onOpenTrace = onOpenTrace,
+        onRetry = { viewModel.load(eventId) },
         modifier = modifier,
     )
 
@@ -162,6 +168,10 @@ internal fun EventDetailContent(
     modifier: Modifier = Modifier,
     onExportCsv: () -> Unit = {},
     onRequestDelete: () -> Unit = {},
+    /** 查看本场的上传行溯源图（PRD FR-7.7）；null = 未接线，不显示入口。 */
+    onOpenTrace: ((batchId: String) -> Unit)? = null,
+    /** 读取失败时的重试（UI-DESIGN-SPEC §9：错误必须可恢复）。 */
+    onRetry: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -201,6 +211,14 @@ internal fun EventDetailContent(
                 )
             }
 
+            is EventDetailUiState.Failed -> EventDetailStateContainer(contentPadding) {
+                ErrorState(
+                    title = stringResource(R.string.eventdetail_load_failed),
+                    message = state.message,
+                    onRetry = onRetry,
+                )
+            }
+
             is EventDetailUiState.Content -> EventDetailBody(
                 content = state,
                 contentPadding = contentPadding,
@@ -209,6 +227,9 @@ internal fun EventDetailContent(
                 onOpenMemberActions = onOpenMemberActions,
                 onEditAttack = onEditAttack,
                 onExportCsv = onExportCsv,
+                onOpenTrace = onOpenTrace?.let { open ->
+                    state.traceBatchId?.let { batchId -> { open(batchId) } }
+                },
             )
         }
     }
@@ -223,6 +244,7 @@ private fun EventDetailBody(
     onOpenMemberActions: (EventMemberRow) -> Unit,
     onEditAttack: (EventMemberRow, EventAttackSlot) -> Unit,
     onExportCsv: () -> Unit,
+    onOpenTrace: (() -> Unit)? = null,
 ) {
     val spacing = LocalSpacing.current
     LazyColumn(
@@ -244,6 +266,21 @@ private fun EventDetailBody(
                 onRenameEvent = onRenameEvent,
                 onEditDate = onEditDate,
             )
+        }
+        if (onOpenTrace != null) {
+            // PRD FR-7.7：这场是截图识别来的，就能翻回当初实际上传的行。
+            item(key = "trace") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    SecondaryButton(
+                        text = stringResource(R.string.trace_entry),
+                        onClick = onOpenTrace,
+                        leadingIcon = Icons.Outlined.List,
+                    )
+                }
+            }
         }
         item(key = "stats") { EventDetailStatsCard(stats = content.stats) }
         if (content.pendingCount > 0) {

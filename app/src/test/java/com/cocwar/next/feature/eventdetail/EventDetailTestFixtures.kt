@@ -203,6 +203,7 @@ internal class TestEnvironment(
         memberRepository = memberRepository,
         rosterRepository = rosterRepository,
         csvExportRepository = csvExportRepository,
+        traceRepository = FakeEventTraceRepository(),
         defaultDispatcher = dispatcher,
     )
 }

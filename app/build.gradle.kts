@@ -18,8 +18,8 @@ android {
         // PRD 2.2：目标用户设备为 Android 11+。
         minSdk = 30
         targetSdk = 35
-        versionCode = 28
-        versionName = "0.11.0"
+        versionCode = 29
+        versionName = "0.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -113,6 +113,7 @@ dependencies {
     // 战报识别（ocr-kit composite 工程）：核心纯 Kotlin + Android 位图/网络适配。
     implementation("cococr:core")
     implementation("cococr:android")
+    implementation("cococr:roster")
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

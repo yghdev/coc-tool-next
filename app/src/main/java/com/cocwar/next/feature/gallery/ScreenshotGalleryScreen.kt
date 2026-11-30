@@ -20,6 +20,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,12 +56,14 @@ import com.cocwar.next.core.platform.capture.ScreenshotEntry
 import com.cocwar.next.core.platform.capture.ScreenshotGroup
 import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.EmptyState
+import com.cocwar.next.core.ui.components.ErrorState
 import com.cocwar.next.core.ui.components.LoadingState
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
+import com.cocwar.next.domain.capture.ScreenshotKind
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -93,8 +98,11 @@ fun ScreenshotGalleryScreen(
         state = state,
         onNavigateBack = onNavigateBack,
         onDelete = viewModel::delete,
+        onChangeKind = viewModel::changeKind,
+        onFilter = viewModel::setFilter,
         imagePath = viewModel::imagePath,
         modifier = modifier,
+        onRetry = viewModel::refresh,
     )
 }
 
@@ -103,8 +111,11 @@ internal fun ScreenshotGalleryContent(
     state: ScreenshotGalleryUiState,
     onNavigateBack: () -> Unit,
     onDelete: (String) -> Unit,
+    onChangeKind: (String, ScreenshotKind) -> Unit,
+    onFilter: (ScreenshotKind?) -> Unit,
     imagePath: (String) -> String?,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     val spacing = LocalSpacing.current
     val horizontalPadding = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp)
@@ -133,6 +144,19 @@ internal fun ScreenshotGalleryContent(
                 LoadingState(message = stringResource(R.string.gallery_loading))
             }
 
+            state.errorMessage != null -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                ErrorState(
+                    title = stringResource(R.string.gallery_load_failed),
+                    message = state.errorMessage,
+                    onRetry = onRetry,
+                )
+            }
+
             state.entries.isEmpty() -> Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -159,12 +183,19 @@ internal fun ScreenshotGalleryContent(
                 horizontalArrangement = Arrangement.spacedBy(spacing.x2),
                 verticalArrangement = Arrangement.spacedBy(spacing.x2),
             ) {
+                item(key = "filter", span = { GridItemSpan(maxLineSpan) }) {
+                    GalleryFilterRow(filter = state.filter, onFilter = onFilter)
+                }
                 groups.forEach { group ->
                     item(
                         key = "group_${group.groupId}",
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
-                        GalleryGroupHeader(group = group)
+                        GalleryGroupHeader(
+                            group = group,
+                            kind = state.kindOf(group),
+                            onChangeKind = { onChangeKind(group.groupId, it) },
+                        )
                     }
                     items(items = group.entries, key = { it.fileName }) { entry ->
                         GalleryCell(
@@ -211,7 +242,11 @@ private data class ViewingGroup(
 
 /** 分组标题：时间 + 「连续截屏 · 共 N 张」，单张旧图不宣称是连续截屏。 */
 @Composable
-private fun GalleryGroupHeader(group: ScreenshotGroup) {
+private fun GalleryGroupHeader(
+    group: ScreenshotGroup,
+    kind: ScreenshotKind,
+    onChangeKind: (ScreenshotKind) -> Unit,
+) {
     val spacing = LocalSpacing.current
     val colors = LocalCocWarColors.current
     Row(
@@ -234,6 +269,64 @@ private fun GalleryGroupHeader(group: ScreenshotGroup) {
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textTertiary,
+            )
+        }
+        KindMenu(kind = kind, onChangeKind = onChangeKind)
+    }
+}
+
+/** 分组类型 chip + 改类型菜单。 */
+@Composable
+private fun KindMenu(kind: ScreenshotKind, onChangeKind: (ScreenshotKind) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Text(
+            text = kindLabel(kind),
+            style = MaterialTheme.typography.labelMedium,
+            color = LocalCocWarColors.current.accent,
+            modifier = Modifier
+                .clip(LocalCocWarShapes.current.inset)
+                .clickable { expanded = true }
+                .padding(horizontal = LocalSpacing.current.x2, vertical = LocalSpacing.current.x1),
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            ScreenshotKind.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(kindLabel(option)) },
+                    onClick = {
+                        expanded = false
+                        if (option != kind) onChangeKind(option)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun kindLabel(kind: ScreenshotKind): String = when (kind) {
+    ScreenshotKind.WAR -> stringResource(R.string.gallery_kind_war)
+    ScreenshotKind.ROSTER -> stringResource(R.string.gallery_kind_roster)
+    ScreenshotKind.UNKNOWN -> stringResource(R.string.gallery_kind_unknown)
+}
+
+/** 图库顶部类型筛选。 */
+@Composable
+private fun GalleryFilterRow(filter: ScreenshotKind?, onFilter: (ScreenshotKind?) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2),
+    ) {
+        FilterChip(
+            selected = filter == null,
+            onClick = { onFilter(null) },
+            label = { Text(stringResource(R.string.gallery_filter_all)) },
+        )
+        ScreenshotKind.entries.forEach { kind ->
+            FilterChip(
+                selected = filter == kind,
+                onClick = { onFilter(kind) },
+                label = { Text(kindLabel(kind)) },
             )
         }
     }

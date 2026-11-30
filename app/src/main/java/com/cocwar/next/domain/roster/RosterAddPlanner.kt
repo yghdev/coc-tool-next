@@ -39,19 +39,29 @@ object RosterAddPlanner {
         val names = namesOf(rawText)
         if (names.isEmpty()) return RosterAddOutcome.Empty()
 
-        // 身份按 canonicalName 精确匹配；在册成员也参与匹配（花名册是 Member 的子集）。
-        val memberByName = LinkedHashMap<String, Member>()
-        roster.forEach { memberByName.putIfAbsent(it.member.canonicalName, it.member) }
-        members.forEach { memberByName.putIfAbsent(it.canonicalName, it) }
-        val rosterMemberIds = roster.mapTo(HashSet()) { it.member.id }
+        // 同名候选按在册顺序；第 k 个名字对应第 k 个在册候选，超出后找离队候选。
+        val rosterByName = roster
+            .sortedBy { it.entry.sortOrder }
+            .groupBy { it.member.canonicalName }
+        val activeIds = roster.mapTo(HashSet()) { it.member.id }
+        val leftByName = members
+            .filter { it.id !in activeIds }
+            .sortedBy { it.id }
+            .groupBy { it.canonicalName }
+        val occurrence = HashMap<String, Int>()
 
         val targets = mutableListOf<RosterAddTarget>()
         val alreadyInRoster = mutableListOf<String>()
         names.forEach { name ->
-            val existing = memberByName[name]
-            when {
-                existing != null && existing.id in rosterMemberIds -> alreadyInRoster += name
-                else -> targets += RosterAddTarget(name, existing?.id)
+            val k = occurrence.getOrDefault(name, 0)
+            occurrence[name] = k + 1
+            val activeCandidates = rosterByName[name].orEmpty()
+            val active = activeCandidates.getOrNull(k)
+            if (active != null) {
+                alreadyInRoster += name
+            } else {
+                val left = leftByName[name]?.getOrNull(k - activeCandidates.size)
+                targets += RosterAddTarget(name, left?.id)
             }
         }
 
@@ -70,20 +80,15 @@ object RosterAddPlanner {
     }
 
     /**
-     * 解析出待处理的名字列表：逐行 trim、丢空行、同批精确去重（保留首次出现）。
-     *
-     * 同批去重按「trim 后完全相同的名字」判定，**不做大小写折叠**：
-     * `Member.canonicalName` 的匹配口径是精确匹配，大小写不同视为不同名字。
+     * 解析出待处理的名字列表：逐行 trim、丢空行，**保留同名重复行**。
+     * 同名行按输入顺序生成 occurrence，交给后续按序匹配。
      */
-    private fun namesOf(rawText: String): List<String> {
-        val seen = HashSet<String>()
-        return rawText
+    private fun namesOf(rawText: String): List<String> =
+        rawText
             .replace("\uFEFF", "")
             .split(LINE_BREAK)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .filter { seen.add(it) }
-    }
 
     private val LINE_BREAK = Regex("\\r\\n|\\r|\\n")
 }

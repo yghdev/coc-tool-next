@@ -34,9 +34,6 @@ data class ImportCommitRequest(
         require(rows.map { it.rank }.distinct().size == rows.size) {
             "同一场 rank 必须唯一"
         }
-        require(rows.map { it.playerName }.distinct().size == rows.size) {
-            "同一场 playerName 必须唯一（消歧应已在预览层完成）"
-        }
         require(name == null || name.isNotBlank()) { "自定义战报名不能为空串" }
         require(sourceBatchId == null || sourceBatchId.isNotBlank()) { "截图批次 id 不能为空串" }
     }

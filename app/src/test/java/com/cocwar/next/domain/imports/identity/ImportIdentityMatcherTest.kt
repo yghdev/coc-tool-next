@@ -38,6 +38,57 @@ class ImportIdentityMatcherTest {
     }
 
     // ------------------------------------------------------------------
+    // 精确优先：模糊命中不得抢走后面真正的同名身份（回归锁）
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `模糊行在前也不得抢占后面 exact 行的身份`() {
+        // 候选只有「张二」一个身份；CSV 先出现「张二二」（相似度 0.667，模糊档），
+        // 再出现「张二」（字面完全相等）。旧实现按行序处理：第一行模糊命中占掉张二，
+        // 第二行 exact 无身份可用 → 判成新成员，同一个人被拆成两个身份。
+        val matches = ImportIdentityMatcher.match(
+            rawNames = listOf("张二二", "张二"),
+            candidates = listOf(profile(1, "张二")),
+        )
+
+        assertEquals(2, matches.size)
+        assertEquals(
+            "第二行是字面同名，必须命中既有身份而不是新建",
+            1L,
+            matches[1].bestSuggestion?.memberId,
+        )
+        assertEquals(IdentityMatchGate.EXACT_UNIQUE, matches[1].gate)
+        assertEquals(
+            "第一行模糊行不能再占用已被 exact 锁定的身份",
+            null,
+            matches[0].bestSuggestion,
+        )
+        assertEquals(IdentityMatchGate.NO_MATCH, matches[0].gate)
+    }
+
+    @Test
+    fun `exact 与模糊同时存在时 exact 先分配`() {
+        // 两个候选、两行：一行字面同名、一行相近。exact 必须拿到自己的身份。
+        val matches = ImportIdentityMatcher.match(
+            rawNames = listOf("李四四", "李四"),
+            candidates = listOf(profile(1, "李四"), profile(2, "李四四")),
+        )
+
+        assertEquals(
+            "第二行字面命中「李四」",
+            1L,
+            matches[1].bestSuggestion?.memberId,
+        )
+        assertEquals(
+            "第一行字面命中「李四四」，不应被当成模糊候选",
+            2L,
+            matches[0].bestSuggestion?.memberId,
+        )
+        assertEquals(IdentityMatchGate.EXACT_UNIQUE, matches[0].gate)
+        assertEquals(IdentityMatchGate.EXACT_UNIQUE, matches[1].gate)
+    }
+
+    // ------------------------------------------------------------------
     // 唯一命中 / 多候选
     // ------------------------------------------------------------------
 
@@ -192,11 +243,11 @@ class ImportIdentityMatcherTest {
     }
 
     @Test
-    fun `离队成员唯一命中仍可高置信关联`() {
+    fun `离队成员唯一命中标记疑似回归并待确认`() {
         val result = matchOne("余味", listOf(profile(1, "余味", inRoster = false, sortOrder = null)))
 
-        assertEquals(IdentityMatchGate.EXACT_UNIQUE, result.gate)
-        assertEquals(LinkStatus.CONFIRMED, result.recommendedLinkStatus)
+        assertEquals(IdentityMatchGate.RETURN_SUSPECTED, result.gate)
+        assertEquals(LinkStatus.PENDING, result.recommendedLinkStatus)
         assertEquals(false, result.bestSuggestion?.inRoster)
     }
 

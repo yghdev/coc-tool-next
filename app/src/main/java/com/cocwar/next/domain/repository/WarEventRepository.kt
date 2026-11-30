@@ -71,6 +71,14 @@ interface WarEventRepository {
     fun observeEventsByTypeAndMonth(type: WarType, year: Int, month: Int): Flow<List<WarEvent>>
 
     /**
+     * 列表页成员数批量读（PRD FR-2.1）：一次聚合查询返回「场次 id → 成员数」。
+     *
+     * 列表只需要人数，不应该为此逐场读整场详情（那是 N+1，且每次都是三表事务读）。
+     * 默认空实现：只读 fake 与历史用例不必改动，缺失时界面显示「—」。
+     */
+    suspend fun getMemberCounts(eventIds: List<String>): Map<String, Int> = emptyMap()
+
+    /**
      * 统计/赛季页使用的聚合读模型：指定类型 + 东八区自然月的战报详情
      * （事件 + 参战记录 rank 升序 + 进攻 order 升序），按 createdAt 升序。
      *

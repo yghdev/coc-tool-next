@@ -71,6 +71,7 @@ fun EventListScreen(
             onDismissDelete = viewModel::dismissDelete,
             onConfirmDelete = viewModel::confirmDelete,
             onUndoDelete = viewModel::undoDelete,
+            onRetry = viewModel::retry,
         ),
         capture = rememberCaptureEntry(onOpenTools = onOpenCapture),
         modifier = modifier,
@@ -89,6 +90,7 @@ internal data class EventListActions(
     val onDismissDelete: () -> Unit = {},
     val onConfirmDelete: () -> Unit = {},
     val onUndoDelete: () -> Unit = {},
+    val onRetry: () -> Unit = {},
 )
 
 /**
@@ -181,6 +183,10 @@ internal fun EventListContent(
             Box(modifier = Modifier.weight(1f)) {
                 when {
                     state.isLoading -> EventListLoading()
+                    state.errorMessage != null -> EventListErrorState(
+                        message = state.errorMessage.orEmpty(),
+                        onRetry = actions.onRetry,
+                    )
                     state.emptyState != null -> EventListEmptyStateView(
                         emptyState = state.emptyState,
                         onImport = actions.onOpenImport,
@@ -305,6 +311,7 @@ private fun CaptureEntrySnackbar(
 private fun captureEntryMessageText(message: CaptureEntryMessage): String = when (message) {
     CaptureEntryMessage.BALL_FAILED -> stringResource(R.string.capture_entry_ball_failed)
     CaptureEntryMessage.GAME_FAILED -> stringResource(R.string.capture_entry_game_failed)
+    CaptureEntryMessage.ACCESSIBILITY_CONNECTING -> stringResource(R.string.capture_entry_accessibility_connecting)
 }
 
 /** 启动失败提示的停留时长（毫秒）。 */

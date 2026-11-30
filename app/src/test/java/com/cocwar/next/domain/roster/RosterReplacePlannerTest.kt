@@ -100,6 +100,19 @@ class RosterReplacePlannerTest {
     }
 
     @Test
+    fun `模糊名字只给建议不静默绑定`() {
+        val roster = listOf(testRosterMember(1, "Alpha", role = Role.MEMBER))
+        val parsed = testParsed(entries = listOf(testEntry("Alpa", Role.MEMBER)))
+
+        val plan = ready(RosterReplacePlanner.plan(parsed, roster.map { it.member }, roster))
+
+        assertEquals(1, plan.toAdd.size)
+        assertTrue(plan.toAdd.single().identitySuggestions.any { it.memberId == 1L })
+        assertEquals(listOf("Alpa"), plan.newMemberNames)
+        assertEquals(1, plan.toRemove.size)
+    }
+
+    @Test
     fun `四类互斥 每个在册成员只出现在一类`() {
         val roster = listOf(
             testRosterMember(1, "甲", role = Role.LEADER),

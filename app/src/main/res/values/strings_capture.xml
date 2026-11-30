@@ -39,6 +39,7 @@
     <string name="capture_notify_blocked_title">截屏完成提醒已关闭</string>
     <string name="capture_notify_blocked_hint">系统没有给通知权限：截完不会提醒，也没有「点一下直接导入」的入口。可以在这里重新申请，或直接从下面去导入。</string>
     <string name="capture_notify_blocked_denied">仍然没有开启：可以到「系统设置 → 应用 → 通知」里手动打开。</string>
+    <string name="capture_notify_blocked_roster">最近一批 %1$d 张 · 去更新花名册</string>
     <string name="capture_notify_blocked_import">导入 %1$d 张</string>
     <string name="capture_notify_blocked_action">开启通知</string>
 
@@ -53,4 +54,27 @@
     <!-- FR-11.6 启动失败：悬浮球与游戏要能区分 -->
     <string name="capture_entry_ball_failed">悬浮球没能启动：请检查「显示在其他应用上层」权限</string>
     <string name="capture_entry_game_failed">悬浮球已开启，但没能启动游戏：可能本机没装《部落冲突》</string>
+    <string name="imports_recognize_running_title">正在识别截图</string>
+    <string name="imports_recognize_running_count">%1$d / %2$d 行</string>
+    <string name="imports_recognize_resumed">已从上次未完成的进度继续</string>
+    <string name="imports_recognize_running_hint">正在提取名字、星数和进攻数据，已完成的进度会保留，可继续识别</string>
+    <string name="capture_entry_accessibility_connecting">无障碍服务正在重连，请稍后再点一次「去截屏」</string>
+    <string name="floating_menu_war">截战报</string>
+    <string name="floating_menu_roster">截花名册</string>
+    <string name="floating_menu_cancel">取消</string>
+    <string name="floating_menu_title">截取到哪一类？</string>
+
+    <!-- FR-11.8 截图保留期清理 -->
+    <string name="settings_retention_section">截图保留期</string>
+    <string name="settings_retention_title">自动清理已导入的截图</string>
+    <string name="settings_retention_description">导入成战报后，这批截图会按保留期自动删除，腾出空间。溯源长图会保留作为原始记录；还没导入的截图永远不自动删。</string>
+    <string name="settings_retention_value">保留 %1$s</string>
+    <string name="settings_retention_value_never">从不自动清理</string>
+    <string name="settings_retention_dialog_title">截图保留期</string>
+    <string name="settings_retention_dialog_hint">只影响已经导入成战报的截图批次。</string>
+    <string name="settings_retention_days">%1$d 天</string>
+    <string name="settings_retention_never">从不清理</string>
+    <string name="settings_retention_cancel">取消</string>
+    <string name="settings_retention_done">已设为保留 %1$s</string>
+    <string name="settings_retention_done_never">已设为从不自动清理</string>
 </resources>

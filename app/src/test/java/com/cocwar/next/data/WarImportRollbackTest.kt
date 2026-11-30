@@ -8,7 +8,6 @@ import com.cocwar.next.domain.imports.ImportIdentityChoice
 import com.cocwar.next.domain.model.Role
 import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.ImportCommitException
-import com.cocwar.next.domain.repository.MemberNameConflictException
 import com.cocwar.next.domain.repository.WarEventValidationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -101,19 +100,21 @@ class WarImportRollbackTest {
     }
 
     @Test
-    fun `新成员重名被拒绝且之前新建的身份一起回滚`() = runBlocking {
-        db.insertMember(TestData.member(canonicalName = "丙"))
+    fun `后续行引用不存在的身份时之前新建的身份一起回滚`() = runBlocking {
         val rows = listOf(
             ImportTestData.row(rank = 1, rawName = "甲"),
-            ImportTestData.row(rank = 2, rawName = "丙"),
+            ImportTestData.row(
+                rank = 2,
+                rawName = "幽灵",
+                identity = ImportIdentityChoice.Existing(999_000L),
+            ),
         )
 
         val failure = runCatching { repository.commitImport(ImportTestData.request(rows = rows)) }
             .exceptionOrNull()
 
-        assertTrue("期望重名异常，实际：${failure ?: "保存成功"}", failure is MemberNameConflictException)
-        assertEquals("丙", (failure as MemberNameConflictException).canonicalName)
-        assertEquals("先插入的「甲」必须随事务回滚", 1, db.rowCount("members"))
+        assertTrue("期望身份不存在异常，实际：${failure ?: "保存成功"}", failure != null)
+        assertEquals("先插入的「甲」必须随事务回滚", 0, db.rowCount("members"))
         assertNothingPersisted()
         assertEquals(0, db.rowCount("roster_entries"))
     }
@@ -149,7 +150,13 @@ class WarImportRollbackTest {
             ),
         )
         db.insertEvent(TestData.warEvent(id = "old-event"))
-        val rows = listOf(ImportTestData.row(rank = 1, rawName = "老成员"))
+        val rows = listOf(
+            ImportTestData.row(
+                rank = 1,
+                rawName = "老成员",
+                identity = ImportIdentityChoice.Existing(999_000L),
+            ),
+        )
 
         runCatching { repository.commitImport(ImportTestData.request(rows = rows)) }
 
@@ -197,18 +204,17 @@ class WarImportRollbackTest {
     }
 
     @Test
-    fun `请求契约在进入事务前拒绝重复展示名`() = runBlocking {
+    fun `请求契约允许同场重复展示名并保留两个身份`() = runBlocking {
         val rows = listOf(
             ImportTestData.row(rank = 1, rawName = "余味", playerName = "余味"),
             ImportTestData.row(rank = 2, rawName = "余味1", playerName = "余味"),
         )
 
-        val failure = runCatching { repository.commitImport(ImportTestData.request(rows = rows)) }
-            .exceptionOrNull()
+        val result = repository.commitImport(ImportTestData.request(rows = rows))
 
-        assertTrue("请求契约必须拒绝同场重名", failure is IllegalArgumentException)
-        assertNothingPersisted()
-        assertEquals(0, db.rowCount("members"))
+        assertEquals("两个不同身份都必须保留", 2, result.newMemberCount)
+        assertEquals(2, db.rowCount("war_members"))
+        assertEquals(2, db.rowCount("members"))
     }
 
     private fun assertNothingPersisted() {

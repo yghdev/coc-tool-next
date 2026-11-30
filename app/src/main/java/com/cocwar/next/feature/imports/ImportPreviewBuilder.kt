@@ -7,7 +7,6 @@ import com.cocwar.next.domain.model.WarType
 import com.cocwar.next.domain.repository.MemberRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
-import com.cocwar.next.domain.rule.identity.PlayerNameDisambiguator
 import com.cocwar.next.domain.rule.naming.WarNaming
 import com.cocwar.next.domain.rule.scope.MonthWindow
 import kotlinx.coroutines.flow.first
@@ -52,7 +51,8 @@ internal class ImportPreviewBuilder(
         }
 
         val rawNames = draft.rows.map { it.rawName }
-        val playerNames = PlayerNameDisambiguator.disambiguate(rawNames)
+        // 不再自动给同名成员生成「余味1/2」：展示名就是截图原名，身份由 memberId 决定。
+        val playerNames = rawNames
         val candidates = memberRepository.getIdentityCandidates()
         val matches = ImportIdentityMatcher.match(rawNames, candidates)
         val rows = ImportPreviewAssembler.buildRows(draft, playerNames, matches, previous)

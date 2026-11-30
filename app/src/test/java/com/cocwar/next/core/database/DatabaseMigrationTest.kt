@@ -45,7 +45,7 @@ import java.io.File
 class DatabaseMigrationTest {
 
     @Test
-    fun `schema 文件已导出并包含六张业务表`() {
+    fun `schema 文件已导出并包含八张业务表`() {
         val database = readSchema(WarToolDatabase.VERSION)
         assertEquals(
             "schema 文件版本必须与数据库版本一致",
@@ -63,6 +63,9 @@ class DatabaseMigrationTest {
                 "attacks",
                 "roster_entries",
                 "member_operations",
+                "screenshot_batches",
+                // v3.8 上传行溯源图（PRD FR-7.7）。
+                "recognition_traces",
             ),
             tableNames,
         )

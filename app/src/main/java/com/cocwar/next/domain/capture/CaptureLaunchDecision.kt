@@ -48,6 +48,9 @@ enum class CaptureNextAction {
     /** 去系统无障碍设置页开启截屏服务。 */
     OPEN_ACCESSIBILITY,
 
+    /** 无障碍已启用但服务实例尚未连上：先等待系统重绑定，不跳设置页。 */
+    WAIT_ACCESSIBILITY,
+
     /** 本机没有游戏：只能提示用户先装（应用不做安装/跳商店）。 */
     INSTALL_GAME,
 
@@ -145,10 +148,10 @@ fun decideCaptureLaunch(readiness: CaptureReadiness): CaptureLaunchDecision {
         )
 
         !readiness.accessibilityConnected -> CaptureLaunchDecision(
-            action = CaptureNextAction.OPEN_ACCESSIBILITY,
+            action = CaptureNextAction.WAIT_ACCESSIBILITY,
             missing = missing,
             hint = CaptureHint.ACCESSIBILITY_NOT_CONNECTED,
-            highlight = ScreenshotToolItem.ACCESSIBILITY_CAPTURE,
+            highlight = null,
         )
 
         !readiness.gameInstalled -> CaptureLaunchDecision(

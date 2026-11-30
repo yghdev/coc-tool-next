@@ -152,7 +152,7 @@ private fun TransferCard(
     }
 }
 
-/** 本机占用（FR-8.7）：三行「名称 + 等宽数字」，行间 1px 分隔线。 */
+/** 本机占用（FR-8.7）：四行「名称 + 等宽数字」，行间 1px 分隔线。 */
 @Composable
 private fun StorageCard(storage: StorageInfo) {
     val colors = LocalCocWarColors.current
@@ -171,6 +171,12 @@ private fun StorageCard(storage: StorageInfo) {
         StorageUsageRow(
             label = stringResource(R.string.backup_storage_screenshot),
             bytes = storage.screenshotBytes,
+        )
+        SectionDivider()
+        // PRD FR-7.7：溯源图与截图分目录，单独占一行，用户才知道识别在花多少空间。
+        StorageUsageRow(
+            label = stringResource(R.string.backup_storage_trace),
+            bytes = storage.traceBytes,
         )
         Text(
             text = stringResource(R.string.backup_storage_excluded_note),

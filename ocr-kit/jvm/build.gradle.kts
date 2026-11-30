@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":roster"))
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
 }

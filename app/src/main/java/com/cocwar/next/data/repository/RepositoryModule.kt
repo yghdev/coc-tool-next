@@ -7,8 +7,14 @@ import com.cocwar.next.domain.repository.IdentityCommandRepository
 import com.cocwar.next.domain.repository.IdentityRepository
 import com.cocwar.next.domain.repository.MemberDetailRepository
 import com.cocwar.next.domain.repository.MemberRepository
+import com.cocwar.next.core.datastore.SettingsDataStore
+import com.cocwar.next.core.platform.capture.AndroidTraceStore
+import com.cocwar.next.core.platform.capture.TraceStore
+import com.cocwar.next.domain.repository.RecognitionTraceRepository
 import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterRepository
+import com.cocwar.next.domain.repository.ScreenshotIndexRepository
+import com.cocwar.next.domain.repository.ScreenshotRetentionSettings
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
 import com.cocwar.next.domain.storage.StorageInfoRepository
@@ -31,6 +37,13 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWarEventRepository(implementation: WarEventRepositoryImpl): WarEventRepository
+
+    /** 截图保留期偏好由 DataStore 承载（PRD FR-11.8）；窄接口让测试只替身这两个成员。 */
+    @Binds
+    @Singleton
+    abstract fun bindScreenshotRetentionSettings(
+        implementation: SettingsDataStore,
+    ): ScreenshotRetentionSettings
 
     @Binds
     @Singleton
@@ -95,4 +108,27 @@ abstract class RepositoryModule {
     abstract fun bindStorageInfoRepository(
         implementation: StorageInfoRepositoryImpl,
     ): StorageInfoRepository
+
+    /** 花名册截图分类索引（PRD FR-11.5 扩展）。 */
+    @Binds
+    @Singleton
+    abstract fun bindScreenshotIndexRepository(
+        implementation: ScreenshotIndexRepositoryImpl,
+    ): ScreenshotIndexRepository
+
+    // ---------------------------------------------------------------------
+    // v3.8 上传行溯源图（PRD FR-7.7）
+    // ---------------------------------------------------------------------
+
+    /** 溯源图索引与文件（删行必删文件）。 */
+    @Binds
+    @Singleton
+    abstract fun bindRecognitionTraceRepository(
+        implementation: RecognitionTraceRepositoryImpl,
+    ): RecognitionTraceRepository
+
+    /** 溯源图文件目录（与截图图库分目录）。 */
+    @Binds
+    @Singleton
+    abstract fun bindTraceStore(implementation: AndroidTraceStore): TraceStore
 }

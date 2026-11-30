@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 internal fun RosterDialogHost(
     content: RosterUiState.Content,
     actions: RosterActions,
+    screenshotState: RosterScreenshotUiState = RosterScreenshotUiState(),
 ) {
     content.addDialog?.let { dialog ->
         RosterAddMembersDialog(
@@ -40,7 +41,20 @@ internal fun RosterDialogHost(
             onTextChange = actions.onBatchTextChange,
             onPreview = actions.onPreviewBatch,
             onApply = actions.onApplyBatch,
+            onBackToEdit = actions.onBatchBackToEdit,
             onDismiss = actions.onDismissBatchUpdate,
+            screenshotState = screenshotState,
+            onPickScreenshots = actions.onOpenScreenshotPicker,
+            onReturnDecision = actions.onBatchReturnDecision,
+            onEditEntry = actions.onBatchEditEntry,
+            onOpenTrace = actions.onOpenTraceBatchTrace,
+        )
+    }
+    if (screenshotState.pickerVisible) {
+        RosterScreenshotPickerDialog(
+            state = screenshotState,
+            onSelect = actions.onSelectScreenshotBatch,
+            onDismiss = actions.onDismissScreenshotPicker,
         )
     }
 }

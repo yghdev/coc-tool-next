@@ -17,11 +17,13 @@ import com.cocwar.next.core.platform.GameLauncher
 import com.cocwar.next.core.platform.PlatformEntryPoint
 import com.cocwar.next.core.platform.capture.CaptureNotification
 import com.cocwar.next.core.platform.capture.CaptureReadinessProbe
+import com.cocwar.next.core.platform.capture.ScreenshotAccessibilityService
 import com.cocwar.next.core.platform.overlay.FloatingBallController
 import com.cocwar.next.domain.capture.CaptureNextAction
 import com.cocwar.next.domain.capture.ScreenshotToolItem
 import com.cocwar.next.domain.capture.decideCaptureLaunch
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -32,6 +34,9 @@ internal enum class CaptureEntryMessage {
 
     /** 悬浮球起来了，但游戏没能拉起（多半是本机没装）。 */
     GAME_FAILED,
+
+    /** 无障碍已启用，但系统还没把服务实例重连回来。 */
+    ACCESSIBILITY_CONNECTING,
 }
 
 /**
@@ -99,6 +104,14 @@ internal fun rememberCaptureEntry(
                         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
 
+                    CaptureNextAction.WAIT_ACCESSIBILITY -> {
+                        message = if (awaitAccessibilityConnection()) {
+                            startCapture(context, environment.gameLauncher)
+                        } else {
+                            CaptureEntryMessage.ACCESSIBILITY_CONNECTING
+                        }
+                    }
+
                     CaptureNextAction.START_CAPTURE -> {
                         message = startCapture(context, environment.gameLauncher)
                     }
@@ -120,6 +133,16 @@ internal fun rememberCaptureEntry(
  *
  * @return null = 两步都成功；否则为差的那一步
  */
+private suspend fun awaitAccessibilityConnection(): Boolean {
+    val deadline = android.os.SystemClock.uptimeMillis() + ACCESSIBILITY_CONNECT_TIMEOUT_MS
+    while (android.os.SystemClock.uptimeMillis() < deadline) {
+        if (ScreenshotAccessibilityService.instance != null) return true
+        delay(ACCESSIBILITY_CONNECT_POLL_MS)
+    }
+    return ScreenshotAccessibilityService.instance != null
+}
+
+/** 齐备后真正启动：**先悬浮球、后游戏**（PRD FR-11.6）。 */
 private fun startCapture(context: Context, gameLauncher: GameLauncher): CaptureEntryMessage? {
     if (!FloatingBallController.start(context)) return CaptureEntryMessage.BALL_FAILED
     if (!gameLauncher.launch()) return CaptureEntryMessage.GAME_FAILED
@@ -127,6 +150,9 @@ private fun startCapture(context: Context, gameLauncher: GameLauncher): CaptureE
 }
 
 /** 一次点击内要用的平台能力 / 偏好句柄；在 remember 里取，避免每次重组都查 Hilt。 */
+private const val ACCESSIBILITY_CONNECT_TIMEOUT_MS = 2_500L
+private const val ACCESSIBILITY_CONNECT_POLL_MS = 200L
+
 private class CaptureEntryEnvironment(
     val gameLauncher: GameLauncher,
     private val settings: SettingsDataStore,

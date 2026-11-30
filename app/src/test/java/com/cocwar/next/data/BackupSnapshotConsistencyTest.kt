@@ -49,6 +49,7 @@ class BackupSnapshotConsistencyTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             rosterDao = db.rosterDao(),
+            recognitionTraceDao = db.recognitionTraceDao(),
             clock = { FIXED_NOW },
         )
     }

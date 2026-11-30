@@ -34,9 +34,13 @@ interface MemberDao {
     @Query("SELECT * FROM members WHERE canonical_name = :canonicalName LIMIT 1")
     suspend fun findByCanonicalName(canonicalName: String): MemberEntity?
 
+    /** 同名成员列表（按 id 稳定排序）；展示/候选必须用列表，不能取 LIMIT 1。 */
+    @Query("SELECT * FROM members WHERE canonical_name = :canonicalName ORDER BY id ASC")
+    suspend fun findAllByCanonicalName(canonicalName: String): List<MemberEntity>
+
     /**
      * 全局改名（PRD FR-6.6）：只改 `Member.canonical_name`，历史 `WarMember.rawName` /
-     * `playerName` 一律不动；`canonical_name` 唯一索引兜底并发冲突。
+     * `playerName` 一律不动；`canonical_name` 允许同名（v3.7），身份只认主键/key。
      */
     @Query("UPDATE members SET canonical_name = :canonicalName WHERE id = :memberId")
     suspend fun updateCanonicalName(memberId: Long, canonicalName: String): Int

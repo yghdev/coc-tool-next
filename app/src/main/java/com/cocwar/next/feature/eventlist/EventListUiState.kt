@@ -97,6 +97,7 @@ sealed interface EventListUserMessage {
  * @property emptyState 三类空态之一；非空时 [items] 必为空。
  * @property pendingDelete 等待确认删除的行。
  * @property userMessage 一次性 Snackbar 提示。
+ * @property errorMessage 读取失败原因；非空时显示错误态与重试。
  */
 data class EventListUiState(
     val filter: EventListFilter,
@@ -113,4 +114,12 @@ data class EventListUiState(
     val emptyState: EventListEmptyState? = null,
     val pendingDelete: EventListItem? = null,
     val userMessage: EventListUserMessage? = null,
+
+    /**
+     * 读取库内数据失败的原因；非空时界面显示错误态与重试。
+     *
+     * 与 [emptyState] 严格区分：空态是「确实没有数据」，错误态是「读不出来」。
+     * 缺失这一分支会让 Room 读异常把页面永久卡在加载态。
+     */
+    val errorMessage: String? = null,
 )

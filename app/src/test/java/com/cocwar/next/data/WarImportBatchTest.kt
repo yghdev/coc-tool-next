@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.cocwar.next.support.FakeTraceStore
 
 /**
  * 截图批次落库测试（阶段3B，PRD FR-1.6 原子写入 / 8.2 事务回滚）。
@@ -45,6 +46,9 @@ class WarImportBatchTest {
             warMemberDao = db.warMemberDao(),
             attackDao = db.attackDao(),
             memberDao = db.memberDao(),
+            traceDao = db.recognitionTraceDao(),
+
+            store = FakeTraceStore(),
         )
     }
 

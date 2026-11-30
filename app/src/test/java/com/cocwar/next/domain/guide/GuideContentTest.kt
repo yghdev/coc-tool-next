@@ -127,7 +127,7 @@ class GuideContentTest {
     }
 
     @Test
-    fun `已知局限写清不做截图识别与核对要求`() {
+    fun `已知局限写清截图识别 Key 与核对要求`() {
         val text = sections.single { it.title == GuideContent.KNOWN_LIMITATIONS_TITLE }
             .entries.joinToString("\n") {
                 when (it) {
@@ -136,7 +136,7 @@ class GuideContentTest {
                 }
             }
 
-        assertTrue(text.contains("不做截图识别"))
+        assertTrue(text.contains("截图识别需要配置"))
         assertTrue(text.contains("CSV"))
         assertTrue(text.contains("核对"))
         assertTrue(text.contains("待确认"))
@@ -185,7 +185,7 @@ class GuideContentTest {
             }
         }
 
-        listOf("改名", "合并", "批量更新", "余味", "余味1", "余味2").forEach { keyword ->
+        listOf("改名", "合并", "批量更新", "同名").forEach { keyword ->
             assertTrue("成员管理应提到：$keyword", text.contains(keyword))
         }
     }

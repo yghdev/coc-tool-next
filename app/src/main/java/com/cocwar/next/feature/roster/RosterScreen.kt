@@ -20,6 +20,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,14 +54,25 @@ import com.cocwar.next.domain.model.RosterMember
 fun RosterScreen(
     onNavigateBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** 查看本批实际上传的行（PRD FR-7.7）；null = 未接线，不显示入口。 */
+    onOpenTrace: ((batchId: String) -> Unit)? = null,
     /** 点行进入成员详情二级页（FR-6.5 / UI-DESIGN-SPEC §7.5）。 */
     onOpenMemberDetail: (Long) -> Unit = {},
     viewModel: RosterViewModel = hiltViewModel(),
+    screenshotViewModel: RosterScreenshotViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val screenshotState by screenshotViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(screenshotState.recognizedText) {
+        val text = screenshotState.recognizedText ?: return@LaunchedEffect
+        viewModel.onBatchTextChange(text, screenshotState.recognizedBatchId)
+        viewModel.previewBatch()
+        screenshotViewModel.consumeRecognizedText()
+    }
 
     RosterContent(
         state = state,
+        screenshotState = screenshotState,
         actions = RosterActions(
             onNavigateBack = onNavigateBack,
             onRetry = viewModel::retry,
@@ -82,6 +94,16 @@ fun RosterScreen(
             onBatchTextChange = viewModel::onBatchTextChange,
             onPreviewBatch = viewModel::previewBatch,
             onApplyBatch = viewModel::applyBatch,
+            onBatchBackToEdit = viewModel::backToBatchEdit,
+            onOpenScreenshotPicker = screenshotViewModel::openPicker,
+            onDismissScreenshotPicker = screenshotViewModel::closePicker,
+            onSelectScreenshotBatch = screenshotViewModel::recognize,
+            onBatchReturnDecision = viewModel::setBatchReturnBinding,
+            onBatchEditEntry = viewModel::updateBatchEntry,
+            // PRD FR-7.7：花名册批次 id 来自识别结果（recognizedBatchId）。
+            onOpenTraceBatchTrace = onOpenTrace?.let { open ->
+                screenshotState.recognizedBatchId?.let { batchId -> { open(batchId) } }
+            },
         ),
         modifier = modifier,
     )
@@ -110,6 +132,15 @@ internal data class RosterActions(
     val onBatchTextChange: (String) -> Unit = {},
     val onPreviewBatch: () -> Unit = {},
     val onApplyBatch: () -> Unit = {},
+    val onBatchBackToEdit: () -> Unit = {},
+    val onOpenScreenshotPicker: () -> Unit = {},
+    val onDismissScreenshotPicker: () -> Unit = {},
+    val onSelectScreenshotBatch: (RosterScreenshotBatch) -> Unit = {},
+    /** sourceIndex → 绑定旧成员(true)/新建(false)。 */
+    val onBatchReturnDecision: (Int, Boolean) -> Unit = { _, _ -> },
+    val onBatchEditEntry: (Int, String, com.cocwar.next.domain.model.Role) -> Unit = { _, _, _ -> },
+    /** 查看本批实际上传的行（PRD FR-7.7）；null = 未接线，不显示入口。 */
+    val onOpenTraceBatchTrace: (() -> Unit)? = null,
 )
 
 /**
@@ -123,6 +154,7 @@ internal fun RosterContent(
     state: RosterUiState,
     actions: RosterActions,
     modifier: Modifier = Modifier,
+    screenshotState: RosterScreenshotUiState = RosterScreenshotUiState(),
 ) {
     val content = state as? RosterUiState.Content
     var searchMode by rememberSaveable { mutableStateOf(false) }
@@ -260,7 +292,7 @@ internal fun RosterContent(
     }
 
     content?.let { loaded ->
-        RosterDialogHost(content = loaded, actions = actions)
+        RosterDialogHost(content = loaded, actions = actions, screenshotState = screenshotState)
     }
 }
 
