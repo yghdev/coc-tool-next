@@ -64,9 +64,9 @@
 
 - **工程骨架**：Gradle KTS 单 module + Version Catalog + Gradle Wrapper 8.11.1，JDK 21 / compileSdk 35 / minSdk 30
 - **基础架构**：Hilt DI、Repository 接口（domain）与实现（data）、Room 事务写入
-- **主题与导航**：Material 3 浅色 / 深色 / 跟随系统（DataStore 持久化）、类型安全导航壳（首页 / 设置）
+- **主题与导航**：Material 3 浅色 / 深色 / 跟随系统（DataStore 持久化）、类型安全导航壳（一级 5 槽：战报 / 统计 / 导入 / 成员 / 设置 + 二级页）
 - **领域模型与纯规则**：`WarEvent` / `Member` / `WarMember` / `Attack` / `RosterEntry` 等模型；有效贡献星数、同名消歧、SAABBCC 命名、职位归一化、排序间隔、月份窗口（固定 UTC+8）
-- **本地数据库**：Room 5 张表、DAO、唯一 / 外键 / 约束兜底、schema 导出与迁移机制
+- **本地数据库**：Room 共 8 张表（5 张业务表 + `member_operations` + `screenshot_batches` + `recognition_traces`，schema v6）、DAO、唯一 / 外键 / 约束兜底、schema 导出与迁移机制
 - **战报主链路（阶段二 2A）**：
   - 导入：CSV 文本/剪贴板/文件通道、清障与列序守卫、`-1` 与越界值处理、同名消歧、身份匹配三档闸门、预览修正、单事务保存（身份+在册+事件+参战+进攻）
   - 列表：类型/任意年月筛选（空月份可选）+ 持久化、联赛月度分组、三类空态、删除 5 秒撤销
@@ -83,8 +83,8 @@
   - 全局改名：占用拒绝、影响面二次确认、自动备份、Snackbar 撤销；历史 rawName/playerName 不动
   - 全局合并：同场冲突拒绝、双方在册需选择、单事务迁移参战记录/在册/删除源身份、自动备份、操作记录
   - 成员身份页：待确认清单/批量纠正/合并建议（相似度 ≥0.8 且从未同场）/操作记录/全部成员改名合并
-  - database schema **v3**：`member_operations`（1→2）+ `war_events.source_batch_id` 与 UNIQUE 索引（2→3）
-- **导入的两条途径（PRD v3.6）**：
+  - database schema **v3**（M3 交付时）：`member_operations`（1→2）+ `war_events.source_batch_id` 与 UNIQUE 索引（2→3）；后续 v4 `screenshot_batches`、v5 同名成员、v6 `recognition_traces`，当前为 **v6**
+- **导入的两条途径（PRD v3.9）**：
   - **粘贴 CSV**：剪贴板粘贴 / 选择 `.csv` 文件 → 清障与列序守卫 → 预览（身份三档）→ 单事务保存；
   - **截图识别**：从截图图库选整批滚动截屏、或从系统相册选 1 张：
     - **在 App 内识别**（`ocr-kit`）：本地裁剪 + 数星 → 云端 OCR 文本（DashScope Qwen 主 / DeepSeek 兜底，Key 用户自填）→ CSV → 预览 → 保存；只上传裁剪图；
@@ -211,19 +211,19 @@ scripts/gradlew.sh :app:assembleRelease
 
 | 文档 | 内容 |
 | --- | --- |
-| [PRD v3.7](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
-| [需求追踪矩阵](docs/需求追踪矩阵.md) | 69 条需求的优先级、里程碑、验收方式与回归锁 |
+| [PRD v3.9](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [需求追踪矩阵](docs/需求追踪矩阵.md) | 72 条需求的优先级、里程碑、验收方式与回归锁 |
 | [统计口径 RULES](docs/RULES.md) | PRD 第 6 章同步，实现期唯一口径权威 |
 | [UI-DESIGN-SPEC v3.3](docs/UI-DESIGN-SPEC.md) | UI 设计规范：暖砂·墨玉 / Token / 组件 / 5 槽导航 / 无障碍 |
 | [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token 与组件清单、Preview/测试与使用指南 |
 | [UI 重构 v2.0 报告](docs/UI重构-v2.0-报告.md) | 中性白换向：token/组件/逐页改造与验证证据 |
 | [阶段一实施计划](docs/阶段一-实施计划.md) / [阶段一开发报告](docs/阶段一-开发报告.md) | 工程骨架 / 主题 / Room 的落地与真机证据 |
 | [M1 报告](docs/阶段二-开发报告.md) / [M2 报告](docs/阶段三-M2-开发报告.md) | 导入·列表·详情·备份；统计三视图与联赛赛季 |
-| [M3 报告](docs/阶段四-M3-开发报告.md) / [M4 报告](docs/阶段五-M4-云端OCR-开发报告.md) | 花名册与身份管理；云端 OCR（历史记录，能力已于 v3.4 移除） |
+| [M3 报告](docs/阶段四-M3-开发报告.md) / [M4 报告](docs/阶段五-M4-云端OCR-开发报告.md) | 花名册与身份管理；云端 OCR（历史记录；v3.5 起以 `ocr-kit` 恢复在线识别） |
 | [M5 报告](docs/阶段六-M5-数据管理-开发报告.md) / [M6 报告](docs/阶段七-M6-原生能力-开发报告.md) | CSV 导出与备份提醒；使用说明·月度报告·启动游戏·截图工具 |
 | [阶段八报告](docs/阶段八-本地识别内核-开发报告.md) | 本地识别内核（历史记录；v0.11.0 以 `ocr-kit` 恢复在线识别） |
 | [M6-B 系统能力 Spike](docs/M6-B-系统能力Spike.md) | 悬浮球 / 无障碍截屏 / 滚动截屏的可行性实测 |
-| [M4 云端评测](docs/M4-DeepSeek-官方API-评测.md) · [Qwen-VL](docs/M4-Qwen-VL-评测.md) · [OCR 选型](docs/M4-OCR-选型验证.md) | 历史评测数据（相关能力已移除） |
+| [M4 云端评测](docs/M4-DeepSeek-官方API-评测.md) · [Qwen-VL](docs/M4-Qwen-VL-评测.md) · [OCR 选型](docs/M4-OCR-选型验证.md) | 历史评测数据 |
 | [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md) | 首个公开发行版：功能全集、安装、升级、隐私边界、已知限制、校验 |
 | [移动端 UI 研究](docs/research/mobile-ui/README.md) | HIG / Material 3 / 极简 App 调研与可借鉴准则 |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 编码工具入口（唯一需求来源与硬性红线） |

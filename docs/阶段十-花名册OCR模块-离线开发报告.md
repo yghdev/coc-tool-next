@@ -4,7 +4,7 @@
 | ---- | ---- |
 | 日期 | 2026-11-20 |
 | 范围 | `ocr-kit/roster` 新模块 + `jvm` CLI；**不含联网 OCR、不含 App 接入** |
-| 状态 | 离线部分完成，联网网关已留接缝（占位） |
+| 状态 | 离线部分完成（当时）；联网网关后已接入（`RosterOcrEngine`，DashScope qwen3.5-ocr），并随 v0.12.0-beta.1 发布 |
 | 构建 | `:roster:test :jvm:test` **BUILD SUCCESSFUL**（11 个 roster 测试 + 9 组 core 对齐测试全绿） |
 
 ## 1. 做了什么

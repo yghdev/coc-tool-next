@@ -4,10 +4,10 @@
 |---|---|
 | 阶段 | 暂停功能开发 · UI 基础设施（Design System v1） |
 | 依据 | `docs/UI-DESIGN-SPEC.md` v1.0（Paper-like Minimalism / Material 3） |
-| 版本 | 应用版本保持 0.3.0（本次不新增业务功能）（历史快照；当前 0.10.2 / versionCode 27） |
-| 验证 | `assembleDebug` ✅；全量测试 **555 / 0 失败 / 0 跳过**（当时全量；当前全量 1458；其中 Design System 新增 34）；真机画廊浅/深截图 ✅ |
+| 版本 | 应用版本保持 0.3.0（本次不新增业务功能）（历史快照；当前 0.12.0-beta.1 / versionCode 29） |
+| 验证 | `assembleDebug` ✅；全量测试 **555 / 0 失败 / 0 跳过**（当时全量；当前全量 1376；其中 Design System 新增 34）；真机画廊浅/深截图 ✅ |
 | 范围 | 只新增/改造 `core/ui/**` 与 debug-only 画廊；未改业务页面、ViewModel、数据库、Repository、备份/导入链路 |
-| **v2.0 变更（2026-11）** | 本文记录的 **v1 视觉基线（绿色纸感）已作废**。现行基线为 [UI-DESIGN-SPEC v2.3](UI-DESIGN-SPEC.md)（中性白 + 墨黑 + 单一蓝 + 5 槽导航 + 卡片最多两层），换向过程与验证见 [UI 重构 v2.0 报告](UI重构-v2.0-报告.md)；本文其余内容仍适用于组件架构、Preview 与测试约定 |
+| **v2.0 变更（2026-11）** | 本文记录的 **v1 视觉基线（绿色纸感）已作废**。现行基线为 [UI-DESIGN-SPEC v3.3](UI-DESIGN-SPEC.md)（暖砂 · 墨玉 + 5 槽导航 + 卡片最多两层）；v2.x 的中性白 / 墨黑 / 单一蓝只作过渡记录，换向过程与验证见 [UI 重构 v2.0 报告](UI重构-v2.0-报告.md)；本文其余内容仍适用于组件架构、Preview 与测试约定 |
 
 ---
 
@@ -24,7 +24,7 @@
 | 7 | 至少浅色/深色预览 | ✅ | 全部组件双主题；另有浅/深 Gallery 总览 |
 | 8 | 真实 Design Token，无重复硬编码 | ✅（范围：`core/ui`） | 组件内无十六进制颜色、无 `fontSize`、无 `RoundedCornerShape(x.dp)`；唯一色值集中在 `Color.kt`，尺寸集中在 `Dimens.kt`。**本行原描述只覆盖 `core/ui`，feature 层的偏差与整改见第 6 节** |
 | 9 | 检查不同屏幕宽度 | ✅ | Preview 320/411/800dp；Robolectric 测试三种宽度真实渲染；Gallery 预览三宽度 |
-| 10 | 不影响现有业务架构 | ✅ | 只动 `core/ui`；主题入口签名兼容；全量 555 测试（含导入/列表/详情/备份）全绿（当时全量；当前 1458）；业务页面零改动 |
+| 10 | 不影响现有业务架构 | ✅ | 只动 `core/ui`；主题入口签名兼容；全量 555 测试（含导入/列表/详情/备份）全绿（当时全量；当前 1376）；业务页面零改动 |
 
 ---
 
@@ -139,10 +139,10 @@ Display 32 Bold / Headline Large 26 SemiBold / Headline Medium 22 SemiBold / Tit
 
 | 项 | 结果 |
 |---|---|
-| 全量单测 | **555 tests / 0 failures / 0 skipped**（当时全量；当前 1458；原有 521 + Design System 34） |
+| 全量单测 | **555 tests / 0 failures / 0 skipped**（当时全量；当前 1376；原有 521 + Design System 34） |
 | Design System 测试 | 34：`DesignSystemComponentsTest` 11、`DesignSystemInteractionTest` 9、`DesignTokenTest` 14 |
 | 编译 | `:app:assembleDebug`、`:app:compileDebugKotlin` BUILD SUCCESSFUL |
-| APK | `app/build/outputs/apk/debug/app-debug.apk`（0.3.0 为历史快照，当前 0.10.2；debug 画廊不影响 release） |
+| APK | `app/build/outputs/apk/debug/app-debug.apk`（0.3.0 为历史快照，当前 0.12.0-beta.1；debug 画廊不影响 release） |
 | 既有业务回归 | 导入/列表/详情/备份全部测试保持绿色；业务页面文件未修改 |
 | 主题兼容 | `MainActivity` 仍调用 `CocWarToolTheme(themeMode = ...)`，签名未变 |
 | 无障碍 | 图标 `contentDescription`（返回/Chip 图标装饰性/状态文案）；触控 ≥48dp；状态双通道表达；字体使用 sp 跟随系统缩放 |
@@ -195,7 +195,7 @@ Display 32 Bold / Headline Large 26 SemiBold / Headline Medium 22 SemiBold / Tit
 
 补充测试：`IdentityContentTest` 5 例（加载/失败/内容/深色/320dp），补齐 identity 唯一缺失的 Compose 渲染覆盖。
 
-全量：**1241 tests / 0 失败 / 0 跳过**（当时全量；当前 1458）。
+全量：**1241 tests / 0 失败 / 0 跳过**（当时全量；当前 1376）。
 
 ---
 
@@ -215,7 +215,7 @@ Display 32 Bold / Headline Large 26 SemiBold / Headline Medium 22 SemiBold / Tit
 
 **未采纳项（有意跳过）**：规范 7.1 的「未出刀/未参战提醒」不做 —— 数据来自战报截图，导入时该场战斗已结束，"还没出刀"在录入后没有行动意义，保留会造成误导。
 
-全量：**1250 tests / 0 失败 / 0 跳过**（当时全量；当前 1458）；版本 0.8.0（历史快照）。
+全量：**1250 tests / 0 失败 / 0 跳过**（当时全量；当前 1376）；版本 0.8.0（历史快照）。
 
 ### 7.1 真机验证（2026-11-05，vivo V2270A / Android 15，v0.8.0）
 
