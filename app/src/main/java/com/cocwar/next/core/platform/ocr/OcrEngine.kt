@@ -3,14 +3,14 @@ package com.cocwar.next.core.platform.ocr
 import com.cocwar.next.core.platform.capture.TraceRecorder
 import com.cocwar.next.domain.model.RecognitionTraceKind
 import cococr.CocOcr
+import cococr.OcrBatch
+import cococr.OcrTransport
+import cococr.QwenProvider
 import cococr.RowPrompts
-import cococr.StarCnn
 import cococr.WarFrame
 import cococr.WarOcrCheckpoint
-import cococr.OcrTransport
 import cococr.WarScanResult
 import cococr.android.AndroidImage
-import cococr.QwenProvider
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -44,9 +44,6 @@ class OcrEngine @Inject constructor(
     private val transport: OcrTransport,
 ) {
 
-    /** 星数 CNN 权重随 ocr-kit core 一起打包；首次识别时加载一次。 */
-    private val cnn: StarCnn by lazy { StarCnn.fromResource() }
-
     /**
      * 端到端识别一批战争截图。阻塞网络全部在 IO 线程；进度按 OCR 完成帧计数。
      *
@@ -64,6 +61,7 @@ class OcrEngine @Inject constructor(
         val dashscopeKey = keyStore.load(OcrEngineKind.DASHSCOPE)
             ?: return@withContext OcrOutcome.MissingKeys
 
+        val startedAt = System.currentTimeMillis()
         val onFrameText: (String, String) -> Unit = { frame, text ->
             onOcrText(frame, text)
         }
@@ -76,7 +74,6 @@ class OcrEngine @Inject constructor(
                 prompt = RowPrompts.WAR_ROW,
             )
             CocOcr.fullScanRows(
-                cnn = cnn,
                 provider = rowProvider,
                 frames = frames,
                 roster = roster,
@@ -85,6 +82,8 @@ class OcrEngine @Inject constructor(
                 rankProvider = rowProvider,
                 rankPrompt = RowPrompts.WAR_RANK,
                 onRowProgress = onProgress,
+                // 行条带请求并发：每条只上传一张 1536×130 的条带，串行发就是在等网络。
+                concurrency = OcrBatch.MAX_CONCURRENCY,
                 checkpoint = object : WarOcrCheckpoint {
                     override fun read(key: String): String? =
                         checkpointStore.read(CHECKPOINT_NAMESPACE + key)
@@ -95,17 +94,27 @@ class OcrEngine @Inject constructor(
             )
         }.fold(
             onSuccess = { result ->
+                val ocrMs = System.currentTimeMillis() - startedAt
                 // PRD FR-7.7：把实际上传的行拼成长图留档；失败只记日志，不影响识别结果。
+                val traceStartedAt = System.currentTimeMillis()
                 runCatching {
                     traceRecorder.record(batchId, RecognitionTraceKind.WAR, result.uploadedRows)
                 }.onFailure {
                     android.util.Log.w("cococr", "trace record failed", it)
                 }
+                // 分阶段耗时：识别（本地裁剪 + 并发 OCR）与溯源长图分开计，
+                // 想再提速时先看这两段的占比，不靠猜。
+                android.util.Log.i(
+                    "cococr",
+                    "war recognize done ocr=" + ocrMs + "ms trace=" +
+                        (System.currentTimeMillis() - traceStartedAt) + "ms rows=" +
+                        result.rows.size + " uploaded=" + result.uploadedRows.size,
+                )
                 OcrOutcome.Success(result)
             },
             onFailure = { e ->
                 // 完整因果链进 logcat（tag=cococr）；用户可见消息带上因果链首行。
-                android.util.Log.e("cococr", "fullScan failed", e)
+                android.util.Log.e("cococr", "fullScanRows failed", e)
                 OcrOutcome.Error(chainOf(e) ?: e.toString())
             },
         )

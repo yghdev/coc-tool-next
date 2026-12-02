@@ -58,4 +58,28 @@ class RowJsonTest {
         assertEquals(null, row.a1p)
         assertTrue(row.issues.contains("MISSING_PCT_A1"))
     }
+
+    @Test
+    fun totalStarsBecomeRowStars() {
+        val row = RowJson.parse("""{"rank":"3","name":"A","total":"5"}""", 3)
+        assertEquals(5, row.stars, "模型读出的总星数直接落到 stars")
+        assertEquals(5, row.starsText)
+        assertTrue(!row.issues.contains("MISSING_STARS"))
+    }
+
+    @Test
+    fun missingTotalStarsStayUnknown() {
+        val row = RowJson.parse("""{"rank":"4","name":"B"}""", 4)
+        assertEquals(-1, row.stars, "读不到就留 -1，绝不回退行号或本地推算")
+        assertEquals(null, row.starsText)
+        assertTrue(row.issues.contains("MISSING_STARS"))
+    }
+
+    @Test
+    fun outOfRangeTotalStarsIsRejected() {
+        val row = RowJson.parse("""{"rank":"5","name":"C","total":"9"}""", 5)
+        assertEquals(-1, row.stars)
+        assertTrue(row.issues.contains("MISSING_STARS"))
+    }
 }
+

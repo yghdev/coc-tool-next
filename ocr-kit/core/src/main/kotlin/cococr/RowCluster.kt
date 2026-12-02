@@ -57,17 +57,60 @@ object RowCluster {
         return best
     }
 
+    /**
+     * 名次、总星数、两次进攻的（对手序号 + 摧毁率 + 星）里有两项及以上一致 → 同一条成员行。
+     *
+     * 为什么需要它：名字会被读错（同一行在两帧里读成 GuoAn / QuoAn），而这两个名字
+     * 一个字符都不同，按名字判重就会多出一行。战报行的可核对字段比名字多得多：
+     * 名次、星数、每次进攻的对手与摧毁率都是数字，读错的概率远低于名字。
+     *
+     * 只要求两票，不要求全对：名次可能读错、某次进攻可能没读到，全对等于放弃这条判据。
+     */
+    fun sameByFields(a: OcrRow, b: OcrRow): Boolean {
+        val sameRank = a.rank > 0 && a.rank == b.rank
+        val sameStars = a.stars >= 0 && a.stars == b.stars
+        var votes = 0
+        if (sameRank) votes++
+        if (sameStars) votes++
+        if (sameAttack(a.a1t, a.a1p, a.a1u, b.a1t, b.a1p, b.a1u)) votes++
+        if (sameAttack(a.a2t, a.a2p, a.a2u, b.a2t, b.a2p, b.a2u)) votes++
+        // 必须有「名次或星数」这一票：只靠两次进攻一致不足以判定。
+        // 同一场战报里多人打同一个对手、打出同样的摧毁率并不罕见，
+        // 光凭进攻字段合并会把不同成员并成一条——那是丢真人。
+        return votes >= 2 && (sameRank || sameStars)
+    }
+
+    /**
+     * 一次进攻是否一致：两边都用了，且对手序号 + 摧毁率都相同。
+     *
+     * 「两边都没用」**不算一致**：一场战报里十几行都是「未使用」，
+     * 把它当成一票会让这些行两两合并——那是丢真人，比多一行严重得多。
+     */
+    private fun sameAttack(
+        aTarget: String,
+        aPct: Int?,
+        aUnused: Boolean,
+        bTarget: String,
+        bPct: Int?,
+        bUnused: Boolean,
+    ): Boolean {
+        if (aUnused || bUnused) return false
+        return aTarget.isNotEmpty() && aTarget == bTarget && aPct != null && aPct == bPct
+    }
+
     /** 两条观测是不是同一条成员行。 */
     fun sameRow(a: RowObservation, b: RowObservation): Boolean {
         // 同一帧里同一行只出现一次，同帧两条必是不同成员。
         if (a.frame == b.frame) return false
+        // 数字字段先判：名字读错时靠它兜住（GuoAn / QuoAn 是同一个人）。
+        if (sameByFields(a.row, b.row)) return true
         val nameA = normalizeName(a.row.name)
         val nameB = normalizeName(b.row.name)
         if (nameA.isNotEmpty() && nameB.isNotEmpty()) {
             // 结构化判据：名字一致就是同一条成员行（名次读错也不影响）。
             // 比较前统一大小写与空白：同一行在不同帧被读成 "zzzz" / "ZZZZ" 时也要合并。
             if (nameA == nameB) return true
-            // 名字不同绝不合并，哪怕像素再像。
+            // 名字不同且数字字段也对不上，才判为两条不同的行。
             return false
         }
         // 名字缺失时才退回「名次 + 像素」：两个条件都成立才算，避免把空名的不同行合成一行。

@@ -3,6 +3,7 @@ package cococr.roster
 import cococr.Geometry
 import cococr.RgbImage
 import cococr.RowGrid
+import cococr.RowLines
 import cococr.RowStrips
 
 /**
@@ -51,12 +52,37 @@ object RosterGeometry {
     }
 
     /**
-     * 用左侧绿色名次徽章定位每一行。
+     * 用**行分隔线**定位每一行，用左侧名次徽章做成员行门控（PRD FR-7.7 修订，与战报同源）。
+     *
+     * 为什么不再拿徽章当行锚点：徽章是「0 星 / 高亮行 / 不同段位色」会变形的元素，
+     * 拿它铺网格时首/末行容易被判成截断而整行丢掉——战报真机就是这么把 35 行导成 34 行的。
+     * 线条只看「横向均匀且比邻域暗」，与徽章颜色、名字长短无关；徽章只回答「这段是不是成员行」。
      *
      * 返回空列表表示这一帧没有稳定行网格（介绍页、非常规主题、截图被截断）：
      * 调用方应跳过该帧，不能退回模板补行。
      */
-    fun rows(im: RgbImage, panel: Panel): List<Row> {
+    fun rows(im: RgbImage, panel: Panel, pitch: Double = 0.0): List<Row> {
+        val box = intArrayOf(panel.x0, panel.y0, panel.x1, panel.y1)
+        val lines = RowLines.scan(im, box)
+        val used = if (pitch > 0) pitch else lines.selfPitch
+        if (used > 0) {
+            val res = RowLines.crop(im, box, lines, used) { top, bottom -> hasRankBadge(im, panel, top, bottom) }
+            if (res.rows.size >= MIN_LINE_ROWS) {
+                // 与战报同一套黑边判定：贴到屏幕黑底上的条带是半行，宁可这帧少一行也不上传半截。
+                return res.rows
+                    .filterNot { RowStrips.edgeClipped(im, panel.x0, panel.x1 + 1, it.top, it.bottom) }
+                    .mapIndexed { index, row -> Row(index = index, top = row.top, bottom = row.bottom) }
+            }
+        }
+        return badgeRows(im, panel)
+    }
+
+    /**
+     * 兜底：线条切不出稳定网格时（合成图、旧主题），退回左侧名次徽章铺网格。
+     *
+     * 这条路径对「首/末行徽章被截断」敏感，所以只在主路径失效时使用。
+     */
+    private fun badgeRows(im: RgbImage, panel: Panel): List<Row> {
         val left = panel.x0 + (panel.width * RANK_LEFT).toInt()
         val right = panel.x0 + (panel.width * RANK_RIGHT).toInt()
         if (right - left < 4) return emptyList()
@@ -107,22 +133,55 @@ object RosterGeometry {
         val minH = (panel.height / 90).coerceAtLeast(5)
         val badges = merged.filter { it[1] - it[0] >= minH }
         if (badges.size < 3) return emptyList()
-        // 同屏徽章高度应接近；顶部/底部被截断的半截徽章不参与行网格，
-        // 否则会把半行裁出来送 OCR。阈值按本帧中位数计算，不依赖分辨率。
-        val heights = badges.map { it[1] - it[0] }.sorted()
-        val medianHeight = heights[heights.size / 2]
-        val usable = badges
-        if (usable.size < 3) return emptyList()
-
         // 与战报共用 RowGrid：严格剔除截断徽章、按行距铺网格。
         // 本函数的游程是面板内相对坐标，RowGrid 统一用原图绝对坐标，这里补回 panel.y0。
-        val absolute = usable.map { intArrayOf(it[0] + panel.y0, it[1] + panel.y0) }
+        val absolute = badges.map { intArrayOf(it[0] + panel.y0, it[1] + panel.y0) }
         val grid = RowGrid.fromRuns(absolute, im.height, intArrayOf(panel.x0, panel.y0, panel.x1, panel.y1))
         if (grid.rows.isEmpty()) return emptyList()
         // 与战报同一套黑边判定：贴到屏幕黑底上的条带是半行，宁可这帧少一行也不上传半截。
         return grid.rows
             .filterNot { RowStrips.edgeClipped(im, panel.x0, panel.x1 + 1, it.top, it.bottom) }
             .mapIndexed { index, row -> Row(index = index, top = row.top, bottom = row.bottom) }
+    }
+
+
+    /** 一帧至少这么多行才算稳定网格；低于此值多半是介绍页或非列表界面。 */
+    private const val MIN_LINE_ROWS = 3
+
+    /**
+     * 批次共识行距：各帧自算行距的中位数。
+     *
+     * 单帧自算行距会被列表顶部那帧的按钮条、「成员 50/50」分隔带带偏（实测 71 vs 真实 87），
+     * 整批复用同一个值才稳。没有可信帧时返回 0，调用方退回各帧自算。
+     */
+    fun consensusPitch(images: List<RgbImage>): Double {
+        val pitches = images.mapNotNull { im ->
+            val panel = panel(im) ?: return@mapNotNull null
+            val lines = RowLines.scan(im, intArrayOf(panel.x0, panel.y0, panel.x1, panel.y1))
+            lines.selfPitch.takeIf { it > 0 }
+        }.sorted()
+        return if (pitches.isEmpty()) 0.0 else pitches[pitches.size / 2]
+    }
+
+    /**
+     * 这段纵向区间里有没有名次徽章：左侧名次列中「高饱和彩色」像素占比 ≥ 12%。
+     *
+     * 成员行恒有徽章；表头带、「成员 50/50」分隔带与按钮条没有。整行高亮时名次列也会饱和，
+     * 但高亮行本身就是成员行，不构成误判。
+     */
+    fun hasRankBadge(im: RgbImage, panel: Panel, top: Int, bottom: Int): Boolean {
+        val left = panel.x0 + (panel.width * RANK_LEFT).toInt()
+        val right = panel.x0 + (panel.width * RANK_RIGHT).toInt()
+        if (right - left < 4) return false
+        var colored = 0
+        var total = 0
+        for (y in maxOf(top, panel.y0) until minOf(bottom, panel.y1 + 1)) {
+            for (x in left until right) {
+                if (isSaturated(im, x, y)) colored++
+                total++
+            }
+        }
+        return total > 0 && colored * 100 >= total * 12
     }
 
     /** 判断 [rows] 是否只是按面板均分出来的兜底网格（没有真正的绿色名次徽章）。 */

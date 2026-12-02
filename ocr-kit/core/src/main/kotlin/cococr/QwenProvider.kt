@@ -72,7 +72,12 @@ class QwenProvider(
         val content0 = msg?.get("content")?.jsonArrayKt()?.firstOrNull()?.jsonObjectKt()
         val ocr = content0?.get("ocr_result")?.jsonObjectKt()
         val text = (ocr?.get("processed_text") ?: content0?.get("text"))?.jsonPrimitiveKt()?.content ?: ""
-        return OcrText(text, finish, resp.status, elapsed, text.length)
+        // 计费用量：qwen 多模态在 usage 里给 input_tokens / output_tokens（含 image_tokens），
+        // 字段名随版本略有差异，这里按「有就取」处理，取不到不影响识别。
+        val usage = root["usage"]?.let { runCatching { it.jsonObjectKt() }.getOrNull() }
+        val inputTokens = usage?.intOrZero("input_tokens") ?: 0
+        val outputTokens = usage?.intOrZero("output_tokens") ?: 0
+        return OcrText(text, finish, resp.status, elapsed, text.length, inputTokens, outputTokens)
     }
 
     /** java.util.Base64（JVM/Android 8+ 都有）。 */
@@ -89,3 +94,7 @@ internal fun kotlinx.serialization.json.JsonElement.jsonArrayKt(): kotlinx.seria
 
 internal fun kotlinx.serialization.json.JsonElement.jsonPrimitiveKt(): kotlinx.serialization.json.JsonPrimitive =
     this as kotlinx.serialization.json.JsonPrimitive
+
+/** 取整数字段；缺失或不是数字都返回 null（不抛异常）。 */
+internal fun kotlinx.serialization.json.JsonObject.intOrZero(key: String): Int? =
+    (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()

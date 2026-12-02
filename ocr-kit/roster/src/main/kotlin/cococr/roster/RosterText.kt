@@ -11,7 +11,32 @@ package cococr.roster
  */
 object RosterText {
 
-    data class Cell(val rank: Int?, val name: String, val role: String)
+    /** 名次未知。绝不回退成行号：行号在缺行时会整体偏移。 */
+    const val UNKNOWN_RANK: Int = -1
+
+    data class Cell(
+        val rank: Int?,
+        val name: String,
+        val role: String,
+        val donated: Int? = null,
+        val received: Int? = null,
+    )
+
+    /** 带标签的行（新提示词格式）：名次：12 / 名字：落霞 / 职位：长老 / 近期增援：41 / 近期收到：4669。 */
+    private val LABELED = Regex("^\\s*(名次|排名|名字|职位|近期增援|增援|近期收到|收到)\\s*[:：]\\s*(.*)$")
+
+    private fun labeledKey(raw: String): String? = LABELED.find(raw)?.groupValues?.get(1)?.let { key ->
+        when (key) {
+            "名次", "排名" -> "rank"
+            "名字" -> "name"
+            "职位" -> "role"
+            "近期增援", "增援" -> "donated"
+            "近期收到", "收到" -> "received"
+            else -> null
+        }
+    }
+
+    private fun labeledValue(raw: String): String = LABELED.find(raw)?.groupValues?.get(2)?.trim().orEmpty()
 
     private val ROLE_REGEX = Regex("(?i)(副首领|首领|长老|长者|成员|coleader|leader|elder|member)")
     private val RANK_PREFIX = Regex("^\\s*(\\d{1,2})(?:[.、]\\s*|\\s+)")
@@ -58,9 +83,10 @@ object RosterText {
         return Cell(rank, name, role)
     }
 
-    /** 单格：名字与职位可能分两行。 */
+    /** 单格：名字与职位可能分两行。优先按「标签：值」格式解析（新提示词），否则退回旧的三行格式。 */
     fun parseCellText(text: String): Cell {
         val lines = text.split(Regex("\\r\\n|\\r|\\n")).map { it.trim() }.filter { it.isNotEmpty() }
+        parseLabeledCell(lines)?.let { return it }
         var rank: Int? = null
         var role = ""
         val names = ArrayList<String>()
@@ -73,6 +99,33 @@ object RosterText {
         return Cell(rank, names.firstOrNull() ?: "", role)
     }
 
+    /**
+     * 「标签：值」格式解析。
+     *
+     * 至少要认出一个标签才走这条路：模型偶尔仍按旧格式输出，那时交给旧解析。
+     * 名字缺失返回 null，与旧路径一致——没有名字的行不能进花名册。
+     */
+    private fun parseLabeledCell(lines: List<String>): Cell? {
+        val values = LinkedHashMap<String, String>()
+        for (line in lines) {
+            val key = labeledKey(line) ?: continue
+            values[key] = labeledValue(line)
+        }
+        if (values.isEmpty()) return null
+        val name = cleanName(values["name"].orEmpty())
+        if (name.isEmpty()) return null
+        val rank = parseCount(values["rank"])?.takeIf { it in 1..50 }
+        val role = values["role"]?.let { normalizeRole(it) } ?: ""
+        return Cell(rank, name, role, parseCount(values["donated"]), parseCount(values["received"]))
+    }
+
+    /** 提取数字（容忍「4 340」「4,340」这类千位分隔）；没有数字返回 null。 */
+    fun parseCount(raw: String?): Int? {
+        if (raw.isNullOrBlank()) return null
+        val digits = raw.replace(",", "").replace("，", "").replace(" ", "").replace("\u00A0", "")
+        return Regex("\\d{1,7}").find(digits)?.value?.toIntOrNull()
+    }
+
     /** A 路线：整段面板。优先 HTML 表格，其次按行块。 */
     fun parseFullPanel(text: String): List<RosterLine> {
         if (text.contains("<table", ignoreCase = true)) {
@@ -80,7 +133,8 @@ object RosterText {
             for (cells in RosterHtml.tableRows(text)) {
                 val parsed = rowFromCells(cells) ?: continue
                 out += RosterLine(
-                    rank = parsed.rank ?: (out.size + 1),
+                    // 名次未知就留 -1，不拿「第几个格子」冒充名次（缺格会让后续名次整体偏移）。
+                    rank = parsed.rank ?: UNKNOWN_RANK,
                     name = parsed.name,
                     role = parsed.role,
                     rankFromOcr = parsed.rank != null,
@@ -113,7 +167,7 @@ object RosterText {
         var name = ""
         var role = ""
         fun flush() {
-            if (name.isNotEmpty()) out += RosterLine(rank ?: (out.size + 1), name, role, rankFromOcr = rank != null)
+            if (name.isNotEmpty()) out += RosterLine(rank ?: UNKNOWN_RANK, name, role, rankFromOcr = rank != null)
             rank = null; name = ""; role = ""
         }
         for (raw in text.split(Regex("\\r\\n|\\r|\\n"))) {
@@ -141,7 +195,7 @@ object RosterText {
             val cell = parseCellText(cellText)
             if (cell.name.isEmpty()) return@forEachIndexed
             out += RosterLine(
-                rank = cell.rank ?: (slot.frameRow + 1),
+                rank = cell.rank ?: UNKNOWN_RANK,
                 name = cell.name,
                 role = cell.role,
                 source = "${slot.frame}#${slot.frameRow}",

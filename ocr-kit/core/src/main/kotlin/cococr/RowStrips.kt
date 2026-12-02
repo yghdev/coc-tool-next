@@ -9,19 +9,26 @@ data class RowCropResult(val strips: List<RowStrip>, val skippedIncomplete: Int)
 /**
  * 按行切块几何：在整帧截图上定位每一条成员行，裁成固定高度条带。
  *
- * 行锚点优先用右侧金色总星徽章的行游程（战报每行一个徽章）；徽章不可用时退回文本行带 /
+ * 行锚点优先用**行分隔线**（[RowLines]）：只看「横向均匀且比邻域暗」的缝隙，与星数、名次、
+ * 颜色无关，0 星行与未使用行都不会漏。线条切不出来时才退回金色总星徽章网格 / 文本行带 /
  * 按 rowCount 均分。只做几何与完整性判断，不做业务校验。
  *
  * 完整性（只剔除被截断的行，不上传）：
  * - 条带超出图像上下边界（滚动截屏的首/末行只露出一半）；
- * - 条带超出浅色面板（行在面板外的深色背景上就是半行）。
+ * - 条带超出浅色面板（行在面板外的深色背景上就是半行）；
+ * - 高度不等于一个行距（表头带、按钮条、两行合并的区间）。
  *
  * 字段缺失（名字/进攻/星数读不出）不是截断，**不在这里剔除**：由 [RowJson] 记成缺失字段，
  * 后续跨帧合并时再用其他帧补；否则会把整行弄丢。
  */
 object RowStrips {
 
-    /** 条带高度；与 ocr-train 的 build_strips.py 一致（1536×130）。 */
+    /**
+     * 兜底路径的条带高度（徽章网格 / 文本行带 / 均分），与 ocr-train 的 build_strips.py 一致（1536×130）。
+     *
+     * **主路径不用它**：行分隔线切行时条带高度就是该行的实际行距（0.80–1.10 倍共识行距），
+     * 130 只是 2388×1080 这一档的行距，换分辨率会跨行或切行。
+     */
     const val HEIGHT: Int = 130
 
     /** 判黑边的边缘带高度（像素）。 */
@@ -38,6 +45,8 @@ object RowStrips {
         im: RgbImage,
         region: IntArray? = null,
         rowCountHint: Int = 0,
+        /** 批次共识行距；>0 时优先于本帧自算（列表顶部那帧的自算行距不可信）。 */
+        pitchOverride: Double = 0.0,
     ): RowCropResult {
         val box = region ?: Geometry.cropRegion(im)?.first ?: return RowCropResult(emptyList(), 0)
         val x0 = box[0]
@@ -56,9 +65,13 @@ object RowStrips {
                 minOf(box[3], panel[3]),
             )
         }
+        // 首选行分隔线：只看「横向均匀且比邻域暗」的缝，与星数/名次/颜色无关，
+        // 0 星行、未使用行都不会漏（金色徽章锚点正是漏掉这些行的原因）。
+        val lineCrop = cropByLines(im, box, panel ?: inner, rowCountHint, pitchOverride)
+        if (lineCrop != null) return lineCrop
+
+        // 线条切不出来（面板异常 / 非成员列表页）时退回徽章网格。
         val badgeRows = panel?.let { Geometry.badgeRows(im, it)?.second }.orEmpty()
-        // 有徽章就只按徽章网格切：文本行带会把行内的两行文字当成两行，
-        // 产生半行/重复行，与「严格剔除不完整行」相冲突。
         if (badgeRows.isNotEmpty()) return fromBadges(im, box, inner, badgeRows)
 
         val bands = Geometry.rowBands(im, x0 = x0 + 20, x1 = x1 - 20, minH = 40)
@@ -67,6 +80,46 @@ object RowStrips {
         } else {
             fromEvenSplit(im, box, inner, rowCountHint)
         }
+    }
+
+    /**
+     * 按行分隔线切行；线条不足或切不出整行时返回 null，由调用方退回徽章网格。
+     *
+     * 高度判据与金色底板判据都在 [RowLines] 里，剔除数原样带出，供上层对账。
+     */
+    private fun cropByLines(
+        im: RgbImage,
+        box: IntArray,
+        panel: IntArray,
+        rowCountHint: Int,
+        pitchOverride: Double,
+    ): RowCropResult? {
+        val lines = RowLines.scan(im, panel)
+        if (lines.separators.size < 2) return null
+        // 行距优先级：批次共识 > 本帧自算（线够多时）> 行数提示均分。
+        // 列表顶部那帧常被按钮条与「成员 50/50」分隔带干扰，自算行距会偏小，必须让位给共识。
+        val pitch = when {
+            pitchOverride > 0.0 -> pitchOverride
+            lines.selfPitch > 0.0 -> lines.selfPitch
+            rowCountHint > 0 -> (panel[3] - panel[1] + 1).toDouble() / rowCountHint
+            else -> return null
+        }
+        val result = RowLines.crop(im, panel, lines, pitch)
+        if (result.rows.isEmpty()) return null
+        var clipped = 0
+        val strips = ArrayList<RowStrip>(result.rows.size)
+        for (row in result.rows) {
+            // 条带压在屏幕黑边上说明这行只露了一半，不能上传半行（交给相邻帧补）。
+            if (edgeClipped(im, box[0], box[2], row.top, row.bottom)) {
+                clipped++
+                continue
+            }
+            strips.add(
+                RowStrip(strips.size, row.top, row.bottom, im.crop(box[0], row.top, box[2] - 1, row.bottom - 1)),
+            )
+        }
+        if (strips.isEmpty()) return null
+        return RowCropResult(strips, result.rejectedByHeight + result.rejectedByGold + clipped)
     }
 
     private fun fromBadges(im: RgbImage, box: IntArray, inner: IntArray, runs: List<IntArray>): RowCropResult {

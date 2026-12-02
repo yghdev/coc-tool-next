@@ -1,11 +1,10 @@
 package cococr.jvm
 
 import cococr.CocOcr
-import cococr.DeepSeekProvider
 import cococr.OcrProvider
+import cococr.OcrText
 import cococr.QwenProvider
 import cococr.RowPrompts
-import cococr.StarCnn
 import cococr.WarFrame
 import cococr.jvm.JvmImage.Companion.load
 
@@ -13,10 +12,8 @@ import cococr.jvm.JvmImage.Companion.load
  * CLI 入口：
  *   ocr  [--out <dir>] <png...>          单引擎识别，输出识别原文（--out 同时存盘）
  *   full [--roster <txt|csv>] [--out <dir>] [--csv <file>] <png...>
- *                                        裁剪+数星+OCR+解析+校验（可疑行用备选引擎
- *                                        整帧重识别修复）+合并，输出 CSV 行
- * 引擎选择：DASHSCOPE_API_KEY 主用 qwen；DEEPSEEK_API_KEY 主用 deepseek；
- * 另一把 key 作为可疑行兜底引擎（只有一把 key 时无兜底）。
+ *                                        裁剪+OCR+解析+校验+合并，输出 CSV 行（整帧 OCR 旧路径）
+ * 引擎：只用 DASHSCOPE_API_KEY（百炼 qwen3.5-ocr 单引擎，PRD v3.12 已移除 DeepSeek 兜底）。
  * CSV 约定（与 App/真值一致）：未使用的进攻对手序号写 0；缺失摧毁率写 -1。
  */
 fun main(args: Array<String>) {
@@ -46,8 +43,7 @@ fun main(args: Array<String>) {
     if (cmd == "strips") {
         kotlin.system.exitProcess(runStrips(files, outDir))
     }
-    val (provider, fallback) = pickProviders()
-    val cnn = StarCnn.fromResource()
+    val provider = pickProvider()
     val roster = rosterPath?.let { loadRoster(it) } ?: emptyList()
 
     when (cmd) {
@@ -67,10 +63,8 @@ fun main(args: Array<String>) {
         "full" -> {
             if (outDir != null) java.io.File(outDir).mkdirs()
             val frames = files.map { WarFrame(java.io.File(it).name, load(it)) }
-            val res = CocOcr.fullScan(cnn, provider, frames, roster, PngEncoderJvm(), { name, text ->
+            val res = CocOcr.fullScan(provider, frames, roster, PngEncoderJvm(), { name, text ->
                 java.io.File(outDir, name.substringBeforeLast('.') + ".txt").writeText(text, Charsets.UTF_8)
-            }, fallback, { name, text ->
-                java.io.File(outDir, name.substringBeforeLast('.') + ".fb.txt").writeText(text, Charsets.UTF_8)
             })
             for (d in res.frameDebug) println("% " + d)
             val joined = res.rows.joinToString("\n") { l -> l.joinToString(",") { CocOcr.csvField(it) } } + "\n"
@@ -78,15 +72,18 @@ fun main(args: Array<String>) {
             for (l in res.rows) println(l.joinToString(",") { CocOcr.csvField(it) })
         }
         "rows" -> {
-            val rowProvider = pickRowProvider()
+            val base = pickRowProvider()
+            val meter = MeteredProvider(base)
+            val rowProvider: OcrProvider = meter
             if (outDir != null) java.io.File(outDir).mkdirs()
             val frames = files.map { WarFrame(java.io.File(it).name, load(it)) }
-            val res = CocOcr.fullScanRows(cnn, rowProvider, frames, roster, PngEncoderJvm(), { name, text ->
+            val res = CocOcr.fullScanRows(rowProvider, frames, roster, PngEncoderJvm(), { name, text ->
                 if (outDir != null) {
                     java.io.File(outDir, name.substringBeforeLast('.') + ".rows.json.txt")
                         .writeText(text, Charsets.UTF_8)
                 }
             })
+            println("TOKENS requests=" + meter.calls + " input=" + meter.inputTokens + " output=" + meter.outputTokens)
             for (d in res.frameDebug) println("% " + d)
             val joined = res.rows.joinToString("\n") { l -> l.joinToString(",") { CocOcr.csvField(it) } } + "\n"
             if (csvPath != null) java.io.File(csvPath).writeText(joined, Charsets.UTF_8)
@@ -96,21 +93,29 @@ fun main(args: Array<String>) {
     }
 }
 
-/** 主引擎 + 兜底引擎（另一家），只有一把 key 时兜底为空。 */
-fun pickProviders(): Pair<OcrProvider, OcrProvider?> {
-    val dashscope = System.getenv("DASHSCOPE_API_KEY")
-    val deepseek = System.getenv("DEEPSEEK_API_KEY")
-    return when {
-        !dashscope.isNullOrBlank() -> Pair(
-            QwenProvider(dashscope, transport = JvmTransport()),
-            deepseek?.takeIf { it.isNotBlank() }?.let { DeepSeekProvider(it, transport = JvmTransport()) },
-        )
-        !deepseek.isNullOrBlank() -> Pair(
-            DeepSeekProvider(deepseek, transport = JvmTransport()),
-            dashscope?.takeIf { it.isNotBlank() }?.let { QwenProvider(it, transport = JvmTransport()) },
-        )
-        else -> error("未找到 DASHSCOPE_API_KEY / DEEPSEEK_API_KEY 环境变量")
+/** 计费用量累加器：包一层 provider，统计请求次数与 token（费用估算用，不参与业务）。 */
+class MeteredProvider(private val delegate: OcrProvider) : OcrProvider {
+    override val id: String get() = delegate.id
+    var calls = 0
+    var inputTokens = 0
+    var outputTokens = 0
+
+    override fun recognize(png: ByteArray, name: String): OcrText = recognize(png, name, "")
+
+    override fun recognize(png: ByteArray, name: String, prompt: String): OcrText {
+        val r = delegate.recognize(png, name, prompt)
+        calls++
+        inputTokens += r.inputTokens
+        outputTokens += r.outputTokens
+        return r
     }
+}
+
+/** 单引擎：百炼 qwen3.5-ocr（PRD v3.12 移除了 DeepSeek 兜底，不再有第二把 Key）。 */
+fun pickProvider(): OcrProvider {
+    val dashscope = System.getenv("DASHSCOPE_API_KEY")
+    if (dashscope.isNullOrBlank()) error("未找到 DASHSCOPE_API_KEY 环境变量")
+    return QwenProvider(dashscope, transport = JvmTransport())
 }
 
 /** 按行切块的 qwen provider：提示词走 RowPrompts，task 不传（自由文本 JSON）。 */

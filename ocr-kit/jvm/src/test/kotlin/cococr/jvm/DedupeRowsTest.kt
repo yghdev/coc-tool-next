@@ -3,7 +3,6 @@ package cococr.jvm
 import cococr.CocOcr
 import cococr.OcrProvider
 import cococr.OcrText
-import cococr.StarCnn
 import cococr.WarFrame
 import java.io.File
 import kotlin.test.Test
@@ -38,8 +37,7 @@ class DedupeRowsTest {
             }
         }
         val res = CocOcr.fullScanRows(
-            cnn = StarCnn.fromResource(),
-            provider = provider,
+                provider = provider,
             frames = frames,
             roster = emptyList(),
             encodePng = PngEncoderJvm(),

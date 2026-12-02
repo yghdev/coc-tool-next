@@ -30,6 +30,7 @@ fun runRoster(args: List<String>): Int {
     var scale = 2
     var columns = 6
     var cacheDir: String? = null
+    var live = false
     val images = ArrayList<String>()
     var i = 0
     while (i < args.size) {
@@ -47,6 +48,7 @@ fun runRoster(args: List<String>): Int {
             "--scale" -> scale = args[++i].toInt()
             "--columns" -> columns = args[++i].toInt()
             "--cache" -> cacheDir = args[++i]
+            "--live" -> live = true
             else -> images += args[i]
         }
         i++
@@ -86,19 +88,37 @@ fun runRoster(args: List<String>): Int {
     }
     println("裁剪完成：" + prepared.requests.size + " 个请求 → " + requestDir.path)
 
-    if (textDir == null) {
-        println("联网 OCR 未接入（占位）：仅完成离线裁剪/拼接，未发送任何网络请求。")
-        println("用 --text-dir <目录> 提供离线 OCR 文本（文件名 = <请求 id>.txt），即可跑通解析/合并/报告。")
+    if (textDir == null && !live) {
+        println("未指定 OCR 来源：仅完成离线裁剪/拼接，未发送任何网络请求。")
+        println("用 --text-dir <目录> 提供离线 OCR 文本，或 --live 直接调 qwen 跑通解析/合并/报告。")
         return 0
     }
 
-    val baseGateway: RosterOcrGateway = DirectoryRosterOcrGateway(File(textDir))
+    val liveGateway = if (live) LiveRosterGateway() else null
+    val baseGateway: RosterOcrGateway = liveGateway
+        ?: DirectoryRosterOcrGateway(File(requireNotNull(textDir)))
     val gateway: RosterOcrGateway = if (cacheDir != null) {
         CachingRosterOcrGateway(baseGateway, File(cacheDir))
     } else {
         baseGateway
     }
-    val result = RosterPipelineRunner.runPrepared(prepared, gateway, encoder)
+    // 与 App 的 RosterOcrEngine 一致：先花一次小请求读名次 montage，再只对去重后的行做名字 OCR。
+    // 费用估算必须包含这一次请求，否则会比真机少算。
+    val effective = liveGateway?.let { g ->
+        val deduped = runCatching {
+            val montage = cococr.roster.RosterRankDedupe.montage(prepared.requests) ?: return@runCatching null
+            val rankText = g.recognizeRank(montage)
+            cococr.roster.RosterRankDedupe.select(
+                prepared.requests,
+                cococr.roster.RosterRankDedupe.parse(rankText, prepared.requests.size),
+            )
+        }.getOrNull()
+        if (deduped?.applied == true) prepared.copy(requests = deduped.requests) else prepared
+    } ?: prepared
+    val result = RosterPipelineRunner.runPrepared(effective, gateway, encoder)
+    liveGateway?.let { g ->
+        println("TOKENS requests=" + g.calls + " input=" + g.inputTokens + " output=" + g.outputTokens)
+    }
     val csv = buildString {
         appendLine("名字,职位")
         result.rows.forEach { appendLine(CocOcr.csvField(it.name) + "," + it.role) }
@@ -125,5 +145,43 @@ fun runRoster(args: List<String>): Int {
     return 0
 }
 
+/** 联网网关：每条请求一次 qwen（提示词见 [cococr.roster.RosterPrompts.CELL]）。 */
+private class LiveRosterGateway : RosterOcrGateway {
+    private val provider = pickRosterProvider()
+
+    /** 调试用：ROSTER_LIVE_DUMP=<目录> 时把每条 OCR 原文落盘，便于核对判重。 */
+    private val dumpDir = System.getenv("ROSTER_LIVE_DUMP")?.let { File(it).apply { mkdirs() } }
+
+    var calls = 0
+    var inputTokens = 0
+    var outputTokens = 0
+
+    /** 名次 montage 请求（与 App 同一条路径，走 RANK 提示词）。 */
+    fun recognizeRank(image: cococr.RgbImage): String {
+        val r = provider.recognize(PngEncoderJvm().encode(image), "rank", cococr.roster.RosterPrompts.RANK)
+        calls++
+        inputTokens += r.inputTokens
+        outputTokens += r.outputTokens
+        return r.text
+    }
+
+    override fun recognize(request: cococr.roster.RosterOcrRequest, png: ByteArray): cococr.roster.RosterOcrResponse {
+        val r = provider.recognize(png, request.id, cococr.roster.RosterPrompts.CELL)
+        calls++
+        inputTokens += r.inputTokens
+        outputTokens += r.outputTokens
+        dumpDir?.let { File(it, safeId(request.id) + ".txt").writeText(r.text, Charsets.UTF_8) }
+        return cococr.roster.RosterOcrResponse(r.text, provider = provider.id)
+    }
+}
+
+private fun pickRosterProvider(): cococr.OcrProvider {
+    val key = System.getenv("DASHSCOPE_API_KEY")
+    if (key.isNullOrBlank()) error("--live 需要 DASHSCOPE_API_KEY")
+    return cococr.QwenProvider(key, transport = JvmTransport(), task = null, prompt = cococr.roster.RosterPrompts.CELL)
+}
+
 private const val ROSTER_USAGE =
-    "用法: ocr-kit roster --pipeline a|b|c --out <dir> [--truth <csv>] [--text-dir <dir>] [--montage <png>] [--scale 2] [--columns 6] <图片...>"
+    "用法: ocr-kit roster --pipeline a|b|c --out <dir> [--truth <csv>] [--text-dir <dir> | --live] " +
+        "[--montage <png>] [--scale 2] [--columns 6] <图片...>\n" +
+        "  --live  直接调 qwen（需 DASHSCOPE_API_KEY）；ROSTER_LIVE_DUMP=<目录> 可把每条 OCR 原文落盘"

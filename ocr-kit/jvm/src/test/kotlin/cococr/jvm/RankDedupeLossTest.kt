@@ -38,7 +38,6 @@ class RankDedupeLossTest {
             frame = "frame" + frameOrder,
             frameOrder = frameOrder,
             strip = RowStrip(index = index, top = 0, bottom = im.height, image = im),
-            star = 0,
             fingerprint = RowFingerprint.dHashFull(im),
             signature = RowFingerprint.signature(im),
             rankSignature = RowFingerprint.signature(im, 0, 8),

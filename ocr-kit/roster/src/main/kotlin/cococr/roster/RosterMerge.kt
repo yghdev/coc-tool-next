@@ -27,10 +27,12 @@ object RosterMerge {
             if (target != null) target.add(line) else clusters.add(mutableListOf(line))
         }
         val merged = clusters.map { mergeCluster(it, knownNames) }
+        // 主键是名次：花名册的行序就是名次顺序，与战报对齐。名次未知的排最后，
+        // 再用首次出现顺序（order）做 tiebreak，保证输出稳定。
         return merged.sortedWith(
             compareBy(
-                { if (it.order >= 0) it.order else Int.MAX_VALUE },
                 { if (it.rank > 0) it.rank else Int.MAX_VALUE },
+                { if (it.order >= 0) it.order else Int.MAX_VALUE },
                 { it.name },
             ),
         )
@@ -44,6 +46,9 @@ object RosterMerge {
      */
     private fun canJoin(cluster: List<RosterLine>, line: RosterLine): Boolean {
         if (cluster.any { sameFrame(it.source, line.source) && it.source != line.source }) return false
+        // 捐赠数优先：名字会读错（GuoAn → QuoAn），名次会缺失，职位只有四种。
+        // 「名次 + 近期增援 + 近期收到」里有 ≥2 项一致就是同一个人；判不出来再走下面的名字/指纹。
+        cluster.firstOrNull { sameByFields(it, line) }?.let { return true }
         return cluster.any { other ->
             // 名字是主键：两边都有名字且不同，绝不因为指纹相近就合并。
             // 指纹只用于同名候选（或名字缺失）之间的重复判定。
@@ -57,6 +62,25 @@ object RosterMerge {
                 RosterFingerprint.same(other.fingerprint, line.fingerprint)
             }
         }
+    }
+
+    /**
+     * 三个稳定字段里有两项及以上相同 → 同一条成员行。
+     *
+     * 为什么是「两票」而不是「全票」：名次在滚动截屏里偶有缺失，捐赠数也可能被读成空；
+     * 要求三项全对等于放弃这条判据。两票的误合并概率极低——两个不同成员的名次、增援数、
+     * 收到数同时撞上两个，几乎不会发生。
+     *
+     * 名字**不参与**这里：它正是会读错的那个字段（GuoAn / QuoAn 是同一个人被读成两种写法）。
+     */
+    fun sameByFields(a: RosterLine, b: RosterLine): Boolean {
+        var votes = 0
+        if (a.rank > 0 && a.rank == b.rank) votes++
+        // 0 是「没捐过 / 没收到过」，不是「恰好相等」：真机素材里大量成员两列都是 0，
+        // 把它们算成两票会把完全不同的成员并成一个人（实测把名次 8/10/31 三条并成一条）。
+        if (a.donated != null && a.donated > 0 && a.donated == b.donated) votes++
+        if (a.received != null && a.received > 0 && a.received == b.received) votes++
+        return votes >= 2
     }
 
     private fun sameFrame(a: String, b: String): Boolean {
@@ -83,11 +107,17 @@ object RosterMerge {
             rankFromOcr = group.any { it.rankFromOcr },
             fingerprint = fingerprint,
             order = order,
+            traceSource = best.source,
+            // 捐赠数只做判据、不进花名册数据；合并后留一条非空值，供下一次比对与日志核对。
+            donated = group.firstNotNullOfOrNull { it.donated },
+            received = group.firstNotNullOfOrNull { it.received },
         )
     }
 
     private fun completeness(line: RosterLine): Int {
         var score = 0
+        if (line.donated != null) score++
+        if (line.received != null) score++
         if (line.role.isNotBlank()) score++
         if (line.rank > 0) score++
         if (line.rankFromOcr) score++

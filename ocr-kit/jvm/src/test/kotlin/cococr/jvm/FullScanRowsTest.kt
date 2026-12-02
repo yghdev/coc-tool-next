@@ -3,7 +3,6 @@ package cococr.jvm
 import cococr.CocOcr
 import cococr.OcrProvider
 import cococr.OcrText
-import cococr.StarCnn
 import cococr.WarFrame
 import java.io.File
 import kotlin.test.Test
@@ -42,8 +41,7 @@ class FullScanRowsTest {
             }
         }
         val res = CocOcr.fullScanRows(
-            cnn = StarCnn.fromResource(),
-            provider = provider,
+                provider = provider,
             frames = listOf(WarFrame(path.name, image)),
             roster = emptyList(),
             encodePng = PngEncoderJvm(),

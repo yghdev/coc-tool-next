@@ -36,6 +36,25 @@ class RosterTextTest {
     }
 
     @Test
+    fun `标签格式读出名字职位与两个捐赠数`() {
+        val cell = RosterText.parseCellText(
+            "名次：5\n名字：GuoAn\n职位：\n近期增援：0\n近期收到：163",
+        )
+        assertEquals(5, cell.rank)
+        assertEquals("GuoAn", cell.name)
+        assertEquals("", cell.role)
+        assertEquals(0, cell.donated)
+        assertEquals(163, cell.received)
+    }
+
+    @Test
+    fun `捐赠数容忍千位分隔与读不清`() {
+        val cell = RosterText.parseCellText("名次：3\n名字：海阔天空\n职位：副首领\n近期增援：4 340\n近期收到：")
+        assertEquals(4340, cell.donated)
+        assertEquals(null, cell.received, "读不清必须是 null，不能当成 0")
+    }
+
+    @Test
     fun `职位中英文归一化`() {
         assertEquals("首领", RosterText.normalizeRole("leader"))
         assertEquals("副首领", RosterText.normalizeRole("coLeader"))

@@ -12,10 +12,14 @@ object WarRowDedupe {
         val frame: String,
         val frameOrder: Int,
         val strip: RowStrip,
-        val star: Int?,
         val fingerprint: Long,
         val signature: FloatArray,
         val rankSignature: FloatArray,
+        /**
+         * 整行高度 × 横向降采样的灰度签名，专供 [RowOverlapDedupe] 判断跨帧重叠行。
+         * 与 [signature] 的区别：保留 y 全分辨率（滚动错位是纵向的），只降采样 x。
+         */
+        val bandSignature: FloatArray = FloatArray(0),
     )
 
     /**

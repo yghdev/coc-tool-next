@@ -30,6 +30,9 @@ class OcrText(
     val status: Int,
     val elapsedMs: Long,
     val chars: Int,
+    /** 上游返回的计费用量；引擎没给就是 0（不参与任何业务判断，只用于费用估算）。 */
+    val inputTokens: Int = 0,
+    val outputTokens: Int = 0,
 )
 
 /** OCR 引擎接口：输入 PNG 字节，输出识别文本。 */

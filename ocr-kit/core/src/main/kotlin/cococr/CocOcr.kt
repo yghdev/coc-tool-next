@@ -1,5 +1,7 @@
 package cococr
 
+import java.util.concurrent.atomic.AtomicInteger
+
 /**
  * 一帧待识别的战争截图。name 用于日志/缓存键，image 为原始截图。
  */
@@ -27,7 +29,7 @@ class WarScanResult(
 )
 
 /**
- * 端到端门面：多帧战争截图 -> 裁剪 -> CNN 数星 -> OCR -> 解析 -> 校验 ->
+ * 端到端门面：多帧战争截图 -> 裁剪 -> OCR -> 解析 -> 校验 ->
  * 星对齐 -> 跨帧按 rank 字段级合并 -> 名单匹配 -> App CSV 行。
  *
  * 与 jvm CLI 的 runFull 行为一致；core 不依赖任何平台 API。
@@ -37,15 +39,11 @@ object CocOcr {
     const val CSV_HEADER = "成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号"
 
     fun fullScan(
-        cnn: StarCnn,
         provider: OcrProvider,
         frames: List<WarFrame>,
         roster: List<String>,
         encodePng: PngEncoder,
         onOcrText: (frame: String, text: String) -> Unit = { _, _ -> },
-        /** 可选兜底引擎：出现 MISSING_ 或 NAME_ 开头可疑行时，对同一裁剪图整帧重识别一次。 */
-        fallbackProvider: OcrProvider? = null,
-        onFallbackText: (frame: String, text: String) -> Unit = { _, _ -> },
     ): WarScanResult {
         val byRank = LinkedHashMap<Int, MutableList<OcrRow>>()
         val frameDebug = ArrayList<String>()
@@ -54,30 +52,14 @@ object CocOcr {
             val im = f.image
             val (box, _) = Geometry.cropRegion(im) ?: continue
             val crop = im.crop(box[0], box[1], box[2] - 1, box[3] - 1)
-            val stars = Stars.detectStars(cnn, crop)
             val r = provider.recognize(encodePng.encode(crop), name)
             onOcrText(name, r.text)
             val parsed = Parse.parseText(r.text)
+            // 可疑行不再有兜底引擎重识别（PRD v3.12）：解析结果原样往下走，
+            // 由导入预览让用户人工核对——预览本身就是确认环节。
             val rows = Pipeline.validate(parsed.rows, parsed.rows.size)
-            if (fallbackProvider != null && rows.any { Pipeline.isSuspect(it) }) {
-                try {
-                    val r2 = fallbackProvider.recognize(encodePng.encode(crop), name)
-                    onFallbackText(name, r2.text)
-                    val fb = Parse.parseText(r2.text)
-                    val fbRows = Pipeline.validate(fb.rows, fb.rows.size)
-                    val fbByRank = fbRows.associateBy { it.rank }
-                    for (row in rows) {
-                        if (!Pipeline.isSuspect(row)) continue
-                        val f = fbByRank[row.rank]
-                        if (f != null) Pipeline.applyFallback(row, f, name)
-                    }
-                } catch (e: Exception) {
-                    frameDebug.add(name + " fallback 失败: " + (e.message ?: e.toString()))
-                }
-            }
-            Pipeline.alignStars(rows, stars?.first ?: emptyList(), name)
             val nMembers = rows.size
-            frameDebug.add(name + " rows=" + nMembers + " stars=" + (stars?.first ?: "[]") +
+            frameDebug.add(name + " rows=" + nMembers +
                 " finish=" + r.finishReason + " chars=" + r.text.length)
             for ((idx, row) in rows.withIndex()) {
                 row.interior = idx in 1 until nMembers - 1
@@ -111,14 +93,14 @@ object CocOcr {
     }
 
     /**
-     * 按行切块识别（推荐给战报截图）：每帧按金色总星徽章定位成员行，逐行裁 1536×130 条带，
-     * 单条带单请求、提示词直接要 JSON，避免整帧 OCR 的丢行与行错位。
+     * 按行切块识别（推荐给战报截图）：每帧按**行分隔线**定位成员行（`RowLines`，行距取批次共识），
+     * 逐行裁一条条带；单条带单请求、提示词直接要 JSON，避免整帧 OCR 的丢行与行错位。
      *
      * 被截断的行（条带越过图像/面板边界）在 [RowStrips] 就已剔除，不产生请求；
-     * 字段缺失的行保留（由 RowJson 记缺失），解析后仍走既有星数对齐、跨帧按 rank 合并与名单匹配。
+     * 字段缺失的行保留（由 RowJson 记缺失），解析后仍走跨帧按 rank 合并与名单匹配。
+     * 总星数由行条带的模型 JSON 直接给出，不再有「按行序对齐本地数星结果」这一步。
      */
     fun fullScanRows(
-        cnn: StarCnn,
         provider: OcrProvider,
         frames: List<WarFrame>,
         roster: List<String>,
@@ -129,23 +111,35 @@ object CocOcr {
         rankProvider: OcrProvider? = null,
         rankPrompt: String = RowPrompts.WAR_RANK,
         onRowProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
+        /**
+         * 行条带请求的并发数。每条条带彼此独立，串行发就是在等网络；
+         * 1 = 完全串行（旧行为，测试默认），App 传 [OcrBatch.MAX_CONCURRENCY] 以内的值。
+         */
+        concurrency: Int = 1,
     ): WarScanResult {
-        val byRank = LinkedHashMap<Int, MutableList<OcrRow>>()
         val frameDebug = ArrayList<String>()
         val frameOrder = frames.mapIndexed { index, frame -> frame.name to index }.toMap()
         val candidates = ArrayList<WarRowDedupe.Candidate>()
 
         // 第一阶段只做本地裁剪与行指纹：不联网、不 OCR。
+        // 先扫一遍所有帧的行分隔线，得到批次共识行距：列表顶部那一帧常被按钮条与
+        // 「成员 50/50」分隔带干扰，自算行距会偏小，必须用共识值覆盖。
+        val prepared = frames.mapNotNull { f ->
+            val (box, info) = Geometry.cropRegion(f.image) ?: return@mapNotNull null
+            val crop = f.image.crop(box[0], box[1], box[2] - 1, box[3] - 1)
+            val panel = Geometry.panelBox(crop) ?: intArrayOf(0, 0, crop.width - 1, crop.height - 1)
+            f to Triple(crop, info, RowLines.scan(crop, panel))
+        }
+        val consensusPitch = RowLines.consensusPitch(prepared.map { it.second.third })
         for ((frameIndex, f) in frames.withIndex()) {
             val name = f.name
-            val im = f.image
-            val (box, info) = Geometry.cropRegion(im) ?: continue
-            val crop = im.crop(box[0], box[1], box[2] - 1, box[3] - 1)
-            val stars = Stars.detectStars(cnn, crop)
+            val preparedFrame = prepared.firstOrNull { it.first === f } ?: continue
+            val (crop, info, _) = preparedFrame.second
             val rowCrop = RowStrips.cropRows(
                 crop,
                 intArrayOf(0, 0, crop.width - 1, crop.height - 1),
                 info.rowCount,
+                consensusPitch,
             )
             if (rowCrop.strips.isEmpty()) {
                 frameDebug.add(name + " rows=0 strips=0 skipped=" + rowCrop.skippedIncomplete)
@@ -156,105 +150,144 @@ object CocOcr {
                     frame = name,
                     frameOrder = frameIndex,
                     strip = strip,
-                    star = stars?.first?.getOrNull(strip.index),
                     fingerprint = RowFingerprint.dHashFull(strip.image),
                     signature = RowFingerprint.signature(strip.image),
                     rankSignature = RowFingerprint.signature(strip.image, 0, 8),
+                    bandSignature = RowFingerprint.bandSignature(strip.image),
                 )
             }
+            // 行数对账：区间总数 = 行数 + 剔除数，任何一个区间都必须有归属，
+            // 不允许出现「分隔线之间有一行，但既没切出来也没记剔除」的情况。
             frameDebug.add(
                 name + " detected=" + rowCrop.strips.size +
-                    " skipped=" + rowCrop.skippedIncomplete,
+                    " skipped=" + rowCrop.skippedIncomplete +
+                    " pitch=" + String.format(java.util.Locale.US, "%.1f", consensusPitch),
             )
         }
 
-        // OCR 前**不做去重**：裁剪阶段只保证「每条条带都是一整行」（截断行已在 RowStrips 剔除），
-        // 剩余完整行全部上传，把「是不是同一行」交给识别后的结构化聚类判断。
-        // 识别前去重只能靠像素，而「0 星 · 未使用」的行长得极像，按像素删会把不同成员合成一行
-        // （真机曾因此丢掉 rank 2/7/16 三条真实行，长图只剩 32 行）。
-        val selected = candidates
+        // OCR 前的重叠行去重：滚动截屏相邻帧会重叠若干行（上一帧末尾 = 下一帧开头），
+        // 那几行是**同一批像素**，没必要各花一次请求。
+        //
+        // 与旧实现（整批按像素去重）的区别：这里是 [RowOverlapDedupe] 的严格形态——只比相邻帧的
+        // 「上一帧尾部 ↔ 下一帧头部」，重叠量最多 5 行，重叠区保留后一帧那份（裁切更完整），
+        // 判不准就一行都不删。旧实现任意两行都可能被合并，「0 星 · 未使用」的行长得极像，
+        // 真机上曾因此丢掉 rank 2/7/16 三条真实行（长图只剩 32 行）。
+        // 空帧照样留在序列里：去重只在**物理相邻**的两帧之间比对，跨过空帧不算相邻。
+        val candidatesByFrame = candidates.groupBy { it.frame }
+        val dropped = RowOverlapDedupe.duplicates(
+            frames = frames.map { f ->
+                FrameRowSignatures(f.name, candidatesByFrame[f.name].orEmpty().map { it.bandSignature })
+            },
+            threshold = RowOverlapDedupe.DEFAULT_THRESHOLD,
+        )
+        val selected = if (dropped.isEmpty()) {
+            candidates
+        } else {
+            candidates.filter { RowKey(it.frame, it.strip.index) !in dropped }
+        }
+        if (dropped.isNotEmpty()) frameDebug.add("重叠行去重：跳过 " + dropped.size + " 行")
+
         onRowProgress(0, 0)
-        val seenRanks = LinkedHashSet<Int>()
+        // 断点命中的行直接复用（上次失败前已经花过钱的），其余一次性交给并发批处理。
+        // 批处理的元素是「在 selected 里的下标」：结果按提交顺序落回同一个下标，
+        // 于是无论并发多少，合并/聚类看到的顺序都与串行版本一致。
+        val texts = arrayOfNulls<String>(selected.size)
+        val cacheKeys = selected.map { candidate ->
+            candidate.frame + "#" + candidate.fingerprint.toString(16) +
+                "#r" + candidate.strip.index + "#" + prompt.hashCode()
+        }
+        val pendingSlots = ArrayList<Int>()
+        for ((slot, key) in cacheKeys.withIndex()) {
+            val cached = checkpoint?.read(key)
+            if (!cached.isNullOrBlank()) texts[slot] = cached else pendingSlots += slot
+        }
+        val total = selected.size
+        val finished = AtomicInteger(total - pendingSlots.size)
+        OcrBatch.recognizeAll(
+            provider = provider,
+            items = pendingSlots,
+            png = { slot -> encodePng.encode(selected[slot].strip.image) },
+            tag = { slot ->
+                val candidate = selected[slot]
+                candidate.frame + "#r" + (candidate.strip.index + 1)
+            },
+            prompt = prompt,
+            concurrency = concurrency,
+            onResult = { slot, text ->
+                texts[slot] = text
+                checkpoint?.write(cacheKeys[slot], text)
+            },
+            onComplete = { _, _ -> onRowProgress(finished.incrementAndGet(), total) },
+        )
+
         // 识别后的观测：每帧每行的「条带像素 + 识别结果 + 条带本身」，供聚类去重。
+        // 顺序仍是「帧序 + 条带序」，与串行版本完全一致。
         val observations = ArrayList<RowObservation>(selected.size)
-        val selectedByFrame = selected.groupBy { it.frame }
-        for ((frameIndex, f) in frames.withIndex()) {
-            val name = f.name
-            val chosen = selectedByFrame[name].orEmpty()
-            if (chosen.isEmpty()) continue
-            val rows = ArrayList<OcrRow>(chosen.size)
-            val texts = ArrayList<String>(chosen.size)
-            for (candidate in chosen) {
-                val strip = candidate.strip
-                val tag = name + "#r" + (strip.index + 1)
-                val cacheKey = name + "#" + candidate.fingerprint.toString(16) + "#r" + strip.index + "#" + prompt.hashCode()
-                val cached = checkpoint?.read(cacheKey)
-                val text = if (!cached.isNullOrBlank()) {
-                    cached
-                } else {
-                    val r = provider.recognize(encodePng.encode(strip.image), tag, prompt)
-                    checkpoint?.write(cacheKey, r.text)
-                    r.text
-                }
-                val row = RowJson.parse(text, strip.index + 1)
-                observations += RowObservation(
-                    frame = name,
-                    frameOrder = frameIndex,
-                    stripIndex = strip.index,
-                    signature = candidate.signature,
-                    row = row,
-                    strip = strip.image,
-                )
-                seenRanks += row.rank
-                onRowProgress(seenRanks.size, seenRanks.maxOrNull() ?: 0)
-                texts.add(text)
-                rows.add(row)
-            }
-            onOcrText(name, texts.joinToString("\n"))
-            val starsPerRow = chosen.mapNotNull { it.star }
-            Pipeline.alignStars(rows, starsPerRow, name)
-            val nMembers = rows.size
-            frameDebug.add(
-                name + " rows=" + nMembers + " strips=" + chosen.size +
-                    " skipped=0" +
-                    " stars=" + starsPerRow + " chars=" + texts.sumOf { it.length },
-            )
-            for ((idx, row) in rows.withIndex()) {
+        val slotsByFrame = LinkedHashMap<String, MutableList<Int>>()
+        for ((slot, candidate) in selected.withIndex()) {
+            slotsByFrame.getOrPut(candidate.frame) { mutableListOf() }.add(slot)
+        }
+        for ((name, slots) in slotsByFrame) {
+            val nMembers = slots.size
+            val frameTexts = ArrayList<String>(nMembers)
+            slots.forEachIndexed { idx, slot ->
+                val candidate = selected[slot]
+                val text = texts[slot] ?: ""
+                val row = RowJson.parse(text, candidate.strip.index + 1)
                 row.interior = idx in 1 until nMembers - 1
                 row.source = name
                 row.sources.add(name)
+                frameTexts += text
+                observations += RowObservation(
+                    frame = name,
+                    frameOrder = candidate.frameOrder,
+                    stripIndex = candidate.strip.index,
+                    signature = candidate.signature,
+                    row = row,
+                    strip = candidate.strip.image,
+                )
             }
+            onOcrText(name, frameTexts.joinToString("\n"))
+            // 星数不在这里对齐：总星数由行条带的模型 JSON 直接给出（[RowJson] 的 total），
+            // 与行是同一个请求、同一张图，不会像「按行序对 CNN 结果」那样整段错位。
+            frameDebug.add(
+                name + " rows=" + nMembers + " strips=" + nMembers +
+                    " skipped=0" +
+                    " chars=" + frameTexts.sumOf { it.length },
+            )
         }
 
         // 识别**之后**才去重：同一成员行在滚动重叠区会被识别两次，此时用「名字 + 名次」
         // 结构化字段聚类合并，判错的代价只是多一行（用户能在预览页看见），不会再丢真实成员。
         val clusters = RowCluster.group(observations)
-        // 溯源长图按**成员行**出图：每组取一条最有代表性的条带，长图行数与最终 CSV 行数对得上。
-        val uploaded = clusters.map { cluster ->
-            val representative = cluster.first()
-            TraceRow(
-                representative.strip,
-                representative.row.rank,
-                representative.row.name,
-                representative.frame,
-            )
-        }.toMutableList()
         // 每个聚类就是一条成员行：组内字段投票，主行取最完整的那条。
         // 这里**不再按名次二次合并**——名次 OCR 读错时两条不同成员会撞名次，
         // 按名次合并就会把其中一条吃掉，正是要杜绝的丢行。
         // 名次重复留给 CSV 行序处理（PRD FR-1.6：行序即名次，导入时会按行序重排）。
-        val merged = clusters.map { cluster ->
+        val preference = { row: OcrRow -> rowCompleteness(row) * 1000 + (frameOrder[row.source] ?: 0) }
+        val picked = clusters.map { cluster ->
             val votes = cluster.map { it.row }
-            if (votes.size == 1) {
-                votes.first()
-            } else {
-                Pipeline.mergeRank(votes) { row ->
-                    rowCompleteness(row) * 1000 + (frameOrder[row.source] ?: 0)
-                }.row
-            }
-        }.sortedWith(compareBy({ if (it.rank > 0) it.rank else Int.MAX_VALUE }, { it.name }))
+            // 选中的那条既是字段来源，也是溯源条带来源——两边必须同一条，
+            // 否则长图上的图和库里那行对不上（组内字段投票可能来自别的候选）。
+            val index = Pipeline.bestIndex(votes, preference)
+            val row = if (votes.size == 1) votes.first() else Pipeline.mergeRank(votes, preference).row
+            row to cluster[index]
+        }
+        val ordered = picked.sortedWith(
+            compareBy({ if (it.first.rank > 0) it.first.rank else Int.MAX_VALUE }, { it.first.name }),
+        )
+        val merged = ordered.map { it.first }
         Pipeline.applyNameMatch(merged, roster)
+        // 溯源长图只保留**去重后实际入库**的那些行，条带取自同一条观测。
+        // 放在名单匹配之后：长图标注的名字要与最终 CSV 一致。
+        val uploaded = ordered.map { (row, observation) ->
+            TraceRow(observation.strip, row.rank, row.name, observation.frame)
+        }
         if (merged.isEmpty()) return WarScanResult(emptyList(), emptyList(), frameDebug)
+        // 行数不变量（PRD FR-7.7）：成员行数不得少于名次跨度。
+        // 少于说明中间有行没被切出来或被误合并——这是「缺行」，必须整批失败让用户重来，
+        // 绝不能带着缺行落库（真机曾因此把 35 行导成 34 行）。
+        ensureNoMissingRows(merged, frameDebug)
         // 直接遍历 merged 输出，不按名次查表：名次可能重复（名次 OCR 读错、或同一名次上真有
         // 两条不同成员），按 1..n 查表会把重复名次里的另一条吃掉，造成「长图 36 行、CSV 35 行」。
         val out = ArrayList<List<String>>()
@@ -277,6 +310,30 @@ object CocOcr {
             uploadedRows = uploaded.sortedWith(compareBy { if (it.rank > 0) it.rank else Int.MAX_VALUE }),
         )
     }
+    /**
+     * 行数不变量（PRD FR-7.7）：成员行数不得少于「名次跨度」。
+     *
+     * 名次是「这一行在名单里排第几」，名次从 a 到 b 就意味着这一段里有 b-a+1 个成员；
+     * 行数少于这个跨度，说明中间有行没被切出来、或被误合并——这是缺行，必须整批失败，
+     * 不能带着缺行落库（真机曾因此把 35 行导成 34 行）。
+     *
+     * 用跨度而不是最大值，是因为一次识别可能只覆盖名单中段（截屏从第 20 名开始），
+     * 此时要求「行数 ≥ 最大名次」会把正常结果判成缺行。
+     */
+    fun ensureNoMissingRows(merged: List<OcrRow>, frameDebug: List<String>) {
+        if (merged.isEmpty()) return
+        val ranked = merged.filter { it.rank > 0 }
+        if (ranked.isEmpty()) return
+        val span = ranked.maxOf { it.rank } - ranked.minOf { it.rank } + 1
+        if (ranked.size < span) {
+            throw IllegalStateException(
+                "识别缺行：只得到 " + ranked.size + " 行，但名次跨度是 " + span +
+                    "（名次 " + ranked.minOf { it.rank } + ".." + ranked.maxOf { it.rank } +
+                    "；帧明细： " + frameDebug.joinToString(" | ") + "）",
+            )
+        }
+    }
+
     private fun rowCompleteness(row: OcrRow): Int {
         var score = 0
         if (row.name.isNotBlank()) score++

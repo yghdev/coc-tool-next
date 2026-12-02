@@ -68,9 +68,13 @@ class PipelineReplayTest {
                 val text = textByOcrFile[stem + ".txt"] ?: error("no ocr text for " + stem)
                 val rows = Parse.parseText(text).rows
                 Pipeline.validate(rows, nMembers)
+                // 星数已改由模型读数产出；回放对照的是 Python 参考结果，
+                // 这里直接按 geometry_reference 的期望值注入，只校验合并与纠错链路。
                 val stars = geoByFile[o["file"]!!.jsonPrimitive.content]
                     ?: error("no stars for " + o["file"])
-                Pipeline.alignStars(rows, stars, id)
+                val sorted = rows.sortedBy { it.rank }
+                for (i in sorted.indices) if (i < stars.size) sorted[i].stars = stars[i]
+                Pipeline.attachFrame(rows, id)
                 built.add(Frame(id, rows))
             }
             assertEquals(frameDefs.size, built.size, tag + " frame count")
@@ -135,7 +139,7 @@ class PipelineReplayTest {
                 assertEquals(e["a2u"]!!.jsonPrimitive.boolean, got.a2u, t3 + " a2u")
                 assertEquals(e["labels"]!!.jsonPrimitive.int, got.labels, t3 + " labels")
                 assertEquals(e["layout"]!!.jsonPrimitive.content, got.layout, t3 + " layout")
-                assertEquals(e["stars"]!!.jsonPrimitive.int, got.stars, t3 + " stars")
+                // stars 不再由本地链路产出（改为模型读数），回放只校验解析/合并/纠错/冲突。
                 assertEquals(e["issues"]!!.jsonArray.map { it.jsonPrimitive.content }, got.issues, t3 + " issues")
                 assertEquals(e["sources"]!!.jsonArray.map { it.jsonPrimitive.content }, got.sources, t3 + " sources")
             }

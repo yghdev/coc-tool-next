@@ -32,20 +32,9 @@ object Pipeline {
     /** isSuspect：任一 issue 以 SUSPECT 前缀开头。 */
     fun isSuspect(r: OcrRow): Boolean = r.issues.any { issue -> SUSPECT.any { issue.startsWith(it) } }
 
-    /** 星数对齐 + interior（verify_full.py [6/16] 与后续两行）。 */
-    fun alignStars(rows: List<OcrRow>, stars: List<Int>, frameId: String) {
-        if (stars.size == rows.size) {
-            val sorted = rows.sortedBy { it.rank }
-            for (i in sorted.indices) {
-                sorted[i].stars = stars[i]
-                sorted[i].source = frameId
-            }
-        } else {
-            for (r in rows) {
-                r.stars = -1
-                r.source = frameId
-            }
-        }
+    /** 记录帧来源与 interior（首末行不算 interior）。星数不再由本地计算，全部来自模型读数。 */
+    fun attachFrame(rows: List<OcrRow>, frameId: String) {
+        for (r in rows) r.source = frameId
         val sorted = rows.sortedBy { it.rank }
         for (i in sorted.indices) sorted[i].interior = 0 < i && i < sorted.size - 1
     }
@@ -117,6 +106,32 @@ object Pipeline {
 
     data class Merged(val row: OcrRow, val conflicts: List<Conflict>)
 
+    /**
+     * 「更完整」候选在 [cands] 里的下标，与 [mergeRank] 用同一个比较器。
+     *
+     * 溯源图要按**实际保留的那一行**出图：合并后字段可能来自别的候选，但条带必须是被选中的
+     * 那一条，否则长图上的图和库里那行对不上。
+     */
+    fun bestIndex(cands: List<OcrRow>, preference: ((OcrRow) -> Int)? = null): Int {
+        if (cands.size <= 1) return 0
+        val comparator = comparatorFor(preference)
+        var best = 0
+        for (i in 1 until cands.size) if (comparator.compare(cands[i], cands[best]) < 0) best = i
+        return best
+    }
+
+    private fun comparatorFor(preference: ((OcrRow) -> Int)?): Comparator<OcrRow> =
+        if (preference == null) {
+            compareBy<OcrRow>({ it.issues.size }, { if (it.interior) 0 else 1 }, { it.source })
+        } else {
+            compareBy<OcrRow>(
+                { -preference(it) },
+                { it.issues.size },
+                { if (it.interior) 0 else 1 },
+                { it.source },
+            )
+        }
+
     /** field_choice（verify_full.py:519-531）。 */
     private fun fieldChoice(cands: List<OcrRow>, field: (OcrRow) -> Any?): Pair<Any?, Boolean> {
         val vals = cands.map(field).filter { it != null && it != "" }
@@ -134,17 +149,7 @@ object Pipeline {
      * 或来自更后一帧的重复行。
      */
     fun mergeRank(cands: List<OcrRow>, preference: ((OcrRow) -> Int)? = null): Merged {
-        val comparator = if (preference == null) {
-            compareBy<OcrRow>({ it.issues.size }, { if (it.interior) 0 else 1 }, { it.source })
-        } else {
-            compareBy<OcrRow>(
-                { -preference(it) },
-                { it.issues.size },
-                { if (it.interior) 0 else 1 },
-                { it.source },
-            )
-        }
-        val best = cands.minWith(comparator)
+        val best = cands[bestIndex(cands, preference)]
         val out = best.copy()
         out.issues = best.issues.toMutableList()
         out.reocr = best.reocr.toMutableList()
@@ -173,7 +178,7 @@ object Pipeline {
         }
         val textStars = cands.mapNotNull { it.starsText }
         if (textStars.isNotEmpty()) {
-            // OCR 文本自带总星数列（qwen 表格），优先于 CNN 数星。
+            // OCR 文本自带总星数列（qwen 表格），是星数的唯一来源。
             val cnt = Counter(textStars)
             out.stars = cnt.mostCommonOne()!!
             if (cnt.sizeDistinct > 1) {

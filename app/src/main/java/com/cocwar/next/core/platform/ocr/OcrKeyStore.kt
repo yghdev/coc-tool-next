@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** 在线识别支持的两家云端引擎。 */
+/** 在线识别引擎。PRD v3.12 起只有百炼一家（DeepSeek 兜底已移除）。 */
 enum class OcrEngineKind(val wireValue: String) {
     DASHSCOPE("dashscope"),
     ;

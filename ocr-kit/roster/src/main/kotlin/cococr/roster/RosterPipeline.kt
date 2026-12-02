@@ -58,9 +58,10 @@ object RosterPipelineRunner {
         frames: List<RosterFrame>,
         debug: MutableList<String>,
     ): Pair<RosterGeometry.Panel, List<RosterGeometry.Row>>? {
+        val pitch = RosterGeometry.consensusPitch(frames.map { it.image })
         for (frame in frames) {
             val panel = RosterGeometry.panel(frame.image) ?: continue
-            val rows = RosterGeometry.rows(frame.image, panel)
+            val rows = RosterGeometry.rows(frame.image, panel, pitch)
             if (rows.size >= 4) return panel to rows
         }
         val panel = frames.firstOrNull()?.let { RosterGeometry.panel(it.image) } ?: return null
@@ -73,6 +74,8 @@ object RosterPipelineRunner {
         var skippedFrames = 0
         // 先把每帧的行与行条带收齐：跨帧重叠去重要在所有帧之间比对，不能逐帧做。
         val perFrame = ArrayList<Triple<RosterFrame, RosterGeometry.Panel, List<Pair<RosterGeometry.Row, RgbImage>>>>()
+        // 整批共用共识行距：列表顶部那帧的自算行距会被按钮条与「成员 50/50」分隔带带偏。
+        val pitch = RosterGeometry.consensusPitch(frames.map { it.image })
         for (frame in frames) {
             val panel = RosterGeometry.panel(frame.image)
             if (panel == null) {
@@ -80,7 +83,7 @@ object RosterPipelineRunner {
                 debug += frame.name + ": 未找到花名册面板，跳过"
                 continue
             }
-            val rows = RosterGeometry.rows(frame.image, panel)
+            val rows = RosterGeometry.rows(frame.image, panel, pitch)
             // 只认真正检测到名次徽章的行；介绍页/其它界面没有稳定行网格，直接跳过。
             // 行数按本帧实际检测结果，不再用「6 行模板」补齐。
             if (rows.size < MIN_ROWS_PER_FRAME || RosterGeometry.isFallbackRows(panel, rows)) {
@@ -190,11 +193,15 @@ object RosterPipelineRunner {
                     val cell = RosterText.parseCellText(response.text)
                     if (cell.name.isEmpty()) emptyList() else listOf(
                         RosterLine(
-                            rank = cell.rank ?: localRank(request.id),
+                            // 名次只认截图徽章的 OCR 结果；读不出来就是未知，绝不用行号顶替——
+                            // 缺一行会让后续所有行号前移，用行号当名次等于把整段名次弄错。
+                            rank = cell.rank ?: UNKNOWN_RANK,
                             name = cell.name,
                             role = cell.role,
                             source = request.id,
                             rankFromOcr = cell.rank != null,
+                            donated = cell.donated,
+                            received = cell.received,
                         ),
                     )
                 }
@@ -222,11 +229,15 @@ object RosterPipelineRunner {
             }
             orderCursor += parsed.size
         }
-        val mergedRows = RosterMerge.merge(lines, knownNames)
-        // 溯源：按合并行的 source 反查请求条带；查不到（整面板路线）跳过，不编造图。
+        // 名次补全：只用同帧内互相一致的锚点外推，其余保持未知（PRD FR-6.11）。
+        val resolved = RosterRankResolver.resolve(lines)
+        val mergedRows = RosterMerge.merge(resolved, knownNames)
+        // 溯源：只给**实际入库**的行出图，条带取自合并时选中的那条观测（[RosterLine.traceSource]）。
+        // 按整簇 source 拼接串去反查会落空或配错图；查不到（整面板路线没有逐行图）就跳过，不编造。
         val byId = prepared.requests.associateBy { it.id }
         val uploaded = mergedRows.mapNotNull { line ->
-            byId[line.source]?.let { request -> TraceRow(request.image, line.rank, line.name, line.source) }
+            val id = line.traceSource.ifEmpty { line.source }
+            byId[id]?.let { request -> TraceRow(request.image, line.rank, line.name, id) }
         }
         return RosterScanResult(
             rows = mergedRows,
@@ -237,7 +248,6 @@ object RosterPipelineRunner {
         )
     }
 
-    /** 请求 id 形如 `帧名#行号`；行号 0-based，转成 1-based 名次兜底。 */
-    private fun localRank(requestId: String): Int =
-        requestId.substringAfterLast('#').toIntOrNull()?.plus(1) ?: -1
+    /** 名次未知。用 -1 而不是行号：行号在缺行时会整体偏移，拿它当名次等于制造错误数据。 */
+    private const val UNKNOWN_RANK: Int = -1
 }

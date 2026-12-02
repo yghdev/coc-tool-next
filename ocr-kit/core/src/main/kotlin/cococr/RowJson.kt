@@ -28,10 +28,14 @@ object RowJson {
         val a2t = intOf(obj["a2_target"])?.toString().orEmpty()
         val a1u = boolOf(obj["a1_used"]) == false
         val a2u = boolOf(obj["a2_used"]) == false
+        // 总星数只认模型读数：以前用本地 CNN 数右侧金星，行与星按序号对齐，
+        // 一旦某行没被切出来就会整段错位（把别人的星数安到这个人头上）。
+        val total = intOf(obj["total"])?.takeIf { it in 0..6 }
         val issues = mutableListOf<String>()
         if (name.isEmpty()) issues.add("NAME_EMPTY")
         if (!a1u && a1p == null) issues.add("MISSING_PCT_A1")
         if (!a2u && a2p == null) issues.add("MISSING_PCT_A2")
+        if (total == null) issues.add("MISSING_STARS")
 
         return OcrRow(
             rank = rank,
@@ -45,6 +49,10 @@ object RowJson {
             labels = listOf(a1u, a2u).count { !it },
             layout = "ROW",
             issues = issues,
+            // 单条观测不会再走 mergeRank 的字段投票，星数在这里就落到 stars 上，
+            // 否则只有被跨帧合并过的行才有星数，其余全是 -1。
+            stars = total ?: -1,
+            starsText = total,
         )
     }
 

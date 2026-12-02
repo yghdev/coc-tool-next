@@ -3,7 +3,6 @@ package cococr.jvm
 import cococr.CocOcr
 import cococr.OcrProvider
 import cococr.OcrText
-import cococr.StarCnn
 import cococr.WarFrame
 import java.io.File
 import kotlin.test.Test
@@ -34,10 +33,12 @@ class RankMisreadRealShotsTest {
     fun misreadRanksKeepEveryRow() {
         val frames = frames()
         if (frames.size < 8) return
+        val uploaded = java.util.Collections.synchronizedList(ArrayList<String>())
         val provider = object : OcrProvider {
             override val id = "misread"
             override fun recognize(png: ByteArray, name: String): OcrText = recognize(png, name, "")
             override fun recognize(png: ByteArray, name: String, prompt: String): OcrText {
+                uploaded += name
                 val idx = name.substringAfterLast("#r").toIntOrNull() ?: 1
                 // 名次读错：偶数位统一报成前一个名次，模拟真机上的名次错读。
                 val rank = if (idx % 2 == 0) (idx - 1).coerceAtLeast(1) else idx
@@ -47,14 +48,15 @@ class RankMisreadRealShotsTest {
             }
         }
         val res = CocOcr.fullScanRows(
-            cnn = StarCnn.fromResource(),
-            provider = provider,
+                provider = provider,
             frames = frames,
             roster = emptyList(),
             encodePng = PngEncoderJvm(),
         )
-        // 名次读错不得让任何一行消失：43 条完整行 → 43 条溯源行。
-        assertEquals(43, res.uploadedRows.size, "名次错读后成员行数不应减少")
+        // 名次读错不得让任何一行消失：上传了几条，就应产出几条溯源行。
+        // （滚动重叠行在 OCR 前就已剔除，所以上传数 ≤ 裁剪出的 45 条完整行。）
+        assertTrue(uploaded.size in 30..45, "上传行数异常：" + uploaded.size)
+        assertEquals(uploaded.size, res.uploadedRows.size, "名次错读后成员行数不应减少")
         assertTrue(
             res.uploadedRows.map { it.source }.toSet().size >= 8,
             "名次错读后帧覆盖不应塌缩",
