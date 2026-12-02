@@ -2,16 +2,31 @@
 <!-- 在线识别（v3.5 FR-7）：设置页 Key 管理与导入页识别过程文案。 -->
 <resources>
     <string name="settings_ocr_title">在线识别 Key</string>
-    <string name="settings_ocr_keys_summary">配置云端识别战报截图用的 API Key</string>
-    <string name="ocr_dashscope_label">百炼（DASHSCOPE）API Key</string>
-    <string name="ocr_key_hint">输入 API Key，只保存在本机加密存储</string>
+    <string name="settings_ocr_keys_summary">配置后可在线识别截图，不配置也能用 CSV</string>
+    <string name="ocr_dashscope_label">识别引擎</string>
+    <string name="ocr_dashscope_provider">阿里云百炼</string>
+    <string name="ocr_key_hint">粘贴在百炼控制台创建的 API Key</string>
+    <string name="ocr_key_label">API Key</string>
     <string name="ocr_configured">已配置</string>
     <string name="ocr_not_configured">未配置</string>
+    <string name="ocr_status_available">可用</string>
+    <string name="ocr_status_missing">待配置</string>
+    <string name="ocr_show">显示</string>
+    <string name="ocr_hide">隐藏</string>
     <string name="ocr_save">保存</string>
     <string name="ocr_clear">清除</string>
-    <string name="ocr_saved">已保存</string>
-    <string name="ocr_cleared">已清除</string>
+    <string name="ocr_saved">已保存，现在可以在导入页识别截图</string>
+    <string name="ocr_cleared">已清除 API Key</string>
     <string name="ocr_key_invalid">Key 不能为空</string>
     <string name="ocr_key_save_failed">保存失败：本机安全存储不可用</string>
-    <string name="ocr_engine_hint">配置百炼 API Key 后即可使用截图识别。</string>
+    <string name="ocr_engine_hint">表格识别模型 qwen3.5-ocr，识别在「导入」页触发。</string>
+    <string name="ocr_key_stored_hint">Key 用系统安全存储加密，只留在本机、不进备份；输入新的 Key 会覆盖旧配置。</string>
+    <string name="ocr_privacy_title">只上传裁剪后的表格图</string>
+    <string name="ocr_privacy_body">识别在「导入 → 在 App 内识别」里触发：本地先按行裁剪，只把表格区域的图片发给百炼，不上传整屏截图。</string>
+    <string name="ocr_fallback_title">不配置也能用</string>
+    <string name="ocr_fallback_body">粘贴 CSV，或把截图分享给外部 AI 后把返回的 CSV 粘回 App。</string>
+    <string name="ocr_clear_confirm_title">清除 API Key？</string>
+    <string name="ocr_clear_confirm_body">清除后「在 App 内识别」立刻不可用；已导入的战报与截图不受影响，重新填入即可恢复。</string>
+    <string name="ocr_clear_confirm_action">清除</string>
+    <string name="ocr_about_section">关于在线识别</string>
 </resources>

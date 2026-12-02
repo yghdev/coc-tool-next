@@ -1,16 +1,22 @@
 package com.cocwar.next.feature.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -21,17 +27,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
-import com.cocwar.next.core.platform.capture.ScreenshotGroup
-import com.cocwar.next.core.ui.components.PrimaryButton
-import com.cocwar.next.core.ui.components.PrimaryButtonTone
-import com.cocwar.next.core.ui.components.SecondaryButton
+import com.cocwar.next.core.ui.components.InsetContainer
 import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.components.StatusChip
+import com.cocwar.next.core.ui.components.StatusTone
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
-import com.cocwar.next.domain.capture.ScreenshotKind
 import com.cocwar.next.domain.capture.ScreenshotToolItem
 
 /**
@@ -94,6 +99,7 @@ private fun CaptureHintBanner(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(color = colors.accentContainer, shape = shapes.inset)
             .border(width = sizes.borderWidth, color = colors.accent, shape = shapes.inset)
             .padding(horizontal = spacing.x3, vertical = spacing.x2),
         verticalAlignment = Alignment.CenterVertically,
@@ -102,108 +108,171 @@ private fun CaptureHintBanner(text: String) {
         Icon(
             imageVector = Icons.Outlined.Info,
             contentDescription = null,
-            tint = colors.accent,
+            tint = colors.onAccentContainer,
             modifier = Modifier.size(sizes.iconSmall),
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            color = colors.textPrimary,
+            color = colors.onAccentContainer,
         )
     }
 }
 
+/** 概览条里的一项状态：标签 + 结论 + 是否已就绪（决定图标与语气）。 */
+internal data class CaptureStatusItem(
+    val label: String,
+    val value: String,
+    val ready: Boolean,
+)
+
 /**
- * 通知权限缺失时的兜底卡（PRD FR-11.7）。
+ * 截图工具页顶部概览卡：一句话说清「这套工具怎么用」，再用三格状态给出当前进度。
  *
- * 有最近一批时给「最近一批 N 张 · 去导入」——通知发不出去，回程不能一起没了；
- * 没有截图时只留申请入口，避免出现一个点不了的主按钮。
+ * 为什么置顶：这一页全是系统级权限，用户进来第一件事是判断「我现在能不能截」，
+ * 而不是逐个读卡片。状态条把「悬浮球 / 无障碍 / 提醒」三件事压成一行，
+ * 缺项仍然由下面的卡片与高亮条负责解释。
  */
 @Composable
-internal fun CaptureNotificationFallbackCard(
-    latestBatch: ScreenshotGroup?,
-    latestBatchKind: ScreenshotKind?,
-    requestDenied: Boolean,
-    onOpenImport: (batchId: String?) -> Unit,
-    onOpenRoster: (batchId: String?) -> Unit,
-    onRequestPermission: () -> Unit,
+internal fun CaptureIntroCard(
+    ready: Boolean,
+    statusItems: List<CaptureStatusItem>,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
     val colors = LocalCocWarColors.current
-    SectionCard {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+    SectionCard(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.x3)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_tools_intro_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                StatusChip(
+                    label = stringResource(
+                        if (ready) R.string.settings_capture_ready else R.string.settings_capture_not_ready,
+                    ),
+                    tone = if (ready) StatusTone.Positive else StatusTone.Warning,
+                    leadingIcon = if (ready) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
+                )
+            }
             Text(
-                text = stringResource(R.string.capture_notify_blocked_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(R.string.capture_notify_blocked_hint),
+                text = stringResource(R.string.settings_tools_intro_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textSecondary,
             )
-            if (requestDenied) {
-                Text(
-                    text = stringResource(R.string.capture_notify_blocked_denied),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-            latestBatch?.let { batch ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.x3),
-                ) {
-                    SecondaryButton(
-                        text = stringResource(R.string.capture_notify_blocked_action),
-                        onClick = onRequestPermission,
-                        fillMaxWidth = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    PrimaryButton(
-                        text = stringResource(
-                            if (latestBatchKind == ScreenshotKind.ROSTER) R.string.capture_notify_blocked_roster else R.string.capture_notify_blocked_import,
-                            batch.entries.size,
-                        ),
-                        onClick = {
-                            if (latestBatchKind == ScreenshotKind.ROSTER) onOpenRoster(batch.groupId) else onOpenImport(batch.groupId)
-                        },
-                        fillMaxWidth = true,
-                        modifier = Modifier.weight(1f),
-                        tone = PrimaryButtonTone.Tonal,
-                    )
-                }
-            } ?: SecondaryButton(
-                text = stringResource(R.string.capture_notify_blocked_action),
-                onClick = onRequestPermission,
-                fillMaxWidth = true,
+            CaptureStatusStrip(items = statusItems)
+            Text(
+                text = stringResource(R.string.settings_tools_intro_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textTertiary,
             )
         }
     }
 }
 
 /**
- * 本机没装任何渠道《部落冲突》时的说明卡（PRD FR-11.6 的「游戏已安装」体检项）。
+ * 三格状态条：卡内第二层容器（填充不描边），列间用 1px 竖线分隔。
  *
- * 应用不做安装也不跳应用商店：只讲清「要装游戏」这一条，装好后回到本页会重新探测。
+ * 状态点只区分「就绪 / 待办」两种，不用三块橙色填充：
+ * 权限页本来就处处是待办，整屏警示色会让真正的缺失项失去重量。
  */
 @Composable
-internal fun GameMissingCard() {
+private fun CaptureStatusStrip(items: List<CaptureStatusItem>) {
     val spacing = LocalSpacing.current
     val colors = LocalCocWarColors.current
-    SectionCard {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
-            Text(
-                text = stringResource(R.string.capture_check_game_missing_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
-            )
-            Text(
-                text = stringResource(R.string.capture_check_game_missing_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textSecondary,
-            )
+    val sizes = LocalCocWarSizes.current
+    InsetContainer {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            items.forEachIndexed { index, item ->
+                if (index > 0) {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = spacing.x2)
+                            .width(sizes.borderWidth)
+                            .height(spacing.x6)
+                            .background(colors.border),
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(spacing.x1),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(spacing.x1),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(spacing.x2)
+                                .background(
+                                    color = if (item.ready) colors.success else colors.warning,
+                                    shape = LocalCocWarShapes.current.circle,
+                                ),
+                        )
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        text = item.value,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (item.ready) colors.textPrimary else colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
+    }
+}
+
+/**
+ * 卡片内的一行只读状态：左侧标签，右侧状态标签。
+ *
+ * 权限类信息（悬浮窗 / 无障碍服务）都走这一行，避免每处各写一套颜色与字号；
+ * 状态同时用文字与图标表达，不单靠颜色（spec 2.2 规则 7）。
+ */
+@Composable
+internal fun CaptureStatusRow(
+    label: String,
+    value: String,
+    ready: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = LocalSpacing.current
+    val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = sizes.minTouchTarget),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x3),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textPrimary,
+            modifier = Modifier.weight(1f),
+        )
+        StatusChip(
+            label = value,
+            tone = if (ready) StatusTone.Positive else StatusTone.Warning,
+            leadingIcon = if (ready) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
+        )
     }
 }
 
@@ -217,19 +286,27 @@ internal fun ToggleRow(
 ) {
     val spacing = LocalSpacing.current
     val sizes = LocalCocWarSizes.current
+    val colors = LocalCocWarColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = sizes.minTouchTarget)
-            .padding(vertical = spacing.x1),
+            .heightIn(min = sizes.rowTwoLine),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.x3),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.x1),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = colors.textPrimary,
+            )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.textSecondary,
             )
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)

@@ -5,10 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,8 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -44,10 +39,9 @@ import com.cocwar.next.core.platform.capture.ScreenshotGroup
 import com.cocwar.next.core.platform.capture.ScreenshotGrouping
 import com.cocwar.next.core.platform.overlay.FloatingBallController
 import com.cocwar.next.core.ui.components.AppTopBar
-import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionHeader
-import com.cocwar.next.core.ui.theme.LocalCocWarSizes
+import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
 import com.cocwar.next.domain.capture.ScreenshotKind
@@ -72,8 +66,9 @@ import kotlinx.coroutines.withContext
  *   「最近一批 N 张 · 去导入」兜底，不让用户因为一条通知丢掉整条回程。
  * 状态直接读系统，不落我们的数据库，避免「界面说开着、系统其实关了」。
  *
- * FR-11.6：战报页「去截屏」体检发现缺项时带 [ScreenshotToolItem] 进来，
- * 本页把缺的那一项滚进视野、加强调色描边并给一条说明条，不再弹一串对话框。
+ * 页面结构（v0.13 视觉精修）：顶部一张概览卡回答「现在能不能截」，
+ * 下面按「截屏 → 图库 → 保留期」分组；每张卡片的标题右侧都有状态标签，
+ * 缺项仍按 FR-11.6 滚进视野并加描边与说明条。
  *
  * @param onOpenImport 带着最近一批截图进导入页（FR-11.7 兜底）；参数为批次 id，null 表示不预选
  * @param highlight 本次要高亮的体检项；null = 从设置页正常进入，不做引导
@@ -89,7 +84,6 @@ fun ScreenshotToolsScreen(
 ) {
     val context = LocalContext.current
     val spacing = LocalSpacing.current
-    val sizes = LocalCocWarSizes.current
     val gameLauncher = remember(context) {
         EntryPointAccessors
             .fromApplication(context.applicationContext, PlatformEntryPoint::class.java)
@@ -179,6 +173,7 @@ fun ScreenshotToolsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.settings_screenshot_tools_title),
@@ -197,28 +192,42 @@ fun ScreenshotToolsScreen(
                     horizontal = pageHorizontalPadding(LocalConfiguration.current.screenWidthDp),
                     vertical = spacing.x4,
                 ),
-            verticalArrangement = Arrangement.spacedBy(spacing.x2),
+            verticalArrangement = Arrangement.spacedBy(spacing.x3),
         ) {
-            if (!notificationsAllowed) {
-                ToolHighlightSection(
-                    item = ScreenshotToolItem.NOTIFICATION,
-                    highlight = highlight,
-                    onPositioned = { highlightedSection = it },
-                    hint = stringResource(R.string.capture_check_notification_hint),
-                ) {
-                    CaptureNotificationFallbackCard(
-                        latestBatch = latestBatch,
-                        latestBatchKind = latestBatchKind,
-                        requestDenied = notificationRequestDenied,
-                        onOpenImport = onOpenImport,
-                        onOpenRoster = onOpenRoster,
-                        onRequestPermission = {
-                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        },
-                    )
-                }
-            }
+            CaptureIntroCard(
+                ready = overlayGranted && captureEnabled && ballEnabled,
+                statusItems = listOf(
+                    CaptureStatusItem(
+                        label = stringResource(R.string.settings_floating_ball_section),
+                        value = stringResource(
+                            if (ballEnabled) R.string.settings_switch_on else R.string.settings_switch_off,
+                        ),
+                        ready = ballEnabled,
+                    ),
+                    CaptureStatusItem(
+                        label = stringResource(R.string.settings_capture_section),
+                        value = stringResource(
+                            if (captureEnabled) {
+                                R.string.settings_capture_connected
+                            } else {
+                                R.string.settings_capture_disconnected
+                            },
+                        ),
+                        ready = captureEnabled,
+                    ),
+                    CaptureStatusItem(
+                        label = stringResource(R.string.settings_notification_label),
+                        value = stringResource(
+                            if (notificationsAllowed) R.string.settings_switch_on else R.string.settings_switch_off,
+                        ),
+                        ready = notificationsAllowed,
+                    ),
+                ),
+            )
 
+            SectionHeader(title = stringResource(R.string.settings_capture_group))
+            // 游戏没装时它排在「截屏」分组第一张：这是所有截屏动作的前提，
+            // 但它是只读说明（App 不跳应用商店），所以放在分组里而不是单独一个区块。
             if (!gameInstalled) {
                 ToolHighlightSection(
                     item = ScreenshotToolItem.GAME_INSTALL,
@@ -226,7 +235,13 @@ fun ScreenshotToolsScreen(
                     onPositioned = { highlightedSection = it },
                     hint = null,
                 ) {
-                    GameMissingCard()
+                    SectionCard(title = stringResource(R.string.capture_check_game_missing_title)) {
+                        Text(
+                            text = stringResource(R.string.capture_check_game_missing_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = LocalCocWarColors.current.textSecondary,
+                        )
+                    }
                 }
             }
 
@@ -236,19 +251,15 @@ fun ScreenshotToolsScreen(
                 onPositioned = { highlightedSection = it },
                 hint = stringResource(R.string.capture_check_overlay_hint),
             ) {
-                SectionHeader(title = stringResource(R.string.settings_floating_ball_section))
-                ToggleRow(
-                    title = stringResource(R.string.settings_floating_ball_title),
-                    description = stringResource(R.string.settings_floating_ball_description),
-                    checked = ballEnabled,
-                    onCheckedChange = { wantOn ->
+                FloatingBallCard(
+                    ballEnabled = ballEnabled,
+                    overlayGranted = overlayGranted,
+                    onToggle = { wantOn ->
                         if (wantOn) {
                             if (!FloatingBallController.canDrawOverlays(context)) {
                                 // 没权限时先授权；返回后开关状态由 ON_RESUME 重新读取。
                                 runCatching {
-                                    context.startActivity(
-                                        FloatingBallController.overlayPermissionIntent(context),
-                                    )
+                                    context.startActivity(FloatingBallController.overlayPermissionIntent(context))
                                 }
                                 overlayGranted = false
                             } else {
@@ -260,15 +271,6 @@ fun ScreenshotToolsScreen(
                         }
                     },
                 )
-                Text(
-                    text = if (overlayGranted) {
-                        stringResource(R.string.settings_floating_ball_granted)
-                    } else {
-                        stringResource(R.string.settings_floating_ball_need_permission)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
 
             ToolHighlightSection(
@@ -277,113 +279,75 @@ fun ScreenshotToolsScreen(
                 onPositioned = { highlightedSection = it },
                 hint = accessibilityHint(captureEnabled),
             ) {
-                SectionHeader(title = stringResource(R.string.settings_capture_section))
-                Text(
-                    text = if (captureEnabled) {
-                        stringResource(R.string.settings_capture_enabled)
-                    } else {
-                        stringResource(R.string.settings_capture_disabled)
+                AccessibilityCaptureCard(
+                    captureEnabled = captureEnabled,
+                    testResult = captureTestResult,
+                    onOpenSettings = {
+                        runCatching {
+                            context.startActivity(FloatingBallController.accessibilitySettingsIntent())
+                        }
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = sizes.minTouchTarget)
-                        .padding(top = spacing.x2),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.x3),
-                ) {
-                    SecondaryButton(
-                        text = stringResource(R.string.settings_capture_open_settings),
-                        onClick = {
-                            runCatching {
-                                context.startActivity(FloatingBallController.accessibilitySettingsIntent())
+                    onTest = {
+                        val service = ScreenshotAccessibilityService.instance
+                        if (service == null) {
+                            captureTestResult = context.getString(R.string.capture_service_disabled)
+                        } else {
+                            service.capture { ok ->
+                                captureTestResult = context.getString(
+                                    if (ok) R.string.capture_result_ok else R.string.capture_result_failed,
+                                )
                             }
-                        },
-                        fillMaxWidth = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                    // 自检入口：在系统设置里开完无障碍后，先在这里确认「能截、能存」，
-                    // 再去游戏里用悬浮球，避免把「无障碍没开」误判成「截屏不可用」。
-                    SecondaryButton(
-                        text = stringResource(R.string.settings_capture_test),
-                        onClick = {
-                            val service = ScreenshotAccessibilityService.instance
-                            if (service == null) {
-                                captureTestResult = context.getString(R.string.capture_service_disabled)
-                            } else {
-                                service.capture { ok ->
-                                    captureTestResult = context.getString(
-                                        if (ok) {
-                                            R.string.capture_result_ok
-                                        } else {
-                                            R.string.capture_result_failed
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                        fillMaxWidth = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                captureTestResult?.let { message ->
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.settings_capture_reset_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        }
+                    },
                 )
             }
 
-            SectionHeader(title = stringResource(R.string.settings_gallery_section))
-            SecondaryButton(
-                text = stringResource(R.string.settings_gallery_entry),
-                onClick = onOpenGallery,
-                fillMaxWidth = true,
-            )
-            Text(
-                text = stringResource(R.string.settings_gallery_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            if (!notificationsAllowed) {
+                ToolHighlightSection(
+                    item = ScreenshotToolItem.NOTIFICATION,
+                    highlight = highlight,
+                    onPositioned = { highlightedSection = it },
+                    hint = stringResource(R.string.capture_check_notification_hint),
+                ) {
+                    CaptureNotificationCard(
+                        requestDenied = notificationRequestDenied,
+                        onRequestPermission = {
+                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        },
+                    )
+                }
+            }
+
+            SectionHeader(title = stringResource(R.string.settings_gallery_group))
+            GalleryEntryCard(
+                latestBatchTitle = latestBatch?.let { batch ->
+                    stringResource(
+                        if (latestBatchKind == ScreenshotKind.ROSTER) {
+                            R.string.capture_notify_blocked_roster
+                        } else {
+                            R.string.capture_notify_blocked_import
+                        },
+                        batch.entries.size,
+                    )
+                },
+                latestBatchDescription = latestBatch?.let { stringResource(R.string.capture_latest_batch) },
+                onOpenLatestBatch = {
+                    latestBatch?.let { batch ->
+                        if (latestBatchKind == ScreenshotKind.ROSTER) {
+                            onOpenRoster(batch.groupId)
+                        } else {
+                            onOpenImport(batch.groupId)
+                        }
+                    }
+                },
+                onOpenGallery = onOpenGallery,
             )
 
-            // PRD FR-11.8：截图是识别的原始输入，导入后只剩占空间的作用，
-            // 因此给一个保留期；「从不清理」与具体天数并列，用户不必理解「关闭」是什么。
             SectionHeader(title = stringResource(R.string.settings_retention_section))
-            SectionCard(title = stringResource(R.string.settings_retention_title)) {
-                Text(
-                    text = stringResource(R.string.settings_retention_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = sizes.minTouchTarget)
-                        .clickable { retentionDialogVisible = true },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (retention.isNever) {
-                                R.string.settings_retention_value_never
-                            } else {
-                                R.string.settings_retention_value
-                            },
-                            if (retention.isNever) "" else retention.days,
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+            RetentionCard(
+                retention = retention,
+                onChange = { retentionDialogVisible = true },
+            )
         }
     }
 

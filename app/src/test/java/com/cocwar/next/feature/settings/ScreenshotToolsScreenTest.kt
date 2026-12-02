@@ -2,8 +2,11 @@ package com.cocwar.next.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.cocwar.next.core.datastore.ThemeMode
 import com.cocwar.next.core.ui.theme.CocWarToolTheme
@@ -18,6 +21,7 @@ import org.robolectric.annotation.Config
  * 截图工具独立页（从设置页拆出来的）。
  *
  * 拆页目的：这几项都是系统级权限、说明文字多，塞在设置列表里会让设置页无限变长。
+ * v0.13 起页面顶部多了一张概览卡，正文整体下移，因此下半页的断言先滚动再检查。
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp")
@@ -31,19 +35,29 @@ class ScreenshotToolsScreenTest {
         setContent()
 
         composeRule.onNodeWithText("截图工具").assertIsDisplayed()
-        composeRule.onNodeWithText("无障碍截屏").assertIsDisplayed()
-        composeRule.onNodeWithText("截图图库").assertIsDisplayed()
+        // 概览条与分区卡都会出现「无障碍截屏」：标题只断言存在，避免节点重复。
+        composeRule.onAllNodesWithText("无障碍截屏").onFirst().assertIsDisplayed()
+        composeRule.onNodeWithText("打开截图图库").assertExists()
     }
 
     @Test
     fun `explains that permissions must be enabled manually`() {
         setContent()
 
-        composeRule.onNodeWithText("尚未获得悬浮窗权限：打开开关会先跳到系统授权页").assertIsDisplayed()
-        composeRule.onNodeWithText("打开无障碍设置").assertIsDisplayed()
+        composeRule.onNodeWithText("悬浮窗权限").assertExists()
+        composeRule.onNodeWithText("未授予").assertExists()
+        composeRule.onNodeWithText("打开无障碍设置").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("测试截屏").assertIsDisplayed()
-        composeRule.onNodeWithText("更新 App 后系统会自动关闭无障碍服务，需要回到这里重新开启一次。")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("长按悬浮球前需要先开启；更新 App 后系统会自动关闭，需要重新开启一次。")
+            .assertExists()
+    }
+
+    @Test
+    fun `intro card summarises the three prerequisites`() {
+        setContent()
+
+        composeRule.onNodeWithText("截屏 → 导入，三步走通").assertIsDisplayed()
+        composeRule.onNodeWithText("还差一步").assertIsDisplayed()
     }
 
     @Test
@@ -51,7 +65,7 @@ class ScreenshotToolsScreenTest {
         var opened = 0
         setContent(onOpenGallery = { opened++ })
 
-        composeRule.onNodeWithText("打开截图图库").performClick()
+        composeRule.onNodeWithText("打开截图图库").performScrollTo().performClick()
 
         assertEquals(1, opened)
     }
@@ -60,7 +74,7 @@ class ScreenshotToolsScreenTest {
     fun `renders in dark theme`() {
         setContent(darkTheme = true)
 
-        composeRule.onNodeWithText("无障碍截屏").assertIsDisplayed()
+        composeRule.onAllNodesWithText("无障碍截屏").onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -68,7 +82,7 @@ class ScreenshotToolsScreenTest {
     fun `renders on a 320dp screen`() {
         setContent()
 
-        composeRule.onNodeWithText("无障碍截屏").assertIsDisplayed()
+        composeRule.onAllNodesWithText("无障碍截屏").onFirst().assertIsDisplayed()
     }
 
     @Test
