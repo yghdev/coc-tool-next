@@ -38,6 +38,7 @@ __pycache__/
 
 # 发版产物（APK 走 Releases，不入库）
 /release-assets/
+/dist/
 
 # 截图 / 设计走查素材：含真实玩家数据，一律不入库
 # （软件展示图请用 debug 构建的「示例数据」重新截取，数据全为模拟值）
