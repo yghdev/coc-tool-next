@@ -35,8 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -146,12 +148,22 @@ private fun SwipeToDeleteRow(
         }
     }
 
+    val deleteActionLabel = stringResource(R.string.eventlist_delete_action)
     SwipeToDismissBox(
         state = dismissState,
         modifier = Modifier
             .fillMaxWidth()
             .clip(shapes.card)
-            .border(sizes.borderWidth, colors.border, shapes.card),
+            .border(sizes.borderWidth, colors.border, shapes.card)
+            // 左滑不是唯一入口：读屏用户通过语义动作删除，不必先进详情页。
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(deleteActionLabel) {
+                        onRequestDelete()
+                        true
+                    },
+                )
+            },
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = true,
         backgroundContent = {

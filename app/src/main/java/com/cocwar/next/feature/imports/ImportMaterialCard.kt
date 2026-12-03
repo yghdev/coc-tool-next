@@ -232,7 +232,7 @@ private fun ScreenshotMaterialBody(
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textTertiary,
-                    modifier = Modifier.padding(top = THUMBNAIL_META_GAP),
+                    modifier = Modifier.padding(top = spacing.x1),
                 )
             }
             Text(
@@ -248,9 +248,6 @@ private fun ScreenshotMaterialBody(
 private val THUMBNAIL_WIDTH = 44.dp
 
 private val THUMBNAIL_HEIGHT = 58.dp
-
-/** 批次标题与时间行之间的细间距；Token 里没有 2dp 档位。 */
-private val THUMBNAIL_META_GAP = 2.dp
 
 /** CSV 文本框默认可见行数（多行粘贴，无需先滚动）。 */
 private const val MIN_INPUT_LINES = 6

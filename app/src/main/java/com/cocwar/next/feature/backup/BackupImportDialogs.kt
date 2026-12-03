@@ -12,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.theme.LocalSpacing
 
@@ -32,6 +33,8 @@ internal fun ClearImportDialog(
     val spacing = LocalSpacing.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：要手打「清空」才能确认，不能被误触遮罩重置（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(text = stringResource(R.string.backup_clear_title)) },
         text = {
             Column(modifier = Modifier.imePadding()) {

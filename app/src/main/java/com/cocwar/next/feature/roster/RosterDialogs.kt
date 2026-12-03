@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as SemanticsRole
+import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.core.ui.components.PrimaryButton
@@ -48,6 +49,8 @@ internal fun RosterAddMembersDialog(
     val shapes = LocalCocWarShapes.current
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：粘贴的整段名单不能被误触遮罩清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         containerColor = LocalCocWarColors.current.surfaceElevated,
         title = {
             Text(

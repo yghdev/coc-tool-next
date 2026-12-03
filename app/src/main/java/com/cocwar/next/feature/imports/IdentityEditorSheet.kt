@@ -6,17 +6,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -32,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
+import com.cocwar.next.core.ui.components.PrimaryButton
+import com.cocwar.next.core.ui.components.PrimaryButtonTone
+import com.cocwar.next.core.ui.components.SecondaryButton
 import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.StatusChip
 import com.cocwar.next.core.ui.components.StatusTone
@@ -70,6 +72,8 @@ internal fun IdentityEditorSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // ModalBottomSheet 不自动避让软键盘：搜索框与命名框都在本层，必须自己顶起。
+                .imePadding()
                 .padding(start = LocalSpacing.current.x5, end = LocalSpacing.current.x5, bottom = LocalSpacing.current.x6),
             verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x3),
         ) {
@@ -108,14 +112,11 @@ internal fun IdentityEditorSheet(
                     },
                 )
             }
-            OutlinedButton(
+            SecondaryButton(
+                text = stringResource(R.string.imports_identity_cancel),
                 onClick = onDismiss,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-            ) {
-                Text(text = stringResource(R.string.imports_identity_cancel))
-            }
+                fillMaxWidth = true,
+            )
         }
     }
 }
@@ -128,31 +129,23 @@ private fun IdentityMenu(
     onCreateNew: () -> Unit,
 ) {
     if (suggestionName != null) {
-        FilledTonalButton(
+        PrimaryButton(
+            text = stringResource(R.string.imports_identity_use_suggestion, suggestionName),
             onClick = onUseSuggestion,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-        ) {
-            Text(text = stringResource(R.string.imports_identity_use_suggestion, suggestionName))
-        }
+            fillMaxWidth = true,
+            tone = PrimaryButtonTone.Tonal,
+        )
     }
-    OutlinedButton(
+    SecondaryButton(
+        text = stringResource(R.string.imports_identity_search),
         onClick = onSearchRoster,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-    ) {
-        Text(text = stringResource(R.string.imports_identity_search))
-    }
-    OutlinedButton(
+        fillMaxWidth = true,
+    )
+    SecondaryButton(
+        text = stringResource(R.string.imports_identity_create_new),
         onClick = onCreateNew,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-    ) {
-        Text(text = stringResource(R.string.imports_identity_create_new))
-    }
+        fillMaxWidth = true,
+    )
 }
 
 @Composable
@@ -313,17 +306,15 @@ private fun NewMemberEditor(
             }
         },
     )
-    FilledTonalButton(
+    PrimaryButton(
+        text = stringResource(R.string.imports_identity_confirm),
         onClick = {
             touched = true
             if (error == null) onConfirm(trimmed)
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = LocalCocWarSizes.current.minTouchTarget),
-    ) {
-        Text(text = stringResource(R.string.imports_identity_confirm))
-    }
+        fillMaxWidth = true,
+        tone = PrimaryButtonTone.Tonal,
+    )
 }
 
 private fun currentNewName(row: ImportRowUi): String = when (val identity = row.identity) {

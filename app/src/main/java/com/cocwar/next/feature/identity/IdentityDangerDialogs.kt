@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
@@ -49,6 +50,8 @@ internal fun IdentityRenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：点遮罩不关闭，避免刚输入的名字被误触清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = colors.textPrimary,
@@ -168,6 +171,8 @@ internal fun IdentityMergeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：点遮罩不关闭（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = colors.textPrimary,

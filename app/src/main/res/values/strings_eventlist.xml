@@ -40,6 +40,8 @@
     <string name="eventlist_delete_dialog_title">删除战报</string>
     <string name="eventlist_delete_dialog_message">确定删除「%1$s」吗？删除后可在 5 秒内撤销。</string>
     <string name="eventlist_delete_confirm">删除</string>
+    <!-- 读屏语义动作：左滑删除不是唯一入口（无障碍红线） -->
+    <string name="eventlist_delete_action">删除战报</string>
     <string name="eventlist_cancel">取消</string>
     <string name="eventlist_deleted_message">已删除「%1$s」</string>
     <string name="eventlist_undo">撤销</string>

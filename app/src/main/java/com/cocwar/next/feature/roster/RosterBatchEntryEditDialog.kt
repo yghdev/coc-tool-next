@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -59,9 +61,15 @@ internal fun RosterBatchEntryEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：改名 / 改职位不能被误触遮罩丢弃（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.roster_batch_edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+            Column(
+                // Dialog 是独立窗口，页面级 imePadding 传不进来（LA-02）。
+                modifier = Modifier.imePadding(),
+                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
                 if (entry.identitySuggestions.isNotEmpty()) {
                     Text(
                         text = stringResource(R.string.roster_batch_edit_suggestions),

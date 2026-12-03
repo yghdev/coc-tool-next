@@ -57,12 +57,16 @@ internal fun FullScreenImage(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = MaterialTheme.colorScheme.background,
+            // 看图用中性深底托住截图：浅色主题的暖砂底会让图片边缘「发脏」，也会拉低对比。
+            containerColor = MaterialTheme.colorScheme.inverseSurface,
             topBar = {
                 AppTopBar(
                     title = formatCapturedAt(capturedAtMillis),
                     onNavigateBack = onDismiss,
                     backContentDescription = stringResource(R.string.gallery_close),
+                    // 顶栏与深底同色，图片区不出现一条亮色横条。
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
                     actions = {
                         Text(
                             text = stringResource(
@@ -71,7 +75,7 @@ internal fun FullScreenImage(
                                 paths.size,
                             ),
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.inverseOnSurface,
                         )
                     },
                 )

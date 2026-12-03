@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -106,7 +107,11 @@ private fun IdentityMemberPickerDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.x2)) {
+            Column(
+                // Dialog 是独立窗口，页面级 imePadding 传不进来（LA-02）。
+                modifier = Modifier.imePadding(),
+                verticalArrangement = Arrangement.spacedBy(spacing.x2),
+            ) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

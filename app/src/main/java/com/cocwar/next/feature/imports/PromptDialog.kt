@@ -40,7 +40,7 @@ internal fun PromptDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.imports_prompt_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(LocalSpacing.current.x2)) {
                     FilterChip(
                         selected = prompt.kind == PromptKind.WAR_REPORT,

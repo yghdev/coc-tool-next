@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.core.ui.components.ConfirmDialog
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
@@ -161,6 +162,8 @@ private fun RenameEventDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：点遮罩不关闭，避免刚输入的名字被误触清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.eventdetail_dialog_rename_event_title)) },
         text = {
             OutlinedTextField(
@@ -280,6 +283,8 @@ private fun RenameMemberDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：点遮罩不关闭（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.eventdetail_dialog_rename_member_title)) },
         text = {
             OutlinedTextField(

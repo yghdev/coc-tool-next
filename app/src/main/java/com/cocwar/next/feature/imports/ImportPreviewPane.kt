@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.components.ReviewBottomBar
 import com.cocwar.next.core.ui.components.SectionCard
+import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
@@ -177,9 +178,7 @@ private fun PreviewRowsCard(
                 onEditIdentity = { onEditIdentity(row.rank) },
             )
             if (index != rows.lastIndex) {
-                androidx.compose.material3.HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                SectionDivider()
             }
         }
     }

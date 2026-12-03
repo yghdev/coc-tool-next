@@ -1,6 +1,7 @@
 package com.cocwar.next.app
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -105,7 +106,11 @@ fun WarToolApp(
                 navController = navController,
                 // v3.3：冷启动落在战报（一级导航第一槽）。
                 startDestination = EventListRoute,
-                modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+                // padding 不消费 inset：显式消费掉底栏已占的那一份，
+                // 否则内层各页的 Scaffold 会再叠一次导航栏高度，一级页底部多出一条空白。
+                modifier = Modifier
+                    .padding(bottom = innerPadding.calculateBottomPadding())
+                    .consumeWindowInsets(innerPadding),
                 // v2.6 §10.6：tab↔tab 近瞬时纯淡变；涉及二级页走 1/8 屏宽滑入 + 淡入，pop 反向。
                 enterTransition = {
                     if (initialState.destination.isTopLevel() && targetState.destination.isTopLevel()) {

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.R
@@ -53,6 +54,8 @@ internal fun CorrectIdentityDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：搜索词与已选成员不能被误触遮罩清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.eventdetail_dialog_correct_identity_title)) },
         text = {
             Column(modifier = Modifier.imePadding()) {
@@ -160,6 +163,8 @@ internal fun EditAttackDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：两处数字输入不能被误触遮罩清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.eventdetail_dialog_edit_attack_title_order, order)) },
         text = {
             Column(modifier = Modifier.imePadding()) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,10 @@ fun ReviewBottomBar(
 ) {
     val spacing = LocalSpacing.current
     Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
-        Column {
+        Column(
+            // 白面一直铺到手势区下方，否则栏底会露出一条页面底色，像浮在页面上。
+            modifier = Modifier.navigationBarsPadding(),
+        ) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Column(
                 modifier = Modifier.padding(

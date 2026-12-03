@@ -53,6 +53,8 @@ fun ChoiceChip(
     val pressed by interactionSource.collectIsPressedAsState()
     val backgroundColor by animateColorAsState(
         targetValue = when {
+            // 禁用项必须看起来不可点：与可选态拉开面差，而不是只关掉点击。
+            !enabled -> colors.surfaceSecondary
             selected -> colors.accentContainer
             pressed -> colors.surfaceSecondary
             else -> MaterialTheme.colorScheme.surface
@@ -61,12 +63,16 @@ fun ChoiceChip(
         label = "chip-background",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) colors.onAccentContainer else colors.textSecondary,
+        targetValue = when {
+            !enabled -> colors.textTertiary
+            selected -> colors.onAccentContainer
+            else -> colors.textSecondary
+        },
         animationSpec = tween(motion.state, easing = motion.enterEasing),
         label = "chip-content",
     )
     val borderColor by animateColorAsState(
-        targetValue = if (selected) colors.accent else colors.border,
+        targetValue = if (selected && enabled) colors.accent else colors.border,
         animationSpec = tween(motion.state, easing = motion.enterEasing),
         label = "chip-border",
     )

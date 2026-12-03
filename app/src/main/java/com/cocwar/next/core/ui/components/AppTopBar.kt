@@ -43,6 +43,10 @@ fun AppTopBar(
     backContentDescription: String = "返回",
     /** 返回按钮是否可点；保存中/加载中禁用，避免重复离开（spec 9 Disabled）。 */
     backEnabled: Boolean = true,
+    /** 顶栏底色；默认与页面底同色。沉浸式页面（全屏看图）可传入深色底。 */
+    containerColor: Color = MaterialTheme.colorScheme.background,
+    /** 标题与图标颜色；默认跟随页面底。 */
+    contentColor: Color = MaterialTheme.colorScheme.onBackground,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
@@ -69,10 +73,10 @@ fun AppTopBar(
         actions = actions,
         expandedHeight = LocalCocWarSizes.current.topBarHeight,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onBackground,
-            navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
-            actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+            containerColor = containerColor,
+            titleContentColor = contentColor,
+            navigationIconContentColor = contentColor,
+            actionIconContentColor = contentColor,
         ),
     )
 }
