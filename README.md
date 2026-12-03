@@ -2,12 +2,13 @@
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；无账号、无多部落、无云同步。导入有两条途径：**粘贴 CSV**（剪贴板 / `.csv` 文件）与**截图识别**（整批滚动截屏 → 本地裁剪 → 在线 OCR 出 CSV，或分享给外部 AI 后粘回 CSV）。
 
-当前版本：**0.12.1-beta.1**（schema v6；UI v3.0–v3.3「暖砂·墨玉」；识别提速到 8–10 秒；设置页截图工具与在线识别 Key 重做）。预览版，签名安装包见签名安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
+当前版本：**0.12.2-beta.1**（schema v6；UI v3.0–v3.3「暖砂·墨玉」；截图识别不再丢行、缺行提示改成人话）。预览版，签名安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
 
 ## 下载安装（发行版）
 
 从 [Releases](https://github.com/yghdev/coc-tool-next/releases) 下载 `app-release.apk`，Android 11+ 设备直接安装。
 
+- [v0.12.2-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.2-beta.1)：预览版。截图识别不再丢行 / 不再重复行（聚类、重叠去重、同名成员、裁剪几何五处修复），缺行提示改成人话。库版本仍为 v6。
 - [v0.12.1-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.1-beta.1)：预览版。识别改为 12 路并发（约 1 分钟 → 8–10 秒）、移除 DeepSeek 兜底引擎；设置页「截图工具」与「在线识别 Key」视觉重做。库版本仍为 v6。
 - [v0.12.0-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.0-beta.1)：首个公开发行版（预览标记）。装上后**不能直接回退到更早的自编译版本**；试用前请先导出备份。
 
@@ -15,7 +16,7 @@
 - 默认离线：不配置识别 Key 时，CSV / 备份 / 统计 / 花名册 / 截图工具全部离线可用；只有主动使用「在 App 内识别」时才联网，且只上传裁剪图；
 - 升级前建议先到「设置 → 备份与恢复」导出一份 ZIP 备份（备份是唯一恢复后路）。
 
-版本内容与校验方式见 [v0.12.1-beta.1 发行说明](docs/发行说明-v0.12.1-beta.1.md)。
+版本内容与校验方式见 [v0.12.2-beta.1 发行说明](docs/发行说明-v0.12.2-beta.1.md)。
 
 ## 界面一览
 
@@ -51,7 +52,11 @@
 
 ## 当前阶段
 
-**当前：v0.12.0-beta.1（2026-12-01，首个公开发行版）**：成员同名与回归绑定（DB v5）；花名册截图识别（FR-6.11）；上传行溯源长图（FR-7.7，schema v6）；截图保留期清理（FR-11.8）；UI v3.0–v3.3「暖砂·墨玉」；截图在线识别以 `ocr-kit` 实现（本地裁剪，云端 OCR 文本；DashScope qwen3.5-ocr 单引擎，Key 自填、只上传裁剪图）。详见 [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md)。
+**当前：v0.12.2-beta.1（2026-12-03）**：截图识别不再丢行 / 重复行（聚类硬约束、重叠去重对角线配对、同名成员按名次区分、裁剪下边界补到面板底、退回面板自身边界），缺行提示改成人话；沿用 schema v6。
+
+**上一版 v0.12.1-beta.1（2026-12-02）**：识别改为 12 路并发（约 1 分钟 → 8–10 秒）、移除 DeepSeek 兜底引擎；设置页截图工具与在线识别 Key 重做。
+
+**v0.12.0-beta.1（2026-12-01，首个公开发行版）**：成员同名与回归绑定（DB v5）；花名册截图识别（FR-6.11）；上传行溯源长图（FR-7.7，schema v6）；截图保留期清理（FR-11.8）；UI v3.0–v3.3「暖砂·墨玉」；截图在线识别以 `ocr-kit` 实现（本地裁剪，云端 OCR 文本；DashScope qwen3.5-ocr 单引擎，Key 自填、只上传裁剪图）。详见 [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md)。
 
 **历史：阶段九（2026-11-15，已失效）**：当时曾整体删除云端识别与本地识别内核，导入收敛为「粘贴 CSV」与「分享截图给外部 AI」；该口径已被 PRD v3.5 与 v0.11.0 取代。
 
@@ -225,6 +230,7 @@ scripts/gradlew.sh :app:assembleRelease
 | [阶段八报告](docs/阶段八-本地识别内核-开发报告.md) | 本地识别内核（历史记录；v0.11.0 以 `ocr-kit` 恢复在线识别） |
 | [M6-B 系统能力 Spike](docs/M6-B-系统能力Spike.md) | 悬浮球 / 无障碍截屏 / 滚动截屏的可行性实测 |
 | [M4 云端评测](docs/M4-DeepSeek-官方API-评测.md) · [Qwen-VL](docs/M4-Qwen-VL-评测.md) · [OCR 选型](docs/M4-OCR-选型验证.md) | 历史评测数据 |
+| [v0.12.2-beta.1 发行说明](docs/发行说明-v0.12.2-beta.1.md) | 当前预览版：截图识别丢行修复、安装、升级、隐私边界、已知限制、校验 |
 | [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md) | 首个公开发行版：功能全集、安装、升级、隐私边界、已知限制、校验 |
 | [移动端 UI 研究](docs/research/mobile-ui/README.md) | HIG / Material 3 / 极简 App 调研与可借鉴准则 |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 编码工具入口（唯一需求来源与硬性红线） |
@@ -261,7 +267,7 @@ scripts/gradlew.sh :app:assembleRelease
 
 ## 版本
 
-`0.12.1-beta.1`（预览版）：识别提速到 8–10 秒、单引擎单 Key；设置页截图工具与在线识别 Key 重做；沿用 schema v6。安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
+`0.12.2-beta.1`（预览版）：截图识别不再丢行 / 重复行，缺行提示改成人话；沿用 schema v6。安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
 
 ## 许可
 

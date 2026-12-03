@@ -42,14 +42,41 @@ class RowClusterTest {
     )
 
     @Test
-    fun sameNameAcrossAdjacentFramesMerges() {
+    fun sameNameAndSameRankMerges() {
         val groups = RowCluster.group(
             listOf(
                 obs("f1", 0, 5, "海阔天空", 1),
-                obs("f2", 1, 3, "海阔天空", 2),
+                obs("f2", 1, 5, "海阔天空", 2),
             ),
         )
-        assertEquals(1, groups.size, "同名成员行应合并为一组")
+        assertEquals(1, groups.size, "同名次同名字是同一行，必须合并")
+    }
+
+    /**
+     * v3.7 起允许同名成员：真机 1795182287747 组里「晚风」在第 12 名和第 16 名各一位，
+     * 两条都是 0 星·未使用、条带只差 1.55%（像素分不开）。名次不同就不合并——
+     * 多留一行的代价远小于把两位真人并成一位（那会让整批按缺行失败）。
+     */
+    @Test
+    fun sameNameButDifferentRankStaysApart() {
+        val groups = RowCluster.group(
+            listOf(
+                obs("f1", 0, 12, "晚风", 1),
+                obs("f2", 1, 16, "晚风", 2),
+            ),
+        )
+        assertEquals(2, groups.size, "同名不同名次是两位成员，不得合并")
+    }
+
+    @Test
+    fun sameNameWithMissingRankStillMerges() {
+        val groups = RowCluster.group(
+            listOf(
+                obs("f1", 0, 0, "海阔天空", 1),
+                obs("f2", 1, 5, "海阔天空", 2),
+            ),
+        )
+        assertEquals(1, groups.size, "名次缺失时按名字合并，避免多出重复行")
     }
 
     @Test

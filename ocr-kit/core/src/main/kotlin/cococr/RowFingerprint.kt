@@ -65,7 +65,7 @@ object RowFingerprint {
      * 行带的「整行高度 × 横向降采样」灰度签名，专供跨帧重叠行比对：
      * 保留 y 全分辨率（滚动错位是纵向的），x 只留 [leftPercent, rightPercent] 区间。
      */
-    fun bandSignature(image: RgbImage, leftPercent: Int = 2, rightPercent: Int = 55, cols: Int = 64): FloatArray {
+    fun bandSignature(image: RgbImage, leftPercent: Int = 2, rightPercent: Int = 55, cols: Int = 256): FloatArray {
         val x0 = (image.width * leftPercent / 100).coerceIn(0, image.width - 1)
         val x1 = (image.width * rightPercent / 100).coerceIn(x0 + 1, image.width)
         val n = cols.coerceAtLeast(1)

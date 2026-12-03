@@ -67,6 +67,15 @@ object RowCluster {
      * 只要求两票，不要求全对：名次可能读错、某次进攻可能没读到，全对等于放弃这条判据。
      */
     fun sameByFields(a: OcrRow, b: OcrRow): Boolean {
+        // 名次是两个都读到时**最强的身份信号**：一场战报里每个成员的名次唯一。
+        // 两边名次都有效却不同，就不可能是同一条成员行 —— 数字票再像也不行。
+        //
+        // 为什么必须在这里拦住：真机实测（ocr-train 9 组素材）里，两条不同成员
+        // 只要「都是 0 星」+「打过同一个对手、摧毁率也相同」就凑齐两票被合并，
+        // 于是 35 行只剩 33 行、整批被行数不变量判失败。0 星行没有星数区分度，
+        // 而多人打同一个对手打出同样摧毁率在同一场战报里很常见。
+        // 判不准就多留一行（用户在预览页能看见），绝不少一行。
+        if (a.rank > 0 && b.rank > 0 && a.rank != b.rank) return false
         val sameRank = a.rank > 0 && a.rank == b.rank
         val sameStars = a.stars >= 0 && a.stars == b.stars
         var votes = 0
@@ -102,14 +111,42 @@ object RowCluster {
     fun sameRow(a: RowObservation, b: RowObservation): Boolean {
         // 同一帧里同一行只出现一次，同帧两条必是不同成员。
         if (a.frame == b.frame) return false
-        // 数字字段先判：名字读错时靠它兜住（GuoAn / QuoAn 是同一个人）。
-        if (sameByFields(a.row, b.row)) return true
         val nameA = normalizeName(a.row.name)
         val nameB = normalizeName(b.row.name)
+        // 数字字段先判：名字读错时靠它兜住（GuoAn / QuoAn 是同一个人）。
+        // 但**两个名字都读到且不同**时，数字票可能是「名次读错」凑出来的：
+        // 真机实测 1795182378667 组，rank 5 被读成 6、rank 19 被读成 20，
+        // 两条 0 星成员于是靠「名次 + 星数」两票被并成一条，整批判「识别缺行」。
+        // 这种情形必须再用像素复核：同一物理行跨帧重裁的像素差极小，不同行差得多。
+        if (sameByFields(a.row, b.row)) {
+            if (nameA.isNotEmpty() && nameB.isNotEmpty() && nameA != nameB) {
+                return RowOverlapDedupe.sameRowImage(a.strip, b.strip)
+            }
+            return true
+        }
         if (nameA.isNotEmpty() && nameB.isNotEmpty()) {
-            // 结构化判据：名字一致就是同一条成员行（名次读错也不影响）。
+            // 结构化判据：名字一致通常是同一条成员行（名次读错也不影响）。
             // 比较前统一大小写与空白：同一行在不同帧被读成 "zzzz" / "ZZZZ" 时也要合并。
-            if (nameA == nameB) return true
+            //
+            // 但 v3.7 起允许**同名成员**：真机实测 1795182287747 组里「晚风」在
+            // 第 12 名和第 16 名各有一位，两条都是 0 星·未使用，名字一模一样。
+            // 只按名字合并会把两个真人并成一个（35 行 → 34 行，整批判缺行）。
+            // 名次都读到却不同时，再用像素复核：同一条物理行跨帧重裁几乎逐像素相同。
+            if (nameA == nameB) {
+                // 名字一致通常是同一条成员行，但 v3.7 起允许**同名成员**：
+                // 真机实测 1795182287747 组第 12 名与第 16 名都叫「晚风」，
+                // 两条都是 0 星·未使用，只按名字合并会把两个真人并成一个（35 → 34 行）。
+                // 名次都读到却不同时用像素复核：同一条物理行跨帧重裁几乎逐像素相同，
+                // 两位同名成员的条带（名次数字、等级、职位）一定不同。
+                // 名次都读到却不同 → 判为两位同名成员，不合并。
+                // 为什么不再用像素兜底：实测「晚风」第 12 名与第 16 名两条 0 星·未使用行，
+                // 条带差只有 1.55%（名次与等级数字占的像素太少），像素分不开；
+                // 而真正同一条行跨帧的**名次读数是相同的**（名次徽章单独识别，很稳）。
+                // 代价方向：万一是名次读错，这里多留一行——预览页看得见、可手动删；
+                // 反过来把两位同名成员并成一位，就是少一行、整批失败。
+                if (a.row.rank > 0 && b.row.rank > 0 && a.row.rank != b.row.rank) return false
+                return true
+            }
             // 名字不同且数字字段也对不上，才判为两条不同的行。
             return false
         }

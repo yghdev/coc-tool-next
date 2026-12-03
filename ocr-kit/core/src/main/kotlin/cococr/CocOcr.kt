@@ -326,10 +326,13 @@ object CocOcr {
         if (ranked.isEmpty()) return
         val span = ranked.maxOf { it.rank } - ranked.minOf { it.rank } + 1
         if (ranked.size < span) {
-            throw IllegalStateException(
-                "识别缺行：只得到 " + ranked.size + " 行，但名次跨度是 " + span +
-                    "（名次 " + ranked.minOf { it.rank } + ".." + ranked.maxOf { it.rank } +
-                    "；帧明细： " + frameDebug.joinToString(" | ") + "）",
+            // 帧明细是给开发看的诊断，不放进 message：界面上要显示的是「缺几行、补哪一屏」。
+            throw MissingRowsException(
+                foundRows = ranked.size,
+                span = span,
+                minRank = ranked.minOf { it.rank },
+                maxRank = ranked.maxOf { it.rank },
+                detail = frameDebug.joinToString(" | "),
             )
         }
     }
@@ -344,6 +347,23 @@ object CocOcr {
         if (row.a1u || row.a2u) score++
         return score
     }
+
+    /**
+     * 行数不变量不满足（识别缺行）。
+     *
+     * 单独一种异常类型：界面要按「缺几行、补哪一屏」给用户一句人话，
+     * 而不是把 Java 异常原文和帧明细糊在页面上；明细留给 logcat。
+     */
+    class MissingRowsException(
+        val foundRows: Int,
+        val span: Int,
+        val minRank: Int,
+        val maxRank: Int,
+        val detail: String,
+    ) : IllegalStateException(
+        "识别缺行：只得到 " + foundRows + " 行，但名次跨度是 " + span +
+            "（名次 " + minRank + ".." + maxRank + "）；帧明细：" + detail,
+    )
 
     /** App/真值约定：未使用（u=true）→ 0；missing（p=null）→ 空；有目标 → 原值。 */
     fun csvTarget(t: String, p: Int?, unused: Boolean): String = when {

@@ -44,6 +44,21 @@ sealed interface RecognitionFailure {
 
     /** 引擎/网络失败。 */
     data class Network(val detail: String) : RecognitionFailure
+
+    /**
+     * 识别缺行：切出来/聚类出的行数少于名次跨度。
+     *
+     * 单独一类，是因为它**不是故障而是材料不全**：用户补截缺的那一屏就能成功，
+     * 所以界面要给可执行的一句话，而不是把异常原文与帧明细糊在页面上。
+     */
+    data class MissingRows(
+        /** 实际得到的成员行数。 */
+        val found: Int,
+        /** 名次跨度（最大名次 − 最小名次 + 1）。 */
+        val span: Int,
+        val minRank: Int,
+        val maxRank: Int,
+    ) : RecognitionFailure
 }
 
 /** 识别成功回执；只把 CSV 文本交给 ViewModel，错误走 [RecognitionUi.Failure]。 */
@@ -137,6 +152,14 @@ class ImportRecognitionController @Inject constructor(
             }
             OcrOutcome.MissingKeys -> _state.value = RecognitionUi.Failure(RecognitionFailure.MissingKeys)
             is OcrOutcome.Error -> _state.value = RecognitionUi.Failure(RecognitionFailure.Network(outcome.message))
+            is OcrOutcome.MissingRows -> _state.value = RecognitionUi.Failure(
+                RecognitionFailure.MissingRows(
+                    found = outcome.found,
+                    span = outcome.span,
+                    minRank = outcome.minRank,
+                    maxRank = outcome.maxRank,
+                ),
+            )
         }
     }
 

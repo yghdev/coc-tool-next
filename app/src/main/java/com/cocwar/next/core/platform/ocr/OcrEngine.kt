@@ -27,6 +27,18 @@ sealed interface OcrOutcome {
 
     /** 引擎/网络失败（消息已带人话上下文，直接展示）。 */
     data class Error(val message: String) : OcrOutcome
+
+    /**
+     * 识别缺行（行数少于名次跨度）：材料不全，不是故障。
+     *
+     * 单独一类是为了让界面给「补截哪一屏」的可执行提示；帧明细只进 logcat。
+     */
+    data class MissingRows(
+        val found: Int,
+        val span: Int,
+        val minRank: Int,
+        val maxRank: Int,
+    ) : OcrOutcome
 }
 
 /**
@@ -115,7 +127,18 @@ class OcrEngine @Inject constructor(
             onFailure = { e ->
                 // 完整因果链进 logcat（tag=cococr）；用户可见消息带上因果链首行。
                 android.util.Log.e("cococr", "fullScanRows failed", e)
-                OcrOutcome.Error(chainOf(e) ?: e.toString())
+                val missing = e as? CocOcr.MissingRowsException
+                if (missing != null) {
+                    // 缺行是材料不全：帧明细留在 logcat，界面只给「补哪一屏」。
+                    OcrOutcome.MissingRows(
+                        found = missing.foundRows,
+                        span = missing.span,
+                        minRank = missing.minRank,
+                        maxRank = missing.maxRank,
+                    )
+                } else {
+                    OcrOutcome.Error(chainOf(e) ?: e.toString())
+                }
             },
         )
     }

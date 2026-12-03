@@ -13,6 +13,8 @@ import cococr.jvm.JvmImage.Companion.load
  *   ocr  [--out <dir>] <png...>          单引擎识别，输出识别原文（--out 同时存盘）
  *   full [--roster <txt|csv>] [--out <dir>] [--csv <file>] <png...>
  *                                        裁剪+OCR+解析+校验+合并，输出 CSV 行（整帧 OCR 旧路径）
+ *   strips 只做裁剪样张，不联网
+ *   montage [--out <png>] <png...>       裁剪完整行 + 去重叠 + 拼接长图（不联网）
  * 引擎：只用 DASHSCOPE_API_KEY（百炼 qwen3.5-ocr 单引擎，PRD v3.12 已移除 DeepSeek 兜底）。
  * CSV 约定（与 App/真值一致）：未使用的进攻对手序号写 0；缺失摧毁率写 -1。
  */
@@ -24,24 +26,34 @@ fun main(args: Array<String>) {
     var rosterPath: String? = null
     var outDir: String? = null
     var csvPath: String? = null
+    var rosterGeom = false
+    var dumpDir: String? = null
     val files = ArrayList<String>()
     var i = 0
     while (i < args.size) {
         when (args[i]) {
-            "ocr", "full", "rows", "strips" -> cmd = args[i]
-            "--roster" -> rosterPath = args[++i]
+            "ocr", "full", "rows", "strips", "montage" -> cmd = args[i]
+            "--roster" -> {
+                // montage 用 --roster 表示走花名册几何；其余命令仍按花名册名单文件解析。
+                if (cmd == "montage") rosterGeom = true else rosterPath = args[++i]
+            }
             "--out" -> outDir = args[++i]
             "--csv" -> csvPath = args[++i]
+            "--dump" -> dumpDir = args[++i]
             else -> files.add(args[i])
         }
         i++
     }
     if (cmd == null || files.isEmpty()) {
-        println("用法: ocr-kit <ocr|full|rows|strips|roster> [--roster <txt|csv>] [--out <dir>] [--csv <file>] <png...>")
+        println("用法: ocr-kit <ocr|full|rows|strips|montage|roster> [--roster <txt|csv>] [--out <dir|png>] [--csv <file>] <png...>")
         return
     }
     if (cmd == "strips") {
         kotlin.system.exitProcess(runStrips(files, outDir))
+    }
+    if (cmd == "montage") {
+        // 拼接长图不联网，也不读 Key：--out 传长图路径，默认 build/montage/trace.png。
+        kotlin.system.exitProcess(runMontage(files, outDir ?: "build/montage/trace.png", rosterGeom, dumpDir))
     }
     val provider = pickProvider()
     val roster = rosterPath?.let { loadRoster(it) } ?: emptyList()

@@ -300,6 +300,16 @@ object Geometry {
             }
         }
         if (left < 0 || right < 0 || right - left < 400) {
+            // 退回固定 X_LEFT/X_RIGHT 时，裁剪图的左边界会比其他帧多出 70 多像素：
+            // 同一行在两帧里横向错位，跨帧重叠去重就认不出来，于是第 1 名被重复计入
+            // （真机实测 1795182378667：51 行、名次 1 出现两次）。
+            // 浅色面板的左右边界是同一份几何，优先用它。
+            val panel = panelBox(im)
+            if (panel != null) {
+                // 与正常路径同样留 4px 余量：两帧的裁剪 x 起点必须一致，否则条带签名
+                // 逐列错位，跨帧重叠去重认不出同一行（实测 4px 就能让差异度从 0.02 涨到 0.11）。
+                return intArrayOf(maxOf(0, panel[0] - 4), minOf(w, maxOf(panel[2] + 4, X_RIGHT)))
+            }
             return intArrayOf(X_LEFT, minOf(X_RIGHT, w))
         }
         return intArrayOf(maxOf(0, left - 4), minOf(w, maxOf(right + 4, X_RIGHT)))
@@ -345,6 +355,13 @@ object Geometry {
             n = last - first + 1
             edge = "bands"
         }
+        // 表格底边常被面板裁住：文本带只覆盖到最后一行的文字，行卡片本身还要往下延伸
+        // 十几像素。真机实测（1795182248764 第 1 帧）文本带止于 963，面板到 1033，
+        // 裁到 969 时最后一行 867..981 只剩 100px（0.78 倍行距）被高度判据整行剔除，
+        // 于是第 1 名「SoFi」在整批里消失。这里把下边界补到面板底：
+        // 多出来的余量要么是这一行的下半截，要么是半行——半行本来就会被高度/贴边判据剔除。
+        val fullPanel = panelBox(im)
+        if (fullPanel != null && fullPanel[3] > bot) bot = minOf(h, fullPanel[3])
         info.droppedEdges = bands.count { it[1] <= top || it[0] >= bot }
         for (b in bands) {
             if ((b[0] < top && top < b[1]) || (b[0] < bot && bot < b[1])) info.bandCut.add(b)

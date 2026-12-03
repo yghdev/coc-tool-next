@@ -165,4 +165,6 @@
     <string name="imports_recognize_read_frame">%1$s 读不出来，文件可能已被清理</string>
     <string name="imports_recognize_no_frames">当前批次没有可识别的截图</string>
     <string name="imports_recognize_network">识别失败：%1$s</string>
+    <!-- 缺行不是故障而是材料不全：告诉用户补哪一屏，不要把异常原文糊在页面上 -->
+    <string name="imports_recognize_missing_rows">这批截图缺 %1$d 行（名次 %2$d–%3$d）：往上补截列表顶部那一屏，再整批识别一次</string>
 </resources>

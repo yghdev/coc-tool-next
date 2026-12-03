@@ -109,4 +109,10 @@ internal fun recognitionMessage(reason: RecognitionFailure): String = when (reas
     is RecognitionFailure.ReadFrame -> stringResource(R.string.imports_recognize_read_frame, reason.fileName)
     RecognitionFailure.NoFrames -> stringResource(R.string.imports_recognize_no_frames)
     is RecognitionFailure.Network -> stringResource(R.string.imports_recognize_network, reason.detail)
+    is RecognitionFailure.MissingRows -> stringResource(
+        R.string.imports_recognize_missing_rows,
+        reason.span - reason.found,
+        reason.minRank,
+        reason.maxRank,
+    )
 }
