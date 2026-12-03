@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.style.TextOverflow
 import com.cocwar.next.R
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
@@ -98,6 +99,8 @@ private fun IdentityMemberPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // 输入型浮层：搜索词不能被误触遮罩清空（spec 坑点九）。
+        properties = DialogProperties(dismissOnClickOutside = false),
         containerColor = LocalCocWarColors.current.surfaceElevated,
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         title = {

@@ -101,6 +101,55 @@ class DesignTokenGuardTest {
         )
     }
 
+    @Test
+    fun `含输入框的弹层必须禁用点遮罩关闭`() {
+        // spec 坑点九：输入型浮层点遮罩就关，会把用户刚敲进去的内容静默丢掉。
+        // 只要文件里同时出现 AlertDialog 与 OutlinedTextField，就必须显式关闭遮罩关闭。
+        val violations = featureRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .mapNotNull { file ->
+                val source = stripComments(file.readText())
+                val hasDialog = source.contains("AlertDialog(")
+                val hasField = source.contains("OutlinedTextField(")
+                if (hasDialog && hasField && !source.contains("dismissOnClickOutside = false")) {
+                    file.relativeTo(featureRoot).path
+                } else {
+                    null
+                }
+            }
+            .sorted()
+            .toList()
+        assertTrue(
+            "含输入框的弹层必须 properties = DialogProperties(dismissOnClickOutside = false)：\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `含输入框的弹层必须避让软键盘`() {
+        // Dialog 与 ModalBottomSheet 都是独立窗口，页面级 IME 避让传不进来，必须自己 imePadding。
+        val violations = featureRoot.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .mapNotNull { file ->
+                val source = stripComments(file.readText())
+                val hasField = source.contains("OutlinedTextField(")
+                val hasDialogWindow = source.contains("AlertDialog(") || source.contains("ModalBottomSheet(")
+                if (hasField && hasDialogWindow && !source.contains("imePadding()")) {
+                    file.relativeTo(featureRoot).path
+                } else {
+                    null
+                }
+            }
+            .sorted()
+            .toList()
+        assertTrue(
+            "含输入框的 Dialog / ModalBottomSheet 必须 Modifier.imePadding()（spec 坑点五）：\n" +
+                violations.joinToString("\n"),
+            violations.isEmpty(),
+        )
+    }
+
     /** 返回 `相对路径:行号: 命中行`，便于直接定位。 */
     private fun scan(pattern: Regex): List<String> {
         if (!featureRoot.isDirectory) return emptyList()
