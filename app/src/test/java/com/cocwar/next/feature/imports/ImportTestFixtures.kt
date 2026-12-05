@@ -48,6 +48,18 @@ internal val DUAL_TYPE_CSV: String = """
 /** 联赛行：只有一个进攻槽位（4 列即止，PRD 7.4）。 */
 internal const val LEAGUE_CSV: String = "乙,1,2,50"
 
+/**
+ * App 内识别（ocr-kit）真实产出的联赛 CSV：7 列齐全，缺失的第 2 刀写 `-1`。
+ *
+ * 回归锁：旧解析器把「第 5 / 第 7 列非空」当成「填了第二刀」，整份拒绝，
+ * 用户在真机上表现为「联赛战报导不进来」。
+ */
+internal val LEAGUE_OCR_CSV: String = """
+    成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号
+    乙,1,2,50,-1,7,-1
+    丙,2,3,100,-1,9,-1
+""".trimIndent()
+
 /** 三档闸门 fixture：唯一命中 / 相似 ≥0.6 / 相似 0.5–0.6 / 无匹配。 */
 internal val GATE_CSV: String = """
     Nova,1,3,80

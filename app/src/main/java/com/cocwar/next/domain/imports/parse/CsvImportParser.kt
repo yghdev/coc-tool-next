@@ -31,7 +31,8 @@ import com.cocwar.next.domain.model.WarType
  * 行序与槽位（PRD FR-1.6 / FR-1.3）：
  * - `rank` 一律按行序 1..N；排名列与行序不一致只给 WARNING，不阻断；
  * - 部落战固定 2 个进攻槽位，缺失槽位补 `destruction = 0` 占位；
- * - 联赛只有 1 个进攻槽位，第 5 / 第 7 列非空 ⇒ ERROR「联赛只能有 1 次进攻」。
+ * - 联赛只有 1 个进攻槽位：第 5 / 第 7 列不解析、不做数值体检；只有「真的打了第二刀」
+ *   （摧毁率或对手序号 > 0）⇒ ERROR「联赛只能有 1 次进攻」，空 / `-1` / `0` 都表示没有第二刀。
  *
  * 失败原则（PRD FR-1.3 / 7.5）：任何一行无法解析都返回 `draft = null` 与 ERROR，
  * **绝不产出半份数据**。
@@ -62,9 +63,12 @@ object CsvImportParser : ImportParser {
 
     /**
      * 根据 CSV 数据自动判断战报类型：
-     * - 有第二次进攻/对手2，或总星数 > 3：部落战；
-     * - 只有 5 列（联赛常见的单刀格式），或 6/7 列但第二次进攻列为空：联赛；
-     * - 4 列老格式无法区分时按部落战兼容，避免把旧部落战误判成联赛。
+     * - 显式 `TYPE=LEAGUE` / `TYPE=WAR` 或正文里出现「联赛」/「部落战」：以它为准；
+     * - 第 5 / 第 7 列真的填了第二刀，或总星数 > 3：部落战；
+     * - 6 列以上、且每行都没有第二个槽位（列缺失 / 空 / `-1`）：联赛；
+     * - 第 5 / 第 7 列是 `0`（有槽位没打）或 4 列老格式：无法区分，返回 [fallback]
+     *   （用户在导入页当前选中的类型），不猜——判错类型会让槽位、取名、统计口径全错
+     *   （PRD FR-9.1「宁可让用户点一下」）。
      */
     fun detectType(csvText: String, fallback: WarType = WarType.WAR): WarType {
         if (csvText.contains("TYPE=LEAGUE", ignoreCase = true) || csvText.contains("联赛")) return WarType.LEAGUE
@@ -77,16 +81,41 @@ object CsvImportParser : ImportParser {
         }
         if (rows.isEmpty()) return fallback
         val maxColumns = rows.maxOf { it.size }
+        // 第 5 / 第 7 列只有「真的打了第二刀」才算第二次进攻（见 [secondSlotState]）。
         val hasSecondAttack = rows.any { cells ->
-            (cells.size >= 5 && cells[4].isNotBlank()) ||
-                (cells.size >= 7 && cells[6].isNotBlank())
+            secondSlotState(cells) == SecondSlot.USED
         }
         val maxStars = rows.maxOfOrNull { it.getOrNull(2)?.toIntOrNull() ?: -1 } ?: -1
         if (hasSecondAttack || maxStars > 3) return WarType.WAR
-        return when {
-            maxColumns >= 6 && rows.all { it.getOrNull(4).isNullOrBlank() && it.getOrNull(6).isNullOrBlank() } -> WarType.LEAGUE
-            else -> fallback
+        // 只有「根本没有第二个槽位」才算联赛证据：单元格缺失 / 空 / `-1`。
+        // `0` 是「有槽位但这一刀没打」——部落战进行中每行都可能是 0，联赛的
+        // 外部 AI 输出也常按「未进攻填 0」写 0，两边都说得通，按 PRD FR-9.1
+        // 「宁可让用户点一下」交回用户当前选择（fallback），不猜。
+        val noSecondSlot = rows.all { cells ->
+            cells.size >= 6 && secondSlotState(cells) == SecondSlot.ABSENT
         }
+        return if (maxColumns >= 6 && noSecondSlot) WarType.LEAGUE else fallback
+    }
+
+    /** 第 5 / 第 7 列表达的「第二次进攻」状态。 */
+    private enum class SecondSlot {
+        /** 真的打了第二刀：摧毁率或对手序号 > 0。 */
+        USED,
+
+        /** 有槽位但没打：显式填了 0（部落战空刀占位 / 外部 AI 的「未进攻填 0」）。 */
+        UNUSED_ZERO,
+
+        /** 没有这个槽位：单元格缺失、留空或 `-1`（看不清 / 联赛无第二刀）。 */
+        ABSENT,
+    }
+
+    private fun secondSlotState(cells: List<String>): SecondSlot {
+        val slots = listOfNotNull(cells.getOrNull(4), cells.getOrNull(6))
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        if (slots.isEmpty()) return SecondSlot.ABSENT
+        if (slots.any { (it.toIntOrNull() ?: 0) > 0 }) return SecondSlot.USED
+        return if (slots.any { it.toIntOrNull() == 0 }) SecondSlot.UNUSED_ZERO else SecondSlot.ABSENT
     }
 
     override fun parse(csvText: String, type: WarType, createdAt: Long): ImportParseResult {
@@ -251,13 +280,23 @@ object CsvImportParser : ImportParser {
             return value
         }
 
-        val destruction2Raw = optionalInt(4, "进攻2摧毁率")
-        val opponent1Raw = optionalInt(5, "进攻1对手序号")
-        val opponent2Raw = optionalInt(6, "进攻2对手序号")
-
-        if (type == WarType.LEAGUE && (destruction2Raw != null || opponent2Raw != null)) {
-            fail("联赛只能有 1 次进攻：第 5 列（进攻2摧毁率）与第 7 列（进攻2对手序号）必须留空")
+        // PRD FR-1.3：联赛只有 1 个进攻槽位，第 5 / 第 7 列**不参与**解析与数值体检——
+        // 它们不是联赛的槽位，读不出整数也不该报错。只有「真的打了第二刀」才拒绝：
+        // 摧毁率或对手序号落在 1..100 / 1..50。空、`-1`（看不清哨兵）、`0`（空刀占位）
+        // 都表示「没有第二次进攻」：OCR 通道对缺失的第 2 刀写 `-1`，外部 AI 常按
+        // 「未进攻填 0」写 `0`，旧实现把这两种当成第二刀，联赛战报因此 100% 解析失败。
+        val isLeague = type == WarType.LEAGUE
+        if (isLeague) {
+            val secondDestruction = cells.getOrNull(4)?.trim()?.toIntOrNull()
+            val secondOpponent = cells.getOrNull(6)?.trim()?.toIntOrNull()
+            if ((secondDestruction ?: 0) > 0 || (secondOpponent ?: 0) > 0) {
+                fail("联赛只能有 1 次进攻：第 5 列（进攻2摧毁率）与第 7 列（进攻2对手序号）必须留空")
+            }
         }
+
+        val destruction2Raw = if (isLeague) null else optionalInt(4, "进攻2摧毁率")
+        val opponent1Raw = optionalInt(5, "进攻1对手序号")
+        val opponent2Raw = if (isLeague) null else optionalInt(6, "进攻2对手序号")
 
         val totalStars = ImportValueSanitizer.stars(starsRaw, lineNumber, ::warnMessage) { unclearCells++ }
         val destruction1 = ImportValueSanitizer.destruction(

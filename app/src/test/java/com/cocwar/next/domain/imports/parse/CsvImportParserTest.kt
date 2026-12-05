@@ -280,6 +280,43 @@ class CsvImportParserTest {
         assertRejected(parse("$HEADER\n张三,1,3,100,,1,2", WarType.LEAGUE), "联赛只能有 1 次进攻")
     }
 
+    // ------------------------------------------------------------------
+    // 联赛第二槽位的「没有第二刀」三种写法（PRD FR-1.3 / FR-7.5 对接）
+    //
+    // 回归锁：OCR 通道对缺失的第 2 刀写 `-1`，外部 AI 按「未进攻填 0」写 `0`，
+    // 旧实现把两者都当成「填了第二刀」直接拒绝，联赛战报因此 100% 解析失败。
+    // ------------------------------------------------------------------
+
+    @Test
+    fun `联赛 第5与第7列写-1 视为没有第二刀 解析成功`() {
+        val result = draft("$HEADER\n张三,1,2,100,-1,-1,-1", WarType.LEAGUE)
+
+        assertEquals(1, result.rows.single().attacks.size)
+        assertEquals(100, result.rows.single().attacks.single().destruction)
+    }
+
+    @Test
+    fun `联赛 第5与第7列写0 视为没有第二刀 解析成功`() {
+        val result = draft("$HEADER\n张三,1,2,100,0,1,0", WarType.LEAGUE)
+
+        assertEquals(1, result.rows.single().attacks.size)
+        assertEquals(100, result.rows.single().attacks.single().destruction)
+        assertEquals(1, result.rows.single().attacks.single().opponentRank)
+    }
+
+    @Test
+    fun `联赛 第二槽位的-1不产生多余提示`() {
+        val result = parse("$HEADER\n张三,1,2,100,-1,-1,-1", WarType.LEAGUE)
+
+        assertFalse("解析不应失败：${result.issues}", result.hasErrors)
+        assertTrue("联赛没有第二个槽位，不该出现提示：${result.issues}", result.issues.isEmpty())
+    }
+
+    @Test
+    fun `联赛 第7列填了对手序号仍然拒绝`() {
+        assertRejected(parse("$HEADER\n张三,1,3,100,-1,1,12", WarType.LEAGUE), "联赛只能有 1 次进攻")
+    }
+
     @Test
     fun `名字含未转义全角逗号时按数字后缀合并首列`() {
         val csv = "成员名,排名,总星数,进攻1摧毁率,进攻2摧毁率,进攻1对手序号,进攻2对手序号\n" +

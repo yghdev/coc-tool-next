@@ -120,6 +120,26 @@ class ImportViewModelTest : ImportViewModelTestBase() {
     }
 
     @Test
+    fun `识别产出的联赛CSV 能解析并保存为单槽位`() = runTest(mainDispatcher) {
+        // 端到端回归锁：OCR 通道（ocr-kit）对缺失的第 2 刀写 -1，旧解析器整份拒绝，
+        // 真机上就是「联赛战报导不进来」。
+        val importRepository = FakeWarImportRepository()
+        val viewModel = createImportViewModel(importRepository = importRepository)
+
+        val preview = parseToPreview(viewModel, LEAGUE_OCR_CSV, type = WarType.LEAGUE)
+        assertEquals(2, preview.rows.size)
+        assertTrue(preview.rows.all { it.attacks.size == 1 })
+
+        viewModel.onRequestSave()
+        advanceUntilIdle()
+
+        val request = importRepository.lastRequest
+        assertEquals(WarType.LEAGUE, request.type)
+        assertEquals(listOf(50, 100), request.rows.map { it.attacks.single().destruction })
+        assertEquals(listOf(7, 9), request.rows.map { it.attacks.single().opponentRank })
+    }
+
+    @Test
     fun `联赛保存只有一个进攻槽位`() = runTest(mainDispatcher) {
         val importRepository = FakeWarImportRepository()
         val viewModel = createImportViewModel(importRepository = importRepository)
