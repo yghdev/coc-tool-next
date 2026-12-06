@@ -15,6 +15,7 @@ import com.cocwar.next.domain.repository.RosterCommandRepository
 import com.cocwar.next.domain.repository.RosterRepository
 import com.cocwar.next.domain.repository.ScreenshotIndexRepository
 import com.cocwar.next.domain.repository.ScreenshotRetentionSettings
+import com.cocwar.next.domain.repository.UpdateRepository
 import com.cocwar.next.domain.repository.WarEventRepository
 import com.cocwar.next.domain.repository.WarImportRepository
 import com.cocwar.next.domain.storage.StorageInfoRepository
@@ -131,4 +132,13 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTraceStore(implementation: AndroidTraceStore): TraceStore
+
+    // ---------------------------------------------------------------------
+    // v3.15 应用内更新（PRD FR-13）
+    // ---------------------------------------------------------------------
+
+    /** 检查 / 下载 / 校验 / 交给系统安装器；实现依赖平台安装器，故绑定在本模块。 */
+    @Binds
+    @Singleton
+    abstract fun bindUpdateRepository(implementation: AndroidUpdateRepository): UpdateRepository
 }

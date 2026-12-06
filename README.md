@@ -2,22 +2,23 @@
 
 一个**单部落、单人使用、默认离线**的《部落冲突》部落战 / 联赛战报记录与统计工具。数据保存在手机本地 Room 数据库，通过明文 ZIP 备份迁移；无账号、无多部落、无云同步。导入有两条途径：**粘贴 CSV**（剪贴板 / `.csv` 文件）与**截图识别**（整批滚动截屏 → 本地裁剪 → 在线 OCR 出 CSV，或分享给外部 AI 后粘回 CSV）。
 
-当前版本：**0.12.3-beta.1**（schema v6；UI v3.0–v3.3「暖砂·墨玉」；联赛战报导入修复）。预览版，签名安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
+当前版本：**0.13.0-beta.1**（schema v6；UI v3.0–v3.3「暖砂·墨玉」；新增应用内更新与稳定版 / 预览版双渠道）。预览版，签名安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)，版本以 Releases 为准。
 
 ## 下载安装（发行版）
 
-从 [Releases](https://github.com/yghdev/coc-tool-next/releases) 下载 `app-release.apk`，Android 11+ 设备直接安装。
+从 [Releases](https://github.com/yghdev/coc-tool-next/releases) 下载 `zhanbu-<versionName>.apk`，Android 11+ 设备直接安装。
 
+- [v0.13.0-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.13.0-beta.1)：预览版。**应用内更新**：设置 → 关于 → 版本可在 App 内检查、下载、校验并交给系统安装器（新增 `REQUEST_INSTALL_PACKAGES`）；**更新渠道**：默认跟随当前安装包，可切换「稳定版 / 预览版」，稳定版只提示正式版。库版本仍为 v6。
 - [v0.12.3-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.3-beta.1)：预览版。联赛战报导入修复（第二槽位的 `-1` / `0` 不再被当成第二刀，类型判定不再误判成部落战）。库版本仍为 v6。
 - [v0.12.2-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.2-beta.1)：预览版。截图识别不再丢行 / 不再重复行（聚类、重叠去重、同名成员、裁剪几何五处修复），缺行提示改成人话。库版本仍为 v6。
 - [v0.12.1-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.1-beta.1)：预览版。识别改为 12 路并发（约 1 分钟 → 8–10 秒）、移除 DeepSeek 兜底引擎；设置页「截图工具」与「在线识别 Key」视觉重做。库版本仍为 v6。
 - [v0.12.0-beta.1](https://github.com/yghdev/coc-tool-next/releases/tag/v0.12.0-beta.1)：首个公开发行版（预览标记）。装上后**不能直接回退到更早的自编译版本**；试用前请先导出备份。
 
 - 允许「安装未知来源应用」后安装；同签名版本可直接覆盖升级，**本机数据保留**；
-- 默认离线：不配置识别 Key 时，CSV / 备份 / 统计 / 花名册 / 截图工具全部离线可用；只有主动使用「在 App 内识别」时才联网，且只上传裁剪图；
+- 默认离线：不配置识别 Key 时，CSV / 备份 / 统计 / 花名册 / 截图工具全部离线可用；联网只有两个出口——主动使用「在 App 内识别」（只上传裁剪图）与检查更新（只访问 Releases 的更新清单与安装包，用户不点「立即更新」不下载）；
 - 升级前建议先到「设置 → 备份与恢复」导出一份 ZIP 备份（备份是唯一恢复后路）。
 
-版本内容与校验方式见 [v0.12.3-beta.1 发行说明](docs/发行说明-v0.12.3-beta.1.md)。
+版本内容与校验方式见 [v0.13.0-beta.1 发行说明](docs/发行说明-v0.13.0-beta.1.md)。
 
 ## 界面一览
 
@@ -53,9 +54,11 @@
 
 ## 当前阶段
 
-**当前：v0.12.3-beta.1（2026-12-05）**：联赛战报导入修复——联赛第 5 / 7 列不是槽位，空 / `-1` / `0` 都视为「没有第二刀」，类型判定不再误判成部落战；沿用 schema v6。
+**当前：v0.13.0-beta.1（2026-12-06）**：应用内更新（FR-13）——检查、下载、四项校验后交给系统安装器；更新渠道可选「稳定版 / 预览版」，默认跟随当前安装包；沿用 schema v6。
 
-**上一版 v0.12.1-beta.1（2026-12-02）**：识别改为 12 路并发（约 1 分钟 → 8–10 秒）、移除 DeepSeek 兜底引擎；设置页截图工具与在线识别 Key 重做。
+**上一版 v0.12.3-beta.1（2026-12-05）**：联赛战报导入修复——联赛第 5 / 7 列不是槽位，空 / `-1` / `0` 都视为「没有第二刀」，类型判定不再误判成部落战。
+
+**v0.12.2-beta.1（2026-12-03）**：截图识别缺行 / 重复行修复（聚类、重叠去重、同名成员、裁剪几何五处修正）；缺行提示改成人话。
 
 **v0.12.0-beta.1（2026-12-01，首个公开发行版）**：成员同名与回归绑定（DB v5）；花名册截图识别（FR-6.11）；上传行溯源长图（FR-7.7，schema v6）；截图保留期清理（FR-11.8）；UI v3.0–v3.3「暖砂·墨玉」；截图在线识别以 `ocr-kit` 实现（本地裁剪，云端 OCR 文本；DashScope qwen3.5-ocr 单引擎，Key 自填、只上传裁剪图）。详见 [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md)。
 
@@ -91,7 +94,7 @@
   - 全局合并：同场冲突拒绝、双方在册需选择、单事务迁移参战记录/在册/删除源身份、自动备份、操作记录
   - 成员身份页：待确认清单/批量纠正/合并建议（相似度 ≥0.8 且从未同场）/操作记录/全部成员改名合并
   - database schema **v3**（M3 交付时）：`member_operations`（1→2）+ `war_events.source_batch_id` 与 UNIQUE 索引（2→3）；后续 v4 `screenshot_batches`、v5 同名成员、v6 `recognition_traces`，当前为 **v6**
-- **导入的两条途径（PRD v3.9）**：
+- **导入的两条途径（PRD FR-1.1 / FR-7）**：
   - **粘贴 CSV**：剪贴板粘贴 / 选择 `.csv` 文件 → 清障与列序守卫 → 预览（身份三档）→ 单事务保存；
   - **截图识别**：从截图图库选整批滚动截屏、或从系统相册选 1 张：
     - **在 App 内识别**（`ocr-kit`）：本地裁剪 → 云端 OCR 文本（DashScope qwen3.5-ocr 单引擎，Key 用户自填）→ CSV → 预览 → 保存；只上传裁剪图；
@@ -121,6 +124,7 @@
 ### 未实现（后续里程碑）
 
 - 显示密度（FR-10.2）、独立关于页（FR-10.4）与多主题（FR-10.1 实际只有浅 / 深 / 跟随）——P2，M7 未做。
+- 强制更新不做：更新清单保留 `minSupportedVersionCode` 字段，本期恒为 `null`；应用内更新本身已随 v0.13.0-beta.1 交付。
 
 > App 内识别是可选的：Key 自填、只上传裁剪图；不配置 Key 时可继续用「分享给外部 AI」或 CSV。
 
@@ -192,16 +196,16 @@ scripts/gradlew.sh :app:assembleRelease
 │       │   │   ├── core/
 │       │   │   │   ├── database/           # WarToolDatabase / 迁移 / 约束触发器 / DI
 │       │   │   │   ├── datastore/          # 主题偏好（Preferences DataStore）
-│       │   │   │   ├── platform/           # 启动游戏 / 系统分享 / 悬浮球 / 无障碍截屏
+│       │   │   │   ├── platform/           # 启动游戏 / 系统分享 / 悬浮球 / 无障碍截屏 / 应用内更新
 │       │   │   │   └── ui/                 # 主题 / ColorScheme / Token / 公共组件
 │       │   │   ├── data/                   # local(Room) / mapper / repository / storage
-│       │   │   ├── domain/                 # 纯 Kotlin：model / repository / rule / imports / backup
+│       │   │   ├── domain/                 # 纯 Kotlin：model / repository / rule / imports / backup / update
 │       │   │   │                           #   export / guide / identity / roster / capture / storage / usecase
 │       │   │   └── feature/                # eventlist / eventdetail / imports / stats / season
-│       │   │                               #   roster / identity / backup / settings / guide / gallery
+│       │   │                               #   roster / identity / backup / settings / guide / gallery / update
 │       │   ├── debug/                      # 设计系统画廊（DesignSystemGalleryActivity，仅 debug）
 │       │   ├── res/                        # 资源（主题 / 字符串 / 图标）
-│       │   └── AndroidManifest.xml         # 默认离线；INTERNET 仅用于用户主动的截图识别
+│       │   └── AndroidManifest.xml         # 默认离线；INTERNET 仅用于主动识别与更新检查
 │       └── test/                           # 全量 JVM 单测（含 5 表约束 / 迁移 / 事务 / Compose 渲染）
 ├── app/schemas/                            # 导出的 Room schema（入库，供迁移测试）
 ├── docs/                                   # PRD / 需求追踪矩阵 / RULES / 阶段报告 / 发行说明 / 运行截图
@@ -218,8 +222,8 @@ scripts/gradlew.sh :app:assembleRelease
 
 | 文档 | 内容 |
 | --- | --- |
-| [PRD v3.9](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
-| [需求追踪矩阵](docs/需求追踪矩阵.md) | 72 条需求的优先级、里程碑、验收方式与回归锁 |
+| [PRD v3.16](docs/PRD-COC-战报工具-Android重写.md) | **唯一需求来源**（领域模型 / 统计口径 / 数据契约） |
+| [需求追踪矩阵](docs/需求追踪矩阵.md) | 76 条需求的优先级、里程碑、验收方式与回归锁 |
 | [统计口径 RULES](docs/RULES.md) | PRD 第 6 章同步，实现期唯一口径权威 |
 | [UI-DESIGN-SPEC v3.3](docs/UI-DESIGN-SPEC.md) | UI 设计规范：暖砂·墨玉 / Token / 组件 / 5 槽导航 / 无障碍 |
 | [Design System 验收报告](docs/UI-Design-System-验收报告.md) | Token 与组件清单、Preview/测试与使用指南 |
@@ -231,7 +235,8 @@ scripts/gradlew.sh :app:assembleRelease
 | [阶段八报告](docs/阶段八-本地识别内核-开发报告.md) | 本地识别内核（历史记录；v0.11.0 以 `ocr-kit` 恢复在线识别） |
 | [M6-B 系统能力 Spike](docs/M6-B-系统能力Spike.md) | 悬浮球 / 无障碍截屏 / 滚动截屏的可行性实测 |
 | [M4 云端评测](docs/M4-DeepSeek-官方API-评测.md) · [Qwen-VL](docs/M4-Qwen-VL-评测.md) · [OCR 选型](docs/M4-OCR-选型验证.md) | 历史评测数据 |
-| [v0.12.3-beta.1 发行说明](docs/发行说明-v0.12.3-beta.1.md) | 当前预览版：联赛导入修复、安装、升级、隐私边界、已知限制、校验 |
+| [v0.13.0-beta.1 发行说明](docs/发行说明-v0.13.0-beta.1.md) | 当前预览版：应用内更新与双渠道、安装、升级、隐私边界、已知限制、校验 |
+| [v0.12.3-beta.1 发行说明](docs/发行说明-v0.12.3-beta.1.md) | 上一预览版：联赛导入修复、安装、升级、隐私边界、已知限制、校验 |
 | [v0.12.0-beta.1 发行说明](docs/发行说明-v0.12.0-beta.1.md) | 首个公开发行版：功能全集、安装、升级、隐私边界、已知限制、校验 |
 | [移动端 UI 研究](docs/research/mobile-ui/README.md) | HIG / Material 3 / 极简 App 调研与可借鉴准则 |
 | [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) | AI 编码工具入口（唯一需求来源与硬性红线） |
@@ -241,7 +246,7 @@ scripts/gradlew.sh :app:assembleRelease
 - **默认离线**：CSV 导入、备份、统计、花名册、截图工具等全部离线可用；没有账号、遥测、后台/自动上传。
 - **可选的截图识别**：只有用户主动点「在 App 内识别」时才联网；只上传裁剪后的战报表格图，不上传整屏、不上传相册、不上传备份。Key 由用户自填，不进备份。
 - **分享给外部 AI**：走系统分享面板（`ACTION_SEND`），由用户选择的外部应用处理，本 App 不建立网络连接。
-- Manifest 申请 `INTERNET` 仅用于上述可选识别；不配置 Key / 不使用识别时，App 不会发起网络请求。
+- Manifest 申请 `INTERNET` 仅用于上述可选识别与检查更新；不配置 Key / 不检查更新时，App 不会发起网络请求。
 - 构建期需要联网下载 Gradle 与 Maven 依赖，这与 App 运行期无关。
 
 ## 识别费用（参考）
@@ -268,7 +273,7 @@ scripts/gradlew.sh :app:assembleRelease
 
 ## 版本
 
-`0.12.3-beta.1`（预览版）：联赛战报导入修复；沿用 schema v6。安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
+`0.13.0-beta.1`（预览版）：应用内更新与稳定版 / 预览版双渠道；沿用 schema v6。安装包见 [Releases](https://github.com/yghdev/coc-tool-next/releases)。
 
 ## 许可
 

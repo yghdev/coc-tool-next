@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  仅暴露应用私有的截图目录给 FileProvider：
-  截图不进系统相册（不需要相册权限），但要能被「分享给外部 AI」读取，
-  通过 content:// Uri + 临时读权限授权，避免暴露 filesDir 其他内容。
+  仅暴露应用私有目录中的必要子目录给 FileProvider：
+  截图（分享给外部 AI）、溯源长图、更新安装包。
+  通过 content:// Uri + 临时读权限授权，避免暴露 filesDir / cacheDir 其他内容。
 -->
 <paths>
     <files-path name="screenshots" path="screenshots/" />
     <!-- v3.8 上传行溯源图（PRD FR-7.7）：只暴露这一个子目录，供分享单张长图。 -->
     <files-path name="traces" path="traces/" />
+    <!-- v3.15 应用内更新（PRD FR-13.3）：只暴露缓存里的那一个安装包，供系统安装器读取。 -->
+    <cache-path name="updates" path="updates/" />
 </paths>

@@ -97,7 +97,6 @@
     <!-- 设置页入口（SettingsScreen 新增分组；文案按任务要求也放在本文件） -->
     <string name="settings_data_section">数据与安全</string>
     <string name="settings_identity_section">身份与改名</string>
-    <string name="settings_appearance_about_title">外观与关于</string>
     <string name="settings_backup_card_title">备份是唯一后路</string>
     <string name="settings_backup_never">还没有备份过，建议现在导出一次。</string>
     <string name="settings_backup_today">上次备份：今天。</string>

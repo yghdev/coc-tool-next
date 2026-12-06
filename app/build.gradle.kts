@@ -18,8 +18,10 @@ android {
         // PRD 2.2：目标用户设备为 Android 11+。
         minSdk = 30
         targetSdk = 35
-        versionCode = 32
-        versionName = "0.12.3-beta.1"
+        // v0.13.0-beta.1：新增应用内更新（PRD FR-13）。versionCode 必须递增——
+        // 更新清单靠它判断「有没有新版本」，回退或重复会让自动提示失效。
+        versionCode = 33
+        versionName = "0.13.0-beta.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

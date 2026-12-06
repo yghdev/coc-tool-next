@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.cocwar.next.domain.capture.ScreenshotRetention
+import com.cocwar.next.domain.update.UpdateChannel
 import com.cocwar.next.domain.repository.ScreenshotRetentionSettings
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,7 +42,23 @@ internal val ScreenshotRetentionKey = stringPreferencesKey("screenshot_retention
 internal fun ocrKeyBlobKey(engine: String) = stringPreferencesKey("ocr_" + engine + "_key")
 
 /**
- * UI 偏好与轻量持久状态（主题 / 导入模式 / 通知授权 / OCR Key 密文）的唯一读写入口。
+ * 用户点过「跳过此版本」的 versionCode（PRD FR-13.4）。
+ *
+ * 存成字符串是因为 Preferences 只有 Int/Long 等基础类型，而「没跳过过」需要与
+ * 「跳过 0」区分开——用 null 表示从没跳过最干净。值损坏时按「没跳过」处理。
+ */
+internal val UpdateSkippedVersionCodeKey = stringPreferencesKey("update_skipped_version_code")
+
+/**
+ * 用户为「检查更新」选的渠道（PRD FR-13.6）。
+ *
+ * 存 [UpdateChannel.wireValue]；**没有这个键 = 跟随安装包**（预览版默认收预览版更新）。
+ * 用「无值」而不是「显式写 stable」来区分「跟随」与「用户真的选了稳定版」。
+ */
+internal val UpdateChannelKey = stringPreferencesKey("update_channel")
+
+/**
+ * UI 偏好与轻量持久状态（主题 / 导入模式 / 通知授权 / OCR Key 密文 / 更新渠道与跳过版本）的唯一读写入口。
  *
  * 为什么单独一层：这些不是业务数据，不写 Room、不进备份（PRD 7.8）；
  * 屏幕与 ViewModel 只依赖本类，不直接碰 DataStore API。
@@ -110,6 +127,30 @@ class SettingsDataStore @Inject constructor(
         dataStore.edit { preferences ->
             val key = ocrKeyBlobKey(engine)
             if (blob == null) preferences.remove(key) else preferences[key] = blob
+        }
+    }
+
+    /** 被跳过的新版本 versionCode 流；从没跳过为 null（PRD FR-13.4）。 */
+    val updateSkippedVersionCode: Flow<Int?> = dataStore.data.map { preferences ->
+        preferences[UpdateSkippedVersionCodeKey]?.toIntOrNull()
+    }
+
+    /** 记住「这个版本我暂时不装」；返回即代表写入完成。 */
+    suspend fun skipUpdateVersion(versionCode: Int) {
+        dataStore.edit { preferences ->
+            preferences[UpdateSkippedVersionCodeKey] = versionCode.toString()
+        }
+    }
+
+    /** 用户选的更新渠道流；**null = 跟随安装包**（FR-13.6）。 */
+    val updateChannel: Flow<UpdateChannel?> = dataStore.data.map { preferences ->
+        UpdateChannel.fromWireValue(preferences[UpdateChannelKey])
+    }
+
+    /** 持久化更新渠道；返回即代表写入完成。 */
+    suspend fun setUpdateChannel(channel: UpdateChannel) {
+        dataStore.edit { preferences ->
+            preferences[UpdateChannelKey] = channel.wireValue
         }
     }
 }

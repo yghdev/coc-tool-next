@@ -9,7 +9,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -18,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.toRoute
 import com.cocwar.next.core.ui.components.AppBottomBar
 import com.cocwar.next.core.ui.components.AppBottomNavDestination
@@ -45,6 +52,9 @@ import com.cocwar.next.feature.roster.RosterScreen
 import com.cocwar.next.feature.settings.ScreenshotToolsScreen
 import com.cocwar.next.feature.settings.SettingsScreen
 import com.cocwar.next.feature.settings.OcrKeysScreen
+import com.cocwar.next.feature.update.UpdateChannelDialog
+import com.cocwar.next.feature.update.UpdatePromptDialog
+import com.cocwar.next.feature.update.UpdateViewModel
 import kotlinx.serialization.Serializable
 
 /**
@@ -65,6 +75,22 @@ fun WarToolApp(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selectedTab = backStackEntry?.destination?.bottomNavDestination()
+
+    // 应用内更新（PRD FR-13）：状态挂在导航壳这一层，
+    // 否则用户一离开设置页，「已发现新版本」的弹窗与状态就全丢了。
+    val updateViewModel: UpdateViewModel = hiltViewModel()
+    val updateState by updateViewModel.uiState.collectAsStateWithLifecycle()
+    // 渠道选择是纯界面状态：关掉弹窗就结束，不写进 UiState（偏好写入由 ViewModel 负责）。
+    var showChannelDialog by rememberSaveable { mutableStateOf(false) }
+    // 冷启动自动检查一次：让着「跳过此版本」，失败不打扰。
+    LaunchedEffect(Unit) {
+        updateViewModel.autoCheckOnce()
+        updateViewModel.clearStaleApk()
+    }
+    // 从「安装未知应用」授权页回来：若已授权，复用已校验的包继续安装（FR-13.3）。
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        updateViewModel.retryPendingInstall()
+    }
 
     // FR-11.7：从截屏完成通知进入 → 直达导入页并把批次带过去预选；只消费一次。
     LaunchedEffect(entryBatchId, entryBatchKind) {
@@ -235,6 +261,9 @@ fun WarToolApp(
             composable<SettingsRoute> {
                 // 一级 tab「设置」：无返回箭头。
                 SettingsScreen(
+                    updateState = updateState,
+                    onCheckUpdate = updateViewModel::manualCheck,
+                    onOpenUpdateChannel = { showChannelDialog = true },
                     onOpenGuide = { navController.navigate(GuideRoute) },
                     // 必须传实例：ScreenshotToolsRoute 是 data class，裸写类名在表达式位置会解析成
                     // Companion，导航时会去序列化 Companion → SerializationException 闪退。
@@ -278,6 +307,32 @@ fun WarToolApp(
                     onNavigateBack = { navController.popBackStack() },
                 )
             }
+            }
+
+            // FR-13.6 渠道单选：放在设置页打开，数据由导航壳持有。
+            if (showChannelDialog) {
+                UpdateChannelDialog(
+                    current = updateState.channel,
+                    onSelect = { channel ->
+                        showChannelDialog = false
+                        updateViewModel.setChannel(channel)
+                    },
+                    onDismiss = { showChannelDialog = false },
+                )
+            }
+
+            // FR-13.4 更新弹窗：跨页面常驻，下载中切页也不会中断提示。
+            if (updateState.promptVisible && updateState.manifest != null) {
+                UpdatePromptDialog(
+                    state = updateState,
+                    onInstall = updateViewModel::install,
+                    onCancel = updateViewModel::cancelDownload,
+                    onOpenPermission = updateViewModel::openInstallPermission,
+                    onOpenBrowser = updateViewModel::openInBrowser,
+                    onOpenReleaseNotes = updateViewModel::openReleaseNotes,
+                    onSkip = updateViewModel::skipVersion,
+                    onDismiss = updateViewModel::dismissPrompt,
+                )
             }
         }
     }

@@ -47,12 +47,14 @@ import com.cocwar.next.core.ui.components.AppTopBar
 import com.cocwar.next.core.ui.components.SectionCard
 import com.cocwar.next.core.ui.components.SectionDivider
 import com.cocwar.next.core.ui.components.SectionHeader
-import com.cocwar.next.core.ui.theme.CocWarNumericStyles
 import com.cocwar.next.core.ui.theme.LocalCocWarColors
 import com.cocwar.next.core.ui.theme.LocalCocWarShapes
 import com.cocwar.next.core.ui.theme.LocalCocWarSizes
 import com.cocwar.next.core.ui.theme.LocalSpacing
 import com.cocwar.next.core.ui.theme.pageHorizontalPadding
+import com.cocwar.next.feature.update.UpdateChannelRow
+import com.cocwar.next.feature.update.UpdateHeader
+import com.cocwar.next.feature.update.UpdateUiState
 
 /**
  * 设置页（底部导航「设置」）：「外观 + 数据 + 帮助 + 工具 + 关于」，不做显示密度等后续设置（PRD FR-10）。
@@ -74,6 +76,10 @@ fun SettingsScreen(
     onOpenGuide: () -> Unit = {},
     onOpenScreenshotTools: () -> Unit = {},
     onOpenOcrKeys: () -> Unit = {},
+    /** 应用内更新的状态与动作（PRD FR-13）：由导航壳持有，离开设置页后状态不丢。 */
+    updateState: UpdateUiState = UpdateUiState(installedVersionName = BuildConfig.VERSION_NAME),
+    onCheckUpdate: () -> Unit = {},
+    onOpenUpdateChannel: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -96,6 +102,9 @@ fun SettingsScreen(
         onOpenGuide = onOpenGuide,
         onOpenScreenshotTools = onOpenScreenshotTools,
         onOpenOcrKeys = onOpenOcrKeys,
+        updateState = updateState,
+        onCheckUpdate = onCheckUpdate,
+        onOpenUpdateChannel = onOpenUpdateChannel,
         modifier = modifier,
     )
 }
@@ -115,6 +124,9 @@ internal fun SettingsContent(
     onOpenGuide: () -> Unit,
     onOpenScreenshotTools: () -> Unit = {},
     onOpenOcrKeys: () -> Unit = {},
+    updateState: UpdateUiState = UpdateUiState(installedVersionName = BuildConfig.VERSION_NAME),
+    onCheckUpdate: () -> Unit = {},
+    onOpenUpdateChannel: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalSpacing.current
@@ -189,6 +201,18 @@ internal fun SettingsContent(
                 )
             }
             ThemeGroup(themeMode = themeMode, onThemeModeSelected = onThemeModeSelected)
+            // FR-13.4 / 13.6：版本行是更新入口，紧跟一行「更新渠道」；先看见自己在什么版本，
+            // 再决定要不要收预览版。
+            SettingsGroup(title = stringResource(R.string.settings_about_title)) {
+                UpdateHeader(state = updateState, onCheck = onCheckUpdate)
+                SettingsRowDivider()
+                UpdateChannelRow(
+                    channel = updateState.channel,
+                    isDefault = updateState.channelIsDefault,
+                    onClick = onOpenUpdateChannel,
+                    enabled = updateState.canSwitchChannel,
+                )
+            }
             if (onDebugSeed != null) {
                 DebugSeedSection(message = debugSeedMessage, onSeed = onDebugSeed)
             }
@@ -218,7 +242,7 @@ private fun ThemeGroup(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
 ) {
-    SettingsGroup(title = stringResource(R.string.settings_appearance_about_title)) {
+    SettingsGroup(title = stringResource(R.string.settings_appearance_section)) {
         ThemeMode.entries.forEach { mode ->
             SettingsRow(
                 title = stringResource(mode.labelRes()),
@@ -229,17 +253,6 @@ private fun ThemeGroup(
             )
             SettingsRowDivider()
         }
-        SettingsRow(
-            title = stringResource(R.string.settings_version_label),
-            icon = Icons.Outlined.Info,
-            trailing = {
-                Text(
-                    text = BuildConfig.VERSION_NAME,
-                    style = CocWarNumericStyles.body,
-                    color = LocalCocWarColors.current.textSecondary,
-                )
-            },
-        )
     }
 }
 

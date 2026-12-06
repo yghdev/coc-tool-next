@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  应用内更新（v3.15 / v3.16 FR-13）：设置页版本行与更新渠道 / 更新弹窗 / 下载与校验失败。
+  界面用词以 PRD 附录 A 为准：更新、安装包、系统安装器；禁用「自动更新 / 静默更新」。
+-->
+<resources>
+    <!-- 设置页分组标题（v3.15：外观与关于拆成两组，版本行成为更新入口） -->
+    <string name="settings_appearance_section">外观</string>
+
+    <!-- 设置页版本行 -->
+    <string name="update_row_title">版本</string>
+    <string name="update_row_checking">正在检查更新…</string>
+    <string name="update_row_available">发现新版本 %1$s</string>
+    <string name="update_row_skipped">已跳过 %1$s</string>
+    <string name="update_row_latest">已是最新版本</string>
+    <string name="update_row_failed">检查失败，点此重试</string>
+    <string name="update_row_no_release">当前渠道还没有发布版本</string>
+    <string name="update_last_check">上次检查：%1$s</string>
+    <string name="update_last_check_never">还没检查过更新</string>
+
+    <!-- 更新渠道（FR-13.6） -->
+    <string name="update_channel_title">更新渠道</string>
+    <string name="update_channel_stable">稳定版</string>
+    <string name="update_channel_beta">预览版</string>
+    <string name="update_channel_stable_desc">只提示正式版</string>
+    <string name="update_channel_beta_desc">正式版之外还包含 beta，可能不稳定</string>
+    <string name="update_channel_default_hint">跟随当前安装包</string>
+    <string name="update_channel_dialog_title">选择更新渠道</string>
+    <string name="update_channel_dialog_body">切换只影响之后的检查。从预览版切到稳定版不会降级：会停在当前版本，直到有更新的正式版。</string>
+    <string name="update_channel_dialog_close">关闭</string>
+
+    <!-- 更新弹窗 -->
+    <string name="update_dialog_title">发现新版本 %1$s</string>
+    <string name="update_dialog_size">安装包 %1$s MB</string>
+    <string name="update_dialog_notes_title">这个版本更新了什么</string>
+    <string name="update_dialog_notes_more">查看完整更新日志</string>
+    <string name="update_dialog_install">立即更新</string>
+    <string name="update_dialog_later">稍后</string>
+    <string name="update_dialog_skip">跳过此版本</string>
+    <string name="update_dialog_skip_hint">跳过后不再自动提醒；仍可在设置里手动检查</string>
+
+    <!-- 下载与安装 -->
+    <string name="update_downloading">正在下载 %1$s MB…</string>
+    <string name="update_downloading_progress">正在下载 %1$d%%（%2$s / %3$s MB）</string>
+    <string name="update_cancel">取消下载</string>
+    <string name="update_cancelled">已取消下载</string>
+    <string name="update_verifying">正在校验安装包…</string>
+    <string name="update_handed_to_installer">已交给系统安装器，请在系统界面完成安装</string>
+    <string name="update_dialog_done">知道了</string>
+    <string name="update_permission_title">需要允许安装应用</string>
+    <string name="update_permission_body">安装包已下载并校验通过。请允许「战簿」安装应用，回来后点「继续安装」。系统不会让 App 自己完成安装，这一步必须在系统界面确认。</string>
+    <string name="update_permission_action">去开启</string>
+    <string name="update_continue_install">继续安装</string>
+    <string name="update_failed_network">下载失败，请检查网络后重试</string>
+    <string name="update_failed_size">安装包大小不对，可能没下载完整，请重试</string>
+    <string name="update_failed_sha256">安装包校验失败，已删除，请重新下载</string>
+    <string name="update_failed_package">安装包不是「战簿」，已删除</string>
+    <string name="update_failed_version">安装包版本不对，已删除，请重新下载</string>
+    <string name="update_failed_launch">没能拉起系统安装器，可在更新日志里用浏览器下载</string>
+    <string name="update_open_browser">用浏览器下载</string>
+    <string name="update_privacy_note">检查更新只访问 GitHub Releases 的版本清单与安装包，不上传任何本机数据。</string>
+</resources>
